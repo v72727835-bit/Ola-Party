@@ -4,14 +4,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import GameLounge from '../../GameLounge';
 import { s } from '../styles';
-import { Dice, LUDO, LUDO_SOFT, LudoBoard } from '../games/Ludo';
+import { Dice } from '../games/Ludo';
 import { UNO_COL, UnoCard } from '../games/UnoCard';
 import { Item } from '../types';
 import { Button, Heading, Photo } from '../components/ui';
 import { c } from '../theme';
 import { firstName } from '../utils';
 import type { AppCtx } from '../state/context';
-import { ludoLeaveButton, ludoPotStrip, ludoResultCard, openLudoSetup } from './LudoCoinPages';
+import { openLudoSetup } from './LudoCoinPages';
 
 export function renderGameLounge(ctx: AppCtx) {
   const {
@@ -21,30 +21,8 @@ export function renderGameLounge(ctx: AppCtx) {
   return <><GameLounge roomTitle={room?.title} members={room?.members?.length || 0} /><Pressable disabled={!room || busy} onPress={() => openLudoSetup(ctx)} style={{ marginTop: 14 }}><LinearGradient colors={['#263c35', '#182923']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.ludoCard}><View style={{ flex: 1, gap: 4 }}><Text style={s.ludoCardTitle}>Ludo</Text><Text style={s.ludoCardSub}>2 se 4 players. Free ya coins laga ke khelo.</Text><View style={s.ludoCardBtn}><Text style={s.ludoCardBtnText}>New game</Text></View></View><Dice value={6} size={70} /></LinearGradient></Pressable><Pressable disabled={!room || busy} onPress={() => act(async () => { setGame(await api('/games/uno', 'POST', { roomId: room?.id })); navigate('game'); })} style={{ marginTop: 12 }}><LinearGradient colors={['#1D1238', '#3B1E7A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.ludoCard}><View style={{ flex: 1, gap: 4 }}><Text style={s.ludoCardTitle}>UNO</Text><Text style={s.ludoCardSub}>Rang ya number milao, sabse pehle cards khatam karo.</Text><View style={s.ludoCardBtn}><Text style={s.ludoCardBtnText}>New game</Text></View></View><View style={{ flexDirection: 'row' }}><View style={{ transform: [{ rotate: '-12deg' }] }}><UnoCard card={{ color: 'red', value: '7' }} w={44} /></View><View style={{ marginLeft: -16, transform: [{ rotate: '10deg' }] }}><UnoCard card={{ color: 'wild', value: 'wild4' }} w={44} /></View></View></LinearGradient></Pressable><View style={[s.row, { gap: 12, marginVertical: 14 }]}><Pressable style={{ flex: 1 }} disabled={!room || busy} onPress={() => act(async () => { setGame(await api('/games', 'POST', { roomId: room?.id })); navigate('game'); })}><LinearGradient colors={['#322646', '#211a30']} style={s.gameTile}><MaterialCommunityIcons name="pound" size={44} color="white" /><Text style={s.gameTileText}>Tic-tac-toe</Text></LinearGradient></Pressable><Pressable style={{ flex: 1 }} disabled={!room || busy} onPress={() => act(async () => { setGame(await api('/games/connect-four', 'POST', { roomId: room?.id })); navigate('game'); })}><LinearGradient colors={['#43342a', '#2c231d']} style={s.gameTile}><MaterialCommunityIcons name="dots-grid" size={44} color="white" /><Text style={s.gameTileText}>Connect Four</Text></LinearGradient></Pressable></View>{catalog.games?.filter(g => g.roomId === room?.id).length ? <Text accessibilityRole="header" style={{ color: '#eee8f5', fontSize: 19, fontWeight: '800', marginVertical: 14 }}>Games in this room</Text> : null}{catalog.games?.filter(g => g.roomId === room?.id).map(g => <View style={[s.card, s.row, { backgroundColor: '#211a2b', borderColor: '#ffffff18' }]} key={g.id}><View style={{ flex: 1 }}><Text style={[s.cardTitle, { color: '#eee8f5' }]}>{g.type === 'ludo' ? 'Ludo' : g.type === 'uno' ? 'UNO' : g.type === 'connect-four' ? 'Connect Four' : 'Tic-tac-toe'}</Text><Text style={[s.small, { color: '#b4a8c2' }]}>{g.players?.map((p: Item) => p.name).join(g.type === 'ludo' || g.type === 'uno' ? ', ' : ' vs ')} · {g.status === 'waiting' ? 'waiting for players' : g.status}</Text></View><Button small title={g.playerIds?.includes(user?.id) || g.status !== 'waiting' ? 'Open' : 'Join'} onPress={() => act(async () => { const joinPath = g.type === 'ludo' ? 'ludo-join' : g.type === 'uno' ? 'uno-join' : 'join'; setGame(g.playerIds?.includes(user?.id) || g.status !== 'waiting' ? g : await api(`/games/${g.id}/${joinPath}`, 'POST', {})); navigate('game'); })} /></View>)}</>;
 }
 
-export function renderLudoGame(ctx: AppCtx) {
-  const {
-    act, api, busy, game, page, setGame, user, width
-  } = ctx;
-  if (!(page === 'game' && game && game.type === 'ludo')) return null;
-  const players: Item[] = game.players || [];
-  const isHost = game.hostId === user?.id;
-  const inGame = game.playerIds?.includes(user?.id);
-  const myTurn = game.status === 'playing' && game.turn === user?.id;
-  const canRoll = myTurn && game.phase === 'roll';
-  const turnP = players.find(p => p.id === game.turn);
-  const winner = players.find(p => p.id === game.winnerId);
-  const ludoAct = (path: string, body: Item = {}) => act(async () => { setGame(await api(`/games/${game.id}/${path}`, 'POST', body)); });
-  const boardSize = Math.min(width, 520) - 28;
-  return game.status === 'waiting' ? <View style={s.form}><LinearGradient colors={['#E5484D', '#F2B705', '#1FA35B', '#2D7FF9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { alignItems: 'center' }]}><Dice value={6} size={64} /><Text style={s.heroTitle}>Ludo</Text><Text style={[s.heroSub, { textAlign: 'center' }]}>6 aane par goti bahar niklegi. Jo pehle chaaron goti ghar pahuncha de, wo jeeta.</Text></LinearGradient>{ludoPotStrip(game)}<Heading title={`Players (${players.length}/4)`} /><View style={s.listCard}>{[0, 1, 2, 3].map(i => { const p = players[i]; return <View key={i} style={[s.msgRow, i === 3 && { borderBottomWidth: 0 }]}>{p ? <Photo uri={p.photo} name={p.name} size={44} /> : <View style={s.emptySlot}><Ionicons name="person-add-outline" size={20} color={c.faint} /></View>}<View style={{ flex: 1 }}><Text style={s.menuText}>{p ? (p.id === user?.id ? 'You' : p.name) : 'Waiting for player...'}</Text>{p && <Text style={s.tiny}>{p.bot ? 'Computer player' : p.id === game.hostId ? 'Host' : 'Player'}</Text>}</View></View>; })}</View>{!inGame && players.length < 4 && <Button title={game.stake ? `Join · ${game.stake} coins` : 'Join game'} disabled={busy} onPress={() => ludoAct('ludo-join')} />}{isHost && players.length < 4 && !game.stake && <Button title="Add computer player" soft disabled={busy} onPress={() => ludoAct('ludo-bot')} />}{isHost ? <Button title={players.length >= 2 ? 'Start game' : 'Kam se kam 2 players chahiye'} disabled={busy || players.length < 2} onPress={() => ludoAct('ludo-start')} /> : <Text style={[s.small, { textAlign: 'center' }]}>Host game shuru karega. Room ke dusre log bhi join kar sakte hain.</Text>}{ludoLeaveButton(ctx)}</View>
-    : <View style={{ gap: 12 }}><View style={s.ludoPlayers}>{players.map(p => { const col = game.colors?.[p.id]; const home = (game.tokens?.[p.id] || []).filter((x: number) => x === 56).length; const on = game.turn === p.id && game.status === 'playing'; return <View key={p.id} style={[s.ludoChip, { borderColor: on ? LUDO[col] : 'transparent', backgroundColor: on ? LUDO_SOFT[col] : 'white' }]}><View style={{ borderWidth: 2.5, borderColor: LUDO[col], borderRadius: 22 }}><Photo uri={p.photo} name={p.name} size={34} /></View><View style={{ flexShrink: 1 }}><Text style={s.ludoChipName} numberOfLines={1}>{p.id === user?.id ? 'You' : p.bot ? p.name : firstName(p.name)}</Text><Text style={s.tiny}>{home}/4 home</Text></View></View>; })}</View>
-      {ludoPotStrip(game)}{ludoResultCard(ctx)}
-      <LudoBoard g={game} me={user?.id} size={boardSize} onToken={i => ludoAct('ludo-move', { token: i })} />
-      <View style={s.ludoBar}><Pressable disabled={!canRoll || busy} onPress={() => ludoAct('roll')}><Dice value={game.dice} size={62} skin={game.skins?.[game.turn]?.dice} /></Pressable><View style={{ flex: 1, gap: 3 }}><Text style={s.cardTitle}>{game.status === 'finished' ? (game.winnerId === user?.id ? 'Aap jeet gaye!' : `${winner?.name || 'Player'} jeet gaye!`) : myTurn ? (game.phase === 'roll' ? 'Aapki baari. Dice roll karo.' : 'Chamakti goti par tap karo.') : `${turnP?.name || 'Player'} ki baari`}</Text>{!!game.log?.[0] && <Text style={s.small}>{game.log[0]}</Text>}</View>{canRoll && <Button small title="Roll" disabled={busy} onPress={() => ludoAct('roll')} />}</View>
-      {game.log?.length > 1 && <View style={s.infoBox}>{game.log.slice(1, 4).map((l: string, k: number) => <Text key={k} style={s.small}>{l}</Text>)}</View>}
-      {game.status === 'finished' && <Button title={game.stake ? `New game · ${game.stake} coins` : 'New game'} onPress={() => act(async () => { setGame(await api('/games/ludo', 'POST', { roomId: game.roomId, stake: game.stake || 0 })); })} />}
-      {ludoLeaveButton(ctx)}
-    </View>;
-}
+// The Ludo table lives in its own file.
+export { renderLudoGame } from './LudoTable';
 
 export function renderUnoGame(ctx: AppCtx) {
   const {
