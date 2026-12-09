@@ -63,8 +63,25 @@ export function useAppState() {
   const navigate = (p: string) => { setPage(p); setText(''); setError(''); };
   const loadCatalog = (p: string) => act(async () => { const key = p === 'leaderboard' ? 'rankings' : p; const data = await api('/' + key); setCatalog(prev => ({ ...prev, [p]: Array.isArray(data) ? data : data?.items || data?.plans || [] })); navigate(p); });
   const openWallet = () => act(async () => { setWallet(await api('/wallet')); navigate('wallet'); });
-  const enterRoom = (r: Item, roomPassword?: string) => act(async () => { if (r.locked && r.ownerId !== user?.id && roomPassword === undefined) { setPendingRoom(r); setPassword(''); navigate('join-locked'); return; } await api(`/rooms/${r.id}/join`, 'POST', { password: roomPassword }); if (room && room.id !== r.id) { await api(`/rooms/${room.id}/leave`, 'POST', {}); await stopAudio(); } const current = await api(`/rooms/${r.id}`); setRoom(current); setDm(null); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('room'); });
-  const leaveRoom = () => act(async () => { await api(`/rooms/${room!.id}/leave`, 'POST', {}); await stopAudio(); setRoom(null); navigate(''); await refresh(); });
+  const joinRoom = async (r: Item, roomPassword?: string) => { await api(`/rooms/${r.id}/join`, 'POST', { password: roomPassword }); if (room && room.id !== r.id) { await api(`/rooms/${room.id}/leave`, 'POST', {}); await stopAudio(); } const current = await api(`/rooms/${r.id}`); setRoom(current); setDm(null); setMessages(await api(`/rooms/${r.id}/messages`)); return current; };
+  const enterRoom = (r: Item, roomPassword?: string) => act(async () => { if (r.locked && r.ownerId !== user?.id && roomPassword === undefined) { setPendingRoom(r); setPassword(''); navigate('join-locked'); return; } await joinRoom(r, roomPassword); navigate('room'); });
+  // Ludo entry points: open the room's Ludo table (joins the open one, or opens a new one and announces it in the room).
+  const openLudo = (r: Item) => act(async () => { if (r.locked && r.ownerId !== user?.id) { setPendingRoom(r); setPassword(''); navigate('join-locked'); return; } if (room?.id !== r.id) await joinRoom(r); setGame(await api('/games/ludo', 'POST', { roomId: r.id })); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('game'); });
+  // Quick play from the Game tab: an open table with a free seat, else a new Ludo room of your own.
+  const quickLudo = () => act(async () => { const open = rooms.find(r => r.ludo?.status === 'waiting' && (r.ludo.players?.length || 0) < 4 && (!r.locked || r.ownerId === user?.id)); let target = open; if (!target) { const first = (user?.name || 'My').split(' ')[0]; target = await api('/rooms', 'POST', { title: `${first}'s Ludo table`, category: 'Gaming', description: 'Ludo khelo, dost banao' }); } if (room?.id !== target!.id) await joinRoom(target!); setGame(await api('/games/ludo', 'POST', { roomId: target!.id })); setMessages(await api(`/rooms/${target!.id}/messages`)); navigate('game'); });
+  // Leaving a Ludo seat mid-game is a defeat, so ask first. '' = no dialog.
+  const [ludoConfirm, setLudoConfirm] = useState<'' | 'room' | 'seat'>('');
+  const inLiveLudo = (r: Item | null) => r?.ludo?.status === 'playing' && (r.ludo.players || []).some((p: Item) => p.id === user?.id);
+  const forceLeaveRoom = () => act(async () => { setLudoConfirm(''); await api(`/rooms/${room!.id}/leave`, 'POST', {}); await stopAudio(); setRoom(null); navigate(''); await refresh(); });
+  const leaveRoom = () => { if (inLiveLudo(room)) { setLudoConfirm('room'); return; } forceLeaveRoom(); };
+  const leaveLudoSeat = () => act(async () => { setLudoConfirm(''); if (!game) return; setGame(await api(`/games/${game.id}/ludo-leave`, 'POST', {})); });
+  // Small "play Ludo together" tip, shown for the first few room visits only.
+  const [ludoGuideSeen, setLudoGuideSeen] = useState<number | null>(null);
+  useEffect(() => { AsyncStorage.getItem('ludo-guide-seen').then(v => setLudoGuideSeen(Number(v) || 0)).catch(() => setLudoGuideSeen(0)); }, []);
+  const [ludoGuideRoom, setLudoGuideRoom] = useState('');
+  useEffect(() => { if (!room?.id || ludoGuideSeen === null || ludoGuideSeen >= 3 || ludoGuideRoom === room.id) return; setLudoGuideRoom(room.id); const n = ludoGuideSeen + 1; setLudoGuideSeen(n); AsyncStorage.setItem('ludo-guide-seen', String(n)).catch(() => {}); }, [room?.id, ludoGuideSeen]);
+  const showLudoGuide = !!room && ludoGuideRoom === room.id;
+  const dismissLudoGuide = () => { setLudoGuideRoom(''); setLudoGuideSeen(3); AsyncStorage.setItem('ludo-guide-seen', '3').catch(() => {}); };
   const openDm = (u: Item) => act(async () => { setMessages(await api(`/users/${u.id}/messages`)); setDm(u); navigate('dm'); });
   const sendMessage = () => act(async () => { if (!text.trim()) return; const m = await api(page === 'dm' ? `/users/${dm!.id}/messages` : `/rooms/${room!.id}/messages`, 'POST', { text }); setMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m]); setText(''); });
   const seatAction = (index: number, action: string) => act(async () => { await api(`/rooms/${room!.id}/seats/${index}`, 'POST', { action }); setRoom(await api(`/rooms/${room!.id}`)); });
@@ -122,6 +139,7 @@ export function useAppState() {
     setAudioConnected, micOn, setMicOn, game, setGame, battle, setBattle, pendingRoom, setPendingRoom, giftEvent,
     setGiftEvent, entrance, setEntrance, notifs, setNotifs, notifUnread, setNotifUnread, activeChat, stopAudio,
     api, act, refresh, currentSeat, navigate, loadCatalog, openWallet, enterRoom, leaveRoom, openDm, sendMessage,
+    openLudo, quickLudo, ludoConfirm, setLudoConfirm, forceLeaveRoom, leaveLudoSeat, showLudoGuide, dismissLudoGuide,
     seatAction, openProfile, joinAudio, toggleMic, goHome, featureButtons, filteredRooms, back, scrollRef, chatRef,
     homeTab, setHomeTab, exploreTab, setExploreTab, meTab, setMeTab, people, setPeople, sheet, setSheet,
     showRoomTasks, setShowRoomTasks, roomProfile, setRoomProfile, seatMenu, setSeatMenu, inviting, setInviting,

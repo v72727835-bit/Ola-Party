@@ -40,8 +40,8 @@ export function Heading({ title, note, action, actionLabel = 'Refresh' }: { titl
   return <View style={s.sectionHead}><View style={{ flex: 1 }}><Text style={s.sectionTitle}>{title}</Text>{note && <Text style={s.small}>{note}</Text>}</View>{action && <Pressable accessibilityRole="button" onPress={action}><Text style={s.link}>{actionLabel}</Text></Pressable>}</View>;
 }
 export function Empty({ title, note }: { title: string; note: string }) { return <View style={s.empty}><Text style={s.cardTitle}>{title}</Text><Text style={[s.small, { textAlign: 'center' }]}>{note}</Text></View>; }
-export function Tabs({ items, value, onChange, big = false }: { items: string[]; value: string; onChange: (v: string) => void; big?: boolean }) {
-  return <View style={[s.row, { gap: 20 }]}>{items.map(t => <Pressable key={t} onPress={() => onChange(t)} style={{ alignItems: 'center', gap: 5 }}><Text style={[big ? s.tabBig : s.tab, value === t && (big ? s.tabBigOn : s.tabOn)]}>{t}</Text><View style={[s.tabLine, value !== t && { backgroundColor: 'transparent' }]} /></Pressable>)}</View>;
+export function Tabs({ items, value, onChange, big = false, gap = 20 }: { items: string[]; value: string; onChange: (v: string) => void; big?: boolean; gap?: number }) {
+  return <View style={[s.row, { gap }]}>{items.map(t => <Pressable key={t} onPress={() => onChange(t)} style={{ alignItems: 'center', gap: 5 }}><Text style={[big ? s.tabBig : s.tab, value === t && (big ? s.tabBigOn : s.tabOn), big && items.length > 3 && { fontSize: value === t ? 22 : 17 }]}>{t}</Text><View style={[s.tabLine, value !== t && { backgroundColor: 'transparent' }]} /></Pressable>)}</View>;
 }
 export function SpeakRing({ active, size }: { active: boolean; size: number }) {
   const v = useRef(new Animated.Value(0)).current;
