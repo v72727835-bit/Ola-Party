@@ -1,0 +1,20 @@
+name: Live API smoke test
+
+# Runs scripts/smoke-live.mjs against the deployed Render API.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["scripts/smoke-live.mjs", ".github/workflows/live-api-smoke.yml"]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Wake the free Render instance
+        run: curl -s -m 120 https://ola-party.onrender.com/api/health || true
+      - run: node scripts/smoke-live.mjs https://ola-party.onrender.com/api
