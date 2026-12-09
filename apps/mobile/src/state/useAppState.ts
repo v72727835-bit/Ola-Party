@@ -85,6 +85,8 @@ export function useAppState() {
   const [showRoomTasks, setShowRoomTasks] = useState(false);
   const [roomProfile, setRoomProfile] = useState<string | null>(null); const [seatMenu, setSeatMenu] = useState<Item | null>(null); const [inviting, setInviting] = useState(false); const [seatInvite, setSeatInvite] = useState<Item | null>(null);
   const [honor, setHonor] = useState<Item[]>([]); const [visitors, setVisitors] = useState<Item[]>([]); const [peopleQ, setPeopleQ] = useState(''); const [found, setFound] = useState<Item[]>([]); const [burst, setBurst] = useState<Item | null>(null); const [pickColor, setPickColor] = useState<string | null>(null); const [unoHand, setUnoHand] = useState<Item>({ cards: [], playable: [] });
+  // Ludo coins: wallet/stats/props from /ludo/me, and the entry fee picked on the setup page.
+  const [ludoMe, setLudoMe] = useState<Item | null>(null); const [ludoStake, setLudoStake] = useState(0); const [ludoQuitAsk, setLudoQuitAsk] = useState(false);
   const [hometown, setHometown] = useState(''); const [birthday, setBirthday] = useState(''); const [gender, setGender] = useState(''); const [tagsText, setTagsText] = useState(''); const [entryShow, setEntryShow] = useState<Item | null>(null);
   const entryX = useRef(new Animated.Value(-520)).current; const [banner, setBanner] = useState<Item | null>(null); const [speakers, setSpeakers] = useState<string[]>([]); const [slide, setSlide] = useState(0);
   const bannerX = useRef(new Animated.Value(500)).current;
@@ -126,7 +128,7 @@ export function useAppState() {
     homeTab, setHomeTab, exploreTab, setExploreTab, meTab, setMeTab, people, setPeople, sheet, setSheet,
     showRoomTasks, setShowRoomTasks, roomProfile, setRoomProfile, seatMenu, setSeatMenu, inviting, setInviting,
     seatInvite, setSeatInvite, honor, setHonor, visitors, setVisitors, peopleQ, setPeopleQ, found, setFound, burst,
-    setBurst, pickColor, setPickColor, unoHand, setUnoHand, hometown, setHometown, birthday, setBirthday, gender,
+    setBurst, pickColor, setPickColor, unoHand, setUnoHand, ludoMe, setLudoMe, ludoStake, setLudoStake, ludoQuitAsk, setLudoQuitAsk, hometown, setHometown, birthday, setBirthday, gender,
     setGender, tagsText, setTagsText, entryShow, setEntryShow, entryX, banner, setBanner, speakers, setSpeakers,
     slide, setSlide, bannerX, joinedAt, allPeople, who, seatedIds,
   };

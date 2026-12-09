@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Item } from '../types';
+import { diceLook, tokenLook } from './ludoSkins';
 
 export const LUDO: Record<string, string> = { red: '#E5484D', green: '#1FA35B', yellow: '#F2B705', blue: '#2D7FF9' };
 export const LUDO_SOFT: Record<string, string> = { red: '#FDE2E3', green: '#DDF5E7', yellow: '#FFF3C4', blue: '#DDEBFF' };
@@ -19,14 +20,15 @@ export const ludoCell = (color: string, pos: number, i: number): [number, number
   return L_FINISH[color];
 };
 
-export function Dice({ value, rolling, size = 64 }: { value?: number | null; rolling?: boolean; size?: number }) {
+export function Dice({ value, rolling, size = 64, skin }: { value?: number | null; rolling?: boolean; size?: number; skin?: string }) {
+  const look = diceLook(skin);
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => { spin.setValue(0); Animated.timing(spin, { toValue: 1, duration: 450, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(); }, [value, rolling]);
   const pips: Record<number, [number, number][]> = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [0, 2], [2, 0], [2, 2]], 5: [[0, 0], [0, 2], [1, 1], [2, 0], [2, 2]], 6: [[0, 0], [0, 2], [1, 0], [1, 2], [2, 0], [2, 2]] };
   const d = size * .16; const pad = size * .17; const step = (size - pad * 2 - d) / 2;
-  return <Animated.View style={{ width: size, height: size, borderRadius: size * .22, backgroundColor: 'white', borderWidth: 2, borderColor: '#E4E0EE', transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['-90deg', '0deg'] }) }, { scale: spin.interpolate({ inputRange: [0, .5, 1], outputRange: [.8, 1.12, 1] }) }] }}>
-    {(pips[value || 0] || []).map(([r, cc], k) => <View key={k} style={{ position: 'absolute', width: d, height: d, borderRadius: d / 2, backgroundColor: value === 6 || value === 1 ? '#E5484D' : '#1D1238', top: pad + r * step, left: pad + cc * step }} />)}
-    {!value && <Text style={{ position: 'absolute', alignSelf: 'center', top: size * .3, fontSize: size * .26, fontWeight: '900', color: '#9893AD' }}>?</Text>}
+  return <Animated.View style={{ width: size, height: size, borderRadius: size * .22, backgroundColor: look.face, borderWidth: 2, borderColor: look.border, transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['-90deg', '0deg'] }) }, { scale: spin.interpolate({ inputRange: [0, .5, 1], outputRange: [.8, 1.12, 1] }) }] }}>
+    {(pips[value || 0] || []).map(([r, cc], k) => <View key={k} style={{ position: 'absolute', width: d, height: d, borderRadius: d / 2, backgroundColor: value === 6 || value === 1 ? look.accent : look.pip, top: pad + r * step, left: pad + cc * step }} />)}
+    {!value && <Text style={{ position: 'absolute', alignSelf: 'center', top: size * .3, fontSize: size * .26, fontWeight: '900', color: look.pip, opacity: .5 }}>?</Text>}
   </Animated.View>;
 }
 
@@ -49,10 +51,10 @@ export function LudoBoard({ g, me, size, onToken }: { g: Item; me?: string; size
       <View style={{ position: 'absolute', top: 0, right: 0, borderTopWidth: c3, borderBottomWidth: c3, borderRightWidth: c3, borderTopColor: 'transparent', borderBottomColor: 'transparent', borderRightColor: LUDO.yellow }} />
       <View style={{ position: 'absolute', bottom: 0, left: 0, borderLeftWidth: c3, borderRightWidth: c3, borderBottomWidth: c3, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: LUDO.blue }} />
     </View>
-    {tokens.map(t => { const [r, cc] = ludoCell(t.color, t.pos, t.i); const key = `${r},${cc}`; const n = t.pos === -1 ? 0 : (stack[key] = (stack[key] ?? -1) + 1); const can = t.id === me && movable.includes(t.i); const sz = cell * (t.pos === -1 ? 1 : .82); const off = n * cell * .18;
+    {tokens.map(t => { const [r, cc] = ludoCell(t.color, t.pos, t.i); const key = `${r},${cc}`; const n = t.pos === -1 ? 0 : (stack[key] = (stack[key] ?? -1) + 1); const can = t.id === me && movable.includes(t.i); const tl = tokenLook(g.skins?.[t.id]?.token); const sz = cell * (t.pos === -1 ? 1 : .82); const off = n * cell * .18;
       return <Pressable key={t.id + t.i} accessibilityLabel={`${t.color} token ${t.i + 1}`} disabled={!can} onPress={() => onToken(t.i)} style={{ position: 'absolute', top: r * cell + (cell - sz) / 2 - off + (t.pos === -1 ? cell * .05 : 0), left: cc * cell + (cell - sz) / 2 + off + (t.pos === -1 ? cell * .05 : 0), width: sz, height: sz, zIndex: can ? 20 : 10 + n }}>
         {can && <Animated.View style={{ position: 'absolute', left: -4, top: -4, right: -4, bottom: -4, borderRadius: sz, borderWidth: 3, borderColor: '#1D1238', opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [.35, 1] }) }} />}
-        <View style={{ flex: 1, borderRadius: sz / 2, backgroundColor: LUDO[t.color], borderWidth: 2.5, borderColor: 'white', alignItems: 'center', justifyContent: 'center', ...Platform.select({ web: { boxShadow: '0 2px 4px rgba(0,0,0,.35)' } as any, default: { elevation: 3 } }) }}><View style={{ width: sz * .32, height: sz * .32, borderRadius: sz, backgroundColor: '#FFFFFFB3' }} /></View>
+        <View style={{ flex: 1, borderRadius: sz / 2, backgroundColor: LUDO[t.color], borderWidth: 2.5, borderColor: tl.ring, alignItems: 'center', justifyContent: 'center', ...Platform.select({ web: { boxShadow: '0 2px 4px rgba(0,0,0,.35)' } as any, default: { elevation: 3 } }) }}>{tl.icon ? <MaterialCommunityIcons name={tl.icon} size={sz * .55} color="#FFFFFFE6" /> : <View style={{ width: sz * .32, height: sz * .32, borderRadius: sz, backgroundColor: '#FFFFFFB3' }} />}</View>
       </Pressable>; })}
   </View>;
 }

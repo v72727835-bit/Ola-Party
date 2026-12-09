@@ -2,6 +2,7 @@
 // Token position: -1 = in the yard, 0..50 = main track (relative to the player's start),
 // 51..55 = home column, 56 = reached home.
 import { z } from 'zod';
+import { ludoCoins, skinOf } from './ludo-coins.js';
 type Row = Record<string, any>;
 
 export const LUDO_COLORS = ['red', 'green', 'yellow', 'blue'] as const;
@@ -32,7 +33,8 @@ export function applyMove(g: Row, playerId: string, token: number, dice: number)
   return { from, to, captured, finished: to === HOME };
 }
 
-const nextPlayer = (g: Row) => { const i = g.playerIds.indexOf(g.turn); return g.playerIds[(i + 1) % g.playerIds.length]; };
+// Skips players who left a running game (g.out).
+const nextPlayer = (g: Row) => { const ids: string[] = g.playerIds; let i = ids.indexOf(g.turn); for (let k = 0; k < ids.length; k++) { i = (i + 1) % ids.length; if (!(g.out || []).includes(ids[i])) return ids[i]; } return g.turn; };
 const nameOf = (g: Row, id: string, users: Row[]) => g.bots?.[id]?.name || users.find(u => u.id === id)?.name || 'Player';
 
 // Applies a roll for the current player. Returns the legal moves left to choose from (empty when the turn moved on).
@@ -72,7 +74,8 @@ export function registerLudo(ctx: Row) {
   const find = (id: string) => state.games.find((x: Row) => x.id === id && x.type === 'ludo') || fail(404, 'NOT_FOUND', 'Ludo game not found');
   const emit = (g: Row) => io.to('room:' + g.roomId).emit('game:updated', gameView(g));
   const roll = () => 1 + Math.floor(Math.random() * 6);
-  const finishTurn = (g: Row) => { save(); emit(g); scheduleBot(g); };
+  const coins = ludoCoins(ctx);
+  const finishTurn = (g: Row) => { coins.settle(g); save(); emit(g); scheduleBot(g); };
   function scheduleBot(g: Row) {
     if (g.status !== 'playing' || !g.bots?.[g.turn] || timers.has(g.id)) return;
     timers.add(g.id);
@@ -86,19 +89,40 @@ export function registerLudo(ctx: Row) {
   for (const g of state.games) if (g.type === 'ludo') scheduleBot(g);
 
   route('post', '/games/ludo', (req: any, u: Row) => {
-    const { roomId } = z.object({ roomId: z.string() }).parse(req.body); member(room(roomId), u);
-    const g = { id: uid(), type: 'ludo', roomId, hostId: u.id, playerIds: [u.id], bots: {}, colors: {}, tokens: {}, turn: null, dice: null, sixes: 0, phase: 'lobby', status: 'waiting', winnerId: null, log: [], createdAt: now() };
-    state.games.push(g); save(); emit(g); return gameView(g);
+    const { roomId, stake } = z.object({ roomId: z.string(), stake: coins.stakeSchema }).parse(req.body); member(room(roomId), u);
+    const g: Row = { id: uid(), type: 'ludo', roomId, hostId: u.id, playerIds: [u.id], bots: {}, colors: {}, tokens: {}, turn: null, dice: null, sixes: 0, phase: 'lobby', status: 'waiting', winnerId: null, log: [], stake, paid: [], out: [], skins: { [u.id]: skinOf(u) }, createdAt: now() };
+    coins.charge(g, u); state.games.push(g); save(); emit(g); return gameView(g);
   });
   route('post', '/games/:id/ludo-join', (req: any, u: Row) => {
     const g = find(req.params.id); member(room(g.roomId), u);
     if (g.playerIds.includes(u.id)) return gameView(g);
     if (g.status !== 'waiting') fail(409, 'GAME_STARTED', 'Game already started'); if (g.playerIds.length >= 4) fail(409, 'GAME_FULL', 'Game is full');
-    g.playerIds.push(u.id); save(); emit(g); return gameView(g);
+    coins.charge(g, u); g.playerIds.push(u.id); (g.skins ??= {})[u.id] = skinOf(u); save(); emit(g); return gameView(g);
+  });
+  // Leave the lobby before the game starts: entry fee comes back. If the host leaves, the game is cancelled for everyone.
+  route('post', '/games/:id/ludo-leave', (req: any, u: Row) => {
+    const g = find(req.params.id); if (!g.playerIds.includes(u.id)) fail(409, 'NOT_IN_GAME', 'You are not in this game');
+    if (g.status !== 'waiting') fail(409, 'GAME_STARTED', 'Game already started. Use quit instead.');
+    if (g.hostId === u.id) { for (const id of g.playerIds) coins.refund(g, id); g.status = 'cancelled'; g.phase = 'done'; g.log = ['Host cancelled the game. Entry fees refunded.', ...(g.log || [])].slice(0, 6); }
+    else { coins.refund(g, u.id); g.playerIds = g.playerIds.filter((id: string) => id !== u.id); delete g.skins?.[u.id]; }
+    save(); emit(g); return gameView(g);
+  });
+  // Quit a running game: counts as a loss. When only one player is left, they win.
+  route('post', '/games/:id/ludo-quit', (req: any, u: Row) => {
+    const g = find(req.params.id); if (!g.playerIds.includes(u.id)) fail(409, 'NOT_IN_GAME', 'You are not in this game');
+    if (g.status !== 'playing') fail(409, 'NOT_PLAYING', 'Game is not running'); g.out ??= [];
+    if (g.out.includes(u.id)) return gameView(g);
+    g.out.push(u.id); g.log = [`${nameOf(g, u.id, state.users)} left the game`, ...(g.log || [])].slice(0, 6);
+    const left = g.playerIds.filter((id: string) => !g.out.includes(id));
+    const humansLeft = left.filter((id: string) => !g.bots?.[id]);
+    if (left.length === 1 || !humansLeft.length) { g.status = 'finished'; g.phase = 'done'; g.winnerId = left.length === 1 ? left[0] : null; g.log = [g.winnerId ? `${nameOf(g, g.winnerId, state.users)} won the game` : 'Game ended', ...g.log].slice(0, 6); }
+    else if (g.turn === u.id) { g.turn = nextPlayer(g); g.phase = 'roll'; g.sixes = 0; }
+    finishTurn(g); return gameView(g);
   });
   route('post', '/games/:id/ludo-bot', (req: any, u: Row) => {
     const g = find(req.params.id); if (g.hostId !== u.id) fail(403, 'HOST_ONLY', 'Only the game host can add computer players');
     if (g.status !== 'waiting') fail(409, 'GAME_STARTED', 'Game already started'); if (g.playerIds.length >= 4) fail(409, 'GAME_FULL', 'Game is full');
+    if (g.stake) fail(409, 'NO_BOTS_IN_COIN_GAME', 'Computer players can only join free games');
     const id = 'bot-' + uid().slice(0, 8); const n = Object.keys(g.bots).length + 1;
     g.bots[id] = { id, name: `Computer ${n}`, photo: '', level: 1, bot: true }; g.playerIds.push(id); save(); emit(g); return gameView(g);
   });
