@@ -31,14 +31,22 @@ const tokenHash=(s:string)=>createHash('sha256').update(s).digest('hex');
 class ApiError extends Error { constructor(public status:number,public code:string,message:string){super(message);} }
 const fail=(status:number,code:string,message:string):never=>{throw new ApiError(status,code,message);};
 const textSchema=z.string().trim().min(1).max(2000);
-export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
+export type CreateAppOptions={dataFile?:string;demo?:boolean;
+ /** State loaded from an external store (MongoDB). Null means the store is empty and should be seeded. */
+ initialState?:Row|null;
+ /** Called after every change instead of writing the JSON file. */
+ persist?:(state:Row)=>void;
+ /** Awaited on close so pending writes reach the store. */
+ onClose?:()=>Promise<void>};
+export function createApp(options:CreateAppOptions={}) {
  const file=resolve(options.dataFile || process.env.DATA_FILE || './data/state.json');
  const demo=options.demo ?? (process.env.ENABLE_DEMO==='true' && process.env.NODE_ENV!=='production');
- let state:State;
- if(existsSync(file)) state=JSON.parse(readFileSync(file,'utf8'));
- else state=seedState(p=>hashPassword(p),()=>randomBytes(32).toString('hex')) as State;
+ let state:State=null as unknown as State;
+ if(options.persist) state=(options.initialState as State)||(existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null);
+ else if(existsSync(file)) state=JSON.parse(readFileSync(file,'utf8'));
+ state??=seedState(p=>hashPassword(p),()=>randomBytes(32).toString('hex')) as State;
  for (const r of state.rooms) { while (r.seats.length < 12) r.seats.push({index:r.seats.length,userId:null,muted:false,locked:false}); r.theme ??= 'teal'; }
- const save=()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
+ const save=options.persist?()=>options.persist!(state):()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
  const app=express(); const http=createServer(app); const io=new Server(http,{cors:{origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}});
  app.use('/api/me/photo',express.json({limit:'800kb'}));
  app.use(helmet(),cors({origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}),express.json({limit:'64kb'}));
@@ -60,7 +68,7 @@ export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
  const rtcService=()=>process.env.LIVEKIT_URL&&process.env.LIVEKIT_API_KEY&&process.env.LIVEKIT_API_SECRET?new RoomServiceClient(process.env.LIVEKIT_URL.replace(/^ws/,'http'),process.env.LIVEKIT_API_KEY,process.env.LIVEKIT_API_SECRET):null;
  const revokeRtc=async(roomId:string,userId:string)=>{const service=rtcService();if(service) await service.removeParticipant(roomId,userId).catch(()=>{});};
  const login=(u:Row)=>{const token=randomBytes(32).toString('base64url');state.sessions=state.sessions.filter(s=>s.expiresAt>Date.now());state.sessions.push({hash:tokenHash(token),userId:u.id,expiresAt:Date.now()+7*86400000});save();return {token,user:privateUser(u)};};
- route('get','/health',()=>({status:'ok',demo,rtcConfigured:!!rtcService()}),false);
+ route('get','/health',()=>({status:'ok',demo,storage:options.persist?'mongodb':'file',rtcConfigured:!!rtcService()}),false);
  app.use('/api/auth',rateLimit({windowMs:60000,limit:20}));
  route('post','/auth/register',(req)=>{const b=z.object({name:z.string().trim().min(2).max(40),email:z.email().max(254),password:z.string().min(8).max(128)}).parse(req.body);const email=b.email.toLowerCase();if(state.users.some(u=>u.email===email))fail(409,'EMAIL_EXISTS','Email already registered');const u={id:uid(),name:b.name,email,password:hashPassword(b.password),avatar:'',photo:'',level:1,bio:'',country:'IN',followers:[],following:[],blocked:[],coins:0,diamonds:0,vip:false,role:'user',demo:false};state.users.push(u);return login(u);},false);
  route('post','/auth/login',(req)=>{const b=z.object({email:z.string(),password:z.string().max(128)}).parse(req.body);const u=state.users.find(x=>x.email===b.email.toLowerCase());if(!u||u.disabled||!passwordMatches(b.password,u.password))fail(401,'INVALID_CREDENTIALS','Email or password is incorrect');return login(u!);},false);
@@ -138,7 +146,7 @@ export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
  registerGiftFeatures({route,state,save,uid,now,fail,user,publicUser,room,member,mod,notify,io,emitRoom,demo});
  registerUno({route,state,save,uid,now,fail,room,member,io,gameView});
  app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{if(err instanceof z.ZodError)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:err.issues.map(i=>`${i.path.join('.')}: ${i.message}`).join('; ')}});if(err instanceof ApiError)return res.status(err.status).json({error:{code:err.code,message:err.message}});console.error(err);res.status(500).json({error:{code:'INTERNAL_ERROR',message:'Request could not be completed'}});});
- return {app,http,io,close:()=>new Promise<void>(resolve=>io.close(()=>resolve()))};
+ return {app,http,io,close:async()=>{await new Promise<void>(resolve=>io.close(()=>resolve()));await options.onClose?.();}};
 }
 
 
