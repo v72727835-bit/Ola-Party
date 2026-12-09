@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
-import { legalMoves, applyMove, doRoll, doMove, botChoice, absoluteSquare, HOME } from '../src/ludo.js';
+import { legalMoves, applyMove, doRoll, doMove, botChoice, absoluteSquare, forfeit, HOME } from '../src/ludo.js';
 
 const game = (a: number[], b: number[]) => ({ playerIds: ['a', 'b'], colors: { a: 'red', b: 'yellow' }, tokens: { a: [...a], b: [...b] }, turn: 'a', phase: 'roll', status: 'playing', sixes: 0, log: [] as string[] } as Record<string, any>);
 
@@ -55,5 +55,40 @@ test('ludo API: create, join, computer player, start and roll', async () => {
     const rolled = (await api.post(`/api/games/${g.id}/roll`).set(A(host.token)).send({}).expect(200)).body.data;
     assert.ok(rolled.dice >= 1 && rolled.dice <= 6);
     assert.equal((await api.get('/api/games').set(A(host.token))).body.data.find((x: any) => x.id === g.id).players.length, 3);
+  } finally { await server.close(); }
+});
+
+test('ludo forfeit: leaving mid-game is a defeat, turn skips the leaver', () => {
+  const g = { ...game([10, -1, -1, -1], [3, -1, -1, -1]), playerIds: ['a', 'b', 'c'], colors: { a: 'red', b: 'green', c: 'yellow' }, tokens: { a: [10, -1, -1, -1], b: [3, -1, -1, -1], c: [-1, -1, -1, -1] }, bots: {} } as Record<string, any>;
+  assert.equal(forfeit(g, 'a'), 'forfeit'); assert.deepEqual(g.forfeited, ['a']); assert.equal(g.turn, 'b'); assert.equal(g.status, 'playing');
+  doRoll(g, 2); doMove(g, 0); assert.equal(g.turn, 'c');
+  doRoll(g, 3); assert.equal(g.turn, 'b'); // a is skipped
+  assert.equal(forfeit(g, 'c'), 'forfeit'); assert.equal(g.status, 'finished'); assert.equal(g.winnerId, 'b');
+  const w = { ...game([-1, -1, -1, -1], [-1, -1, -1, -1]), status: 'waiting', hostId: 'a', bots: {} } as Record<string, any>;
+  assert.equal(forfeit(w, 'a'), 'left'); assert.deepEqual(w.playerIds, ['b']); assert.equal(w.hostId, 'b');
+});
+
+test('ludo API: room announcement, room card summary, leaving room forfeits', async () => {
+  const server = createApp({ dataFile: join(mkdtempSync(join(tmpdir(), 'party-ludo2-')), 'state.json'), demo: true }); const api = request(server.app);
+  try {
+    const reg = async (name: string) => (await api.post('/api/auth/register').send({ name, email: name + '@ludo2.dev', password: 'test-pass-123' })).body.data;
+    const A = (t: string) => ({ Authorization: 'Bearer ' + t });
+    const host = await reg('Hostm'), guest = await reg('Guestm');
+    const room = (await api.post('/api/rooms').set(A(host.token)).send({ title: 'Ludo adda' })).body.data;
+    assert.equal(room.ludo, null);
+    await api.post(`/api/rooms/${room.id}/join`).set(A(guest.token)).send({}).expect(200);
+    const g = (await api.post('/api/games/ludo').set(A(host.token)).send({ roomId: room.id }).expect(200)).body.data;
+    const again = (await api.post('/api/games/ludo').set(A(guest.token)).send({ roomId: room.id }).expect(200)).body.data;
+    assert.equal(again.id, g.id); // one open table per room
+    const msgs = (await api.get(`/api/rooms/${room.id}/messages`).set(A(guest.token))).body.data;
+    const ann = msgs.find((m: any) => m.kind === 'ludo-open'); assert.ok(ann); assert.equal(ann.gameId, g.id); assert.equal(ann.system, true);
+    await api.post(`/api/games/${g.id}/ludo-join`).set(A(guest.token)).send({}).expect(200);
+    const listed = (await api.get('/api/rooms').set(A(guest.token))).body.data.find((r: any) => r.id === room.id);
+    assert.equal(listed.ludo.id, g.id); assert.equal(listed.ludo.status, 'waiting'); assert.equal(listed.ludo.players.length, 2);
+    await api.post(`/api/games/${g.id}/ludo-start`).set(A(host.token)).send({}).expect(200);
+    await api.post(`/api/rooms/${room.id}/leave`).set(A(guest.token)).send({}).expect(200);
+    const after = (await api.get('/api/games').set(A(host.token))).body.data.find((x: any) => x.id === g.id);
+    assert.equal(after.status, 'finished'); assert.equal(after.winnerId, host.user.id); assert.deepEqual(after.forfeited, [guest.user.id]);
+    assert.equal((await api.get(`/api/rooms/${room.id}`).set(A(host.token))).body.data.ludo, null);
   } finally { await server.close(); }
 });

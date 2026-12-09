@@ -60,6 +60,7 @@ export function ludoCoins(ctx: Row) {
   function settle(g: Row) {
     if (g.status !== 'finished' || g.settled) return;
     g.settled = true;
+    if (g.cancelled) return; // closed before it started: fees were already refunded
     const humans = (g.playerIds as string[]).filter(id => !g.bots?.[id]);
     const pot = potOf(g); const prize = prizeOf(pot);
     // Streaks only count when at least two people played, so beating computer players can't build one.

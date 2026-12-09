@@ -55,11 +55,13 @@ test('ludo coin game API: entry fee, refund, no computer players, quit pays the 
     const me = (await api.get('/api/ludo/me').set(A(host.token)).expect(200)).body.data;
     assert.equal(me.stats.wins, 1); assert.equal(me.stats.streak, 1); assert.equal(me.stats.coinsWon, 180);
 
-    // Host cancels a lobby: everyone gets their fee back.
+    // Host leaves a lobby: their fee comes back and the guest becomes host. When the last player leaves, the table closes.
     const g2 = (await api.post('/api/games/ludo').set(A(host.token)).send({ roomId: room.id, stake: 50 }).expect(200)).body.data;
     await api.post(`/api/games/${g2.id}/ludo-join`).set(A(guest.token)).send({}).expect(200);
-    const cancelled = (await api.post(`/api/games/${g2.id}/ludo-leave`).set(A(host.token)).send({}).expect(200)).body.data;
-    assert.equal(cancelled.status, 'cancelled'); assert.equal(await coins(host.token), 1080); assert.equal(await coins(guest.token), 900);
+    const handed = (await api.post(`/api/games/${g2.id}/ludo-leave`).set(A(host.token)).send({}).expect(200)).body.data;
+    assert.equal(handed.hostId, guest.user.id); assert.equal(await coins(host.token), 1080); assert.equal(await coins(guest.token), 850);
+    const closed = (await api.post(`/api/games/${g2.id}/ludo-leave`).set(A(guest.token)).send({}).expect(200)).body.data;
+    assert.equal(closed.cancelled, true); assert.equal(closed.result, undefined); assert.equal(await coins(guest.token), 900);
 
     // Props: buy, equip, and the skin shows up in new games.
     await api.post('/api/ludo/props/dice-midnight/buy').set(A(poor.token)).send({}).expect(409);

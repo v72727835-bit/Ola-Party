@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 import { registerFeatures, sha } from './features.js';
 import { seedState, welcomeMessages } from './seed.js';
-import { registerLudo } from './ludo.js';
+import { registerLudo, ludoSummary } from './ludo.js';
 import { registerExtras } from './extras.js';
 import { registerUno } from './uno.js';
 import { gifts } from './gifts.js';
@@ -31,14 +31,22 @@ const tokenHash=(s:string)=>createHash('sha256').update(s).digest('hex');
 class ApiError extends Error { constructor(public status:number,public code:string,message:string){super(message);} }
 const fail=(status:number,code:string,message:string):never=>{throw new ApiError(status,code,message);};
 const textSchema=z.string().trim().min(1).max(2000);
-export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
+export type CreateAppOptions={dataFile?:string;demo?:boolean;
+ /** State loaded from an external store (MongoDB). Null means the store is empty and should be seeded. */
+ initialState?:Row|null;
+ /** Called after every change instead of writing the JSON file. */
+ persist?:(state:Row)=>void;
+ /** Awaited on close so pending writes reach the store. */
+ onClose?:()=>Promise<void>};
+export function createApp(options:CreateAppOptions={}) {
  const file=resolve(options.dataFile || process.env.DATA_FILE || './data/state.json');
  const demo=options.demo ?? (process.env.ENABLE_DEMO==='true' && process.env.NODE_ENV!=='production');
- let state:State;
- if(existsSync(file)) state=JSON.parse(readFileSync(file,'utf8'));
- else state=seedState(p=>hashPassword(p),()=>randomBytes(32).toString('hex')) as State;
+ let state:State=null as unknown as State;
+ if(options.persist) state=(options.initialState as State)||(existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null);
+ else if(existsSync(file)) state=JSON.parse(readFileSync(file,'utf8'));
+ state??=seedState(p=>hashPassword(p),()=>randomBytes(32).toString('hex')) as State;
  for (const r of state.rooms) { while (r.seats.length < 12) r.seats.push({index:r.seats.length,userId:null,muted:false,locked:false}); r.theme ??= 'teal'; }
- const save=()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
+ const save=options.persist?()=>options.persist!(state):()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
  const app=express(); const http=createServer(app); const io=new Server(http,{cors:{origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}});
  app.use('/api/me/photo',express.json({limit:'800kb'}));
  app.use(helmet(),cors({origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}),express.json({limit:'64kb'}));
@@ -47,7 +55,7 @@ export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
  const auth=(req:Request,res:Response,next:NextFunction)=>{const token=req.headers.authorization?.replace(/^Bearer /,'');const user=token&&authenticate(token); if(!user) return next(new ApiError(401,'UNAUTHORIZED','Please sign in'));res.locals.user=user;next();};
  const user=(id:string)=>state.users.find(u=>u.id===id)||fail(404,'NOT_FOUND','User not found');
  const room=(id:string)=>state.rooms.find(r=>r.id===id)||fail(404,'NOT_FOUND','Room not found');
- const cleanRoom=(r:Row)=>{const {password,...rest}=r;const ids=[...new Set([...(r.members||[]),...(r.seats||[]).map((x:Row)=>x.userId).filter(Boolean)])];const people=ids.map(id=>state.users.find(u=>u.id===id)).filter(Boolean).map(u=>({id:u!.id,name:u!.name,avatar:u!.avatar,photo:u!.photo||'',level:u!.level||1,vip:!!u!.vip,gender:u!.gender,equipped:u!.equipped||{}}));return {...rest,people};};
+ const cleanRoom=(r:Row)=>{const {password,...rest}=r;const ids=[...new Set([...(r.members||[]),...(r.seats||[]).map((x:Row)=>x.userId).filter(Boolean)])];const people=ids.map(id=>state.users.find(u=>u.id===id)).filter(Boolean).map(u=>({id:u!.id,name:u!.name,avatar:u!.avatar,photo:u!.photo||'',level:u!.level||1,vip:!!u!.vip,gender:u!.gender,equipped:u!.equipped||{}}));return {...rest,people,ludo:ludoSummary(state.games,r.id,state.users)};};
  const member=(r:Row,u:Row)=>r.members.includes(u.id)||fail(403,'ROOM_MEMBERSHIP_REQUIRED','Join this room first');
  const owner=(r:Row,u:Row)=>r.ownerId===u.id||fail(403,'OWNER_REQUIRED','Only the room owner can do this');
  const blocked=(a:Row,b:Row)=>a.blocked.includes(b.id)||b.blocked.includes(a.id);
@@ -56,11 +64,13 @@ export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
  const addXp=(u:Row,n:number)=>{u.xp=(u.xp??40*Math.pow((u.level||1)-1,2))+n;u.level=Math.max(u.level||1,levelFor(u.xp));};
  const notify=(userId:string,type:string,fromId:string,text:string)=>{if(userId===fromId)return;const list=(state.notifications??=[]);list.push({id:uid(),userId,type,fromId,text,at:now(),read:false});if(list.length>3000)list.splice(0,list.length-3000);const target=state.users.find(x=>x.id===userId);const cat=notifyCategory(type);if(target&&cat&&!settingsOf(target).notify[cat])return;io.to('user:'+userId).emit('notification',{type,text});};
  const route=(method:'get'|'post'|'patch'|'delete',path:string,fn:(req:Request,u:Row)=>any,protectedRoute=true)=>{app[method]('/api'+path,...(protectedRoute?[auth]:[]),async(req,res,next)=>{try{const data=await fn(req,res.locals.user);res.json({data});}catch(e){next(e);}});};
+ // Set once Ludo routes register; room leave/kick use it to give up the leaver's Ludo seat.
+ let ludo:{leaveRoom:(roomId:string,userId:string)=>void}={leaveRoom:()=>{}};
  const emitRoom=(r:Row)=>io.to('room:'+r.id).emit('room:updated',cleanRoom(r));
  const rtcService=()=>process.env.LIVEKIT_URL&&process.env.LIVEKIT_API_KEY&&process.env.LIVEKIT_API_SECRET?new RoomServiceClient(process.env.LIVEKIT_URL.replace(/^ws/,'http'),process.env.LIVEKIT_API_KEY,process.env.LIVEKIT_API_SECRET):null;
  const revokeRtc=async(roomId:string,userId:string)=>{const service=rtcService();if(service) await service.removeParticipant(roomId,userId).catch(()=>{});};
  const login=(u:Row)=>{const token=randomBytes(32).toString('base64url');state.sessions=state.sessions.filter(s=>s.expiresAt>Date.now());state.sessions.push({hash:tokenHash(token),userId:u.id,expiresAt:Date.now()+7*86400000});save();return {token,user:privateUser(u)};};
- route('get','/health',()=>({status:'ok',demo,rtcConfigured:!!rtcService()}),false);
+ route('get','/health',()=>({status:'ok',demo,storage:options.persist?'mongodb':'file',rtcConfigured:!!rtcService()}),false);
  app.use('/api/auth',rateLimit({windowMs:60000,limit:20}));
  route('post','/auth/register',(req)=>{const b=z.object({name:z.string().trim().min(2).max(40),email:z.email().max(254),password:z.string().min(8).max(128)}).parse(req.body);const email=b.email.toLowerCase();if(state.users.some(u=>u.email===email))fail(409,'EMAIL_EXISTS','Email already registered');const u={id:uid(),name:b.name,email,password:hashPassword(b.password),avatar:'',photo:'',level:1,bio:'',country:'IN',followers:[],following:[],blocked:[],coins:0,diamonds:0,vip:false,role:'user',demo:false};state.users.push(u);return login(u);},false);
  route('post','/auth/login',(req)=>{const b=z.object({email:z.string(),password:z.string().max(128)}).parse(req.body);const u=state.users.find(x=>x.email===b.email.toLowerCase());if(!u||u.disabled||!passwordMatches(b.password,u.password))fail(401,'INVALID_CREDENTIALS','Email or password is incorrect');return login(u!);},false);
@@ -93,10 +103,10 @@ export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
  route('get','/rooms/:id',req=>cleanRoom(room(req.params.id as string)));
  route('post','/rooms',(req,u)=>{const b=z.object({title:z.string().trim().min(2).max(80),description:z.string().max(300).default(''),category:z.string().max(30).default('Chat'),cover:z.string().max(500).default('#7047EB')}).parse(req.body);const r={id:uid(),code:String(10000000+Math.floor(Math.random()*89999999)),notice:'Welcome! Be kind and have fun.',...b,cover:u.photo||'',ownerId:u.id,members:[u.id],seats:Array.from({length:12},(_,index)=>({index,userId:index===0?u.id:null,muted:false,locked:false})),locked:false,password:null,theme:'teal',demo:false};state.rooms.push(r);save();return cleanRoom(r);});
  route('post','/rooms/:id/join',(req,u)=>{const r=room(req.params.id as string);if(blocked(u,user(r.ownerId)))fail(403,'BLOCKED','Room unavailable');if(r.locked&&r.ownerId!==u.id&&(!r.password||!passwordMatches(String(req.body?.password||''),r.password)))fail(403,'ROOM_LOCKED','Room password required');const isNew=!r.members.includes(u.id);if(isNew)r.members.push(u.id);save();for(const s of io.sockets.sockets.values())if(s.data.userId===u.id)s.join('room:'+r.id);emitRoom(r);if(isNew)io.to('room:'+r.id).emit('room:entrance',{roomId:r.id,user:publicUser(u),entrance:u.equipped?.entrance||null});return cleanRoom(r);});
- route('post','/rooms/:id/leave',async(req,u)=>{const r=room(req.params.id as string);r.members=r.members.filter((id:string)=>id!==u.id);r.seats.forEach((s:Row)=>{if(s.userId===u.id){s.userId=null;s.muted=false;}});await revokeRtc(r.id,u.id);save();emitRoom(r);for(const s of io.sockets.sockets.values())if(s.data.userId===u.id)s.leave('room:'+r.id);return cleanRoom(r);});
+ route('post','/rooms/:id/leave',async(req,u)=>{const r=room(req.params.id as string);r.members=r.members.filter((id:string)=>id!==u.id);r.seats.forEach((s:Row)=>{if(s.userId===u.id){s.userId=null;s.muted=false;}});await revokeRtc(r.id,u.id);ludo.leaveRoom(r.id,u.id);save();emitRoom(r);for(const s of io.sockets.sockets.values())if(s.data.userId===u.id)s.leave('room:'+r.id);return cleanRoom(r);});
  route('patch','/rooms/:id',(req,u)=>{const r=room(req.params.id as string);owner(r,u);const b=z.object({title:z.string().min(2).max(80).optional(),description:z.string().max(300).optional(),locked:z.boolean().optional(),password:z.string().min(4).max(128).optional()}).parse(req.body);const {password,...fields}=b;Object.assign(r,fields);if(password)r.password=hashPassword(password);save();emitRoom(r);return cleanRoom(r);});
  route('post','/rooms/:id/seats/:index',async(req,u)=>{const r=room(req.params.id as string);member(r,u);const index=z.coerce.number().int().min(0).max(r.seats.length-1).parse(req.params.index);const {action}=z.object({action:z.enum(['take','leave','mute','unmute','lock','unlock'])}).parse(req.body);const seat=r.seats[index];if(action==='take'){if(seat.locked||seat.userId&&seat.userId!==u.id)fail(409,'SEAT_UNAVAILABLE','Seat unavailable');r.seats.forEach((s:Row)=>{if(s.userId===u.id){s.userId=null;s.muted=false;}});seat.userId=u.id;}else if(action==='leave'){if(seat.userId!==u.id){mod(r,u);if(seat.userId===r.ownerId&&u.id!==r.ownerId)fail(403,'HOST_PROTECTED','Admins cannot move the host');}if(seat.userId)await revokeRtc(r.id,seat.userId);seat.userId=null;seat.muted=false;}else {mod(r,u);if(seat.userId===r.ownerId&&u.id!==r.ownerId)fail(403,'HOST_PROTECTED','Admins cannot change the host seat');if(action==='mute'||action==='unmute'){seat.muted=action==='mute';if(seat.userId)await revokeRtc(r.id,seat.userId);}else seat.locked=action==='lock';}save();emitRoom(r);return cleanRoom(r);});
- route('post','/rooms/:id/kick',async(req,u)=>{const r=room(req.params.id as string);mod(r,u);const {userId}=z.object({userId:z.string()}).parse(req.body);if(userId===r.ownerId)fail(403,'HOST_PROTECTED','Cannot remove the host');if(userId===u.id)fail(400,'INVALID_KICK','Cannot kick yourself');r.members=r.members.filter((id:string)=>id!==userId);r.seats.forEach((s:Row)=>{if(s.userId===userId){s.userId=null;s.muted=false;}});await revokeRtc(r.id,userId);save();emitRoom(r);for(const s of io.sockets.sockets.values())if(s.data.userId===userId)s.leave('room:'+r.id);return cleanRoom(r);});
+ route('post','/rooms/:id/kick',async(req,u)=>{const r=room(req.params.id as string);mod(r,u);const {userId}=z.object({userId:z.string()}).parse(req.body);if(userId===r.ownerId)fail(403,'HOST_PROTECTED','Cannot remove the host');if(userId===u.id)fail(400,'INVALID_KICK','Cannot kick yourself');r.members=r.members.filter((id:string)=>id!==userId);r.seats.forEach((s:Row)=>{if(s.userId===userId){s.userId=null;s.muted=false;}});await revokeRtc(r.id,userId);ludo.leaveRoom(r.id,userId);save();emitRoom(r);for(const s of io.sockets.sockets.values())if(s.data.userId===userId)s.leave('room:'+r.id);return cleanRoom(r);});
  route('get','/rooms/:id/messages',(req,u)=>{const r=room(req.params.id as string);member(r,u);return state.messages.filter(m=>m.roomId===r.id).slice(-100);});
  route('post','/rooms/:id/messages',(req,u)=>{const r=room(req.params.id as string);member(r,u);const {text}=z.object({text:textSchema}).parse(req.body);const m={id:uid(),roomId:r.id,fromId:u.id,author:publicUser(u),text,createdAt:now()};state.messages.push(m);addXp(u,2);save();io.to('room:'+r.id).emit('room:message',m);return m;});
  route('post','/rooms/:id/rtc-token',async(req,u)=>{const r=room(req.params.id as string);member(r,u);if(!rtcService())fail(503,'RTC_UNAVAILABLE','Voice requires configured LiveKit credentials');const seat=r.seats.find((s:Row)=>s.userId===u.id);const token=new AccessToken(process.env.LIVEKIT_API_KEY!,process.env.LIVEKIT_API_SECRET!,{identity:u.id,name:u.name,ttl:'5m'});token.addGrant({roomJoin:true,room:r.id,canSubscribe:true,canPublish:!!seat&&!seat.muted,canPublishData:true});return {token:await token.toJwt(),url:process.env.LIVEKIT_URL};});
@@ -132,13 +142,13 @@ export function createApp(options:{dataFile?:string;demo?:boolean}={}) {
  io.use((socket,next)=>{const u=typeof socket.handshake.auth.token==='string'&&authenticate(socket.handshake.auth.token);if(!u)return next(new Error('Unauthorized'));socket.data.userId=u.id;socket.data.tokenHash=tokenHash(socket.handshake.auth.token);next();});
  io.on('connection',socket=>{socket.join('user:'+socket.data.userId);const expiry=setInterval(()=>{if(!authenticate(socket.handshake.auth.token))socket.disconnect(true);},30000);socket.on('disconnect',()=>clearInterval(expiry));socket.on('room:subscribe',(id:string,ack?:Function)=>{const r=state.rooms.find(r=>r.id===id);if(!authenticate(socket.handshake.auth.token)||!r?.members.includes(socket.data.userId)){ack?.({error:'Join room first'});return;}socket.join('room:'+id);ack?.({ok:true});});});
  registerFeatures({route,state,save,uid,now,day,fail,room,member,owner,emitRoom,io,publicUser,user,gameView,login,hashCode:sha,demo});
- registerLudo({route,state,save,uid,now,fail,room,member,io,gameView});
+ ludo=registerLudo({route,state,save,uid,now,fail,room,member,io,gameView,emitRoom});
  registerExtras({app,route,state,save,uid,now,fail,room,member,owner,mod,io,gameView,publicUser,user,cleanRoom,emitRoom,addXp,notify,blocked});
  registerAccount({route,state,save,uid,now,fail,login,hashCode:sha,hashPassword,demo,io,privateUser});
  registerGiftFeatures({route,state,save,uid,now,fail,user,publicUser,room,member,mod,notify,io,emitRoom,demo});
  registerUno({route,state,save,uid,now,fail,room,member,io,gameView});
  app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{if(err instanceof z.ZodError)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:err.issues.map(i=>`${i.path.join('.')}: ${i.message}`).join('; ')}});if(err instanceof ApiError)return res.status(err.status).json({error:{code:err.code,message:err.message}});console.error(err);res.status(500).json({error:{code:'INTERNAL_ERROR',message:'Request could not be completed'}});});
- return {app,http,io,close:()=>new Promise<void>(resolve=>io.close(()=>resolve()))};
+ return {app,http,io,close:async()=>{await new Promise<void>(resolve=>io.close(()=>resolve()));await options.onClose?.();}};
 }
 
 

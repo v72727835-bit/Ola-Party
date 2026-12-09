@@ -72,7 +72,7 @@ export function ludoPotStrip(game: Item) {
 /** Coins and streak shown when a Ludo game ends. */
 export function ludoResultCard(ctx: AppCtx) {
   const { game, user } = ctx;
-  if (game?.status === 'cancelled') return <View style={[s.card, { marginBottom: 0, borderWidth: 1, borderColor: c.line }]}><Text style={s.small}>The host closed this table.{game.stake ? ' Every entry fee has been returned.' : ''}</Text></View>;
+  if (game?.cancelled) return <View style={[s.card, { marginBottom: 0, borderWidth: 1, borderColor: c.line }]}><Text style={s.small}>Everyone left, so this table closed.{game.stake ? ' Every entry fee has been returned.' : ''}</Text></View>;
   if (!game || game.status !== 'finished' || !game.result) return null;
   const won = game.winnerId === user?.id; const r = game.result;
   if (!won && !game.stake) return null;
@@ -89,9 +89,8 @@ export function ludoResultCard(ctx: AppCtx) {
 /** Leave the lobby (fee refunded) or open the leave dialog during a game. */
 export function ludoLeaveButton(ctx: AppCtx) {
   const { act, api, busy, game, setGame, user, navigate, setLudoQuitAsk } = ctx;
-  if (!game || !game.playerIds?.includes(user?.id) || (game.out || []).includes(user?.id)) return null;
-  const host = game.hostId === user?.id;
-  if (game.status === 'waiting') return <TableButton quiet title={host ? 'Close table' : 'Leave table'} disabled={busy} onPress={() => act(async () => { await api(`/games/${game.id}/ludo-leave`, 'POST', {}); setGame(null); navigate('games'); })} />;
+  if (!game || !game.playerIds?.includes(user?.id) || (game.forfeited || []).includes(user?.id)) return null;
+  if (game.status === 'waiting') return <TableButton quiet title="Leave table" disabled={busy} onPress={() => act(async () => { await api(`/games/${game.id}/ludo-leave`, 'POST', {}); setGame(null); navigate('games'); })} />;
   if (game.status !== 'playing') return null;
   return <Pressable accessibilityRole="button" onPress={() => setLudoQuitAsk(true)}><Text style={[s.small, { textAlign: 'center', color: c.red, fontWeight: '800', paddingVertical: 8 }]}>Leave game</Text></Pressable>;
 }

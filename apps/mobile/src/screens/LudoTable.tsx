@@ -50,12 +50,12 @@ export function renderLudoGame(ctx: AppCtx) {
     </View>;
   }
 
-  const status = game.status === 'finished' ? (game.winnerId === user?.id ? 'You won' : winner ? `${nameOf(winner)} won` : 'Game over')
-    : game.status === 'cancelled' ? 'Table closed'
+  const status = game.cancelled ? 'Table closed'
+    : game.status === 'finished' ? (game.winnerId === user?.id ? 'You won' : winner ? `${nameOf(winner)} won` : 'Game over')
     : myTurn ? (game.phase === 'roll' ? 'Your turn' : 'Pick a token') : `${turnP ? nameOf(turnP) : 'Player'}'s turn`;
   const hint = game.status !== 'playing' ? game.log?.[0] : canRoll ? 'Tap the dice to roll' : myTurn ? `You rolled ${game.dice}. Tap a raised token to move it.` : game.log?.[0];
   return <View style={{ gap: 12 }}>
-    <View style={st.players}>{players.map(p => { const col = game.colors?.[p.id]; const home = (game.tokens?.[p.id] || []).filter((x: number) => x === 56).length; const on = game.turn === p.id && game.status === 'playing'; const out = (game.out || []).includes(p.id);
+    <View style={st.players}>{players.map(p => { const col = game.colors?.[p.id]; const home = (game.tokens?.[p.id] || []).filter((x: number) => x === 56).length; const on = game.turn === p.id && game.status === 'playing'; const out = (game.forfeited || []).includes(p.id);
       return <View key={p.id} accessibilityLabel={`${nameOf(p)}${on ? ', playing now' : ''}`} style={[st.player, { borderLeftColor: LUDO[col] || c.line, opacity: out ? .5 : 1 }, on && { backgroundColor: LUDO[col], borderColor: LUDO[col], ...Platform.select({ web: { boxShadow: `0 6px 16px ${LUDO[col]}55` } as any, default: { elevation: 4 } }) }]}>
         <View style={on ? { borderRadius: 20, borderWidth: 2, borderColor: 'white' } : null}><Photo uri={p.photo} name={p.name} size={32} /></View>
         <View style={{ flexShrink: 1, gap: 4 }}><Text style={[st.playerName, on && { color: 'white' }]} numberOfLines={1}>{nameOf(p)}</Text>{out ? <Text style={st.playerSub}>Left the game</Text> : on ? <Text style={{ fontSize: 12, fontWeight: '800', color: 'rgba(255,255,255,.9)' }}>{p.id === user?.id ? 'Your turn' : 'Their turn'}</Text> : <HomeDots n={home} color={col} />}</View>

@@ -72,7 +72,7 @@ export function LudoBoard({ g, me, size, onToken }: { g: Item; me?: string; size
   // The yard of the player whose turn it is breathes softly; the others step back a little.
   const glow = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (!turnCol) return; glow.setValue(0); const loop = Animated.loop(Animated.sequence([Animated.timing(glow, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: native }), Animated.timing(glow, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: native })])); loop.start(); return () => loop.stop(); }, [turnCol]);
-  const tokens: { id: string; color: string; i: number; pos: number }[] = []; for (const id of g.playerIds || []) if (!(g.out || []).includes(id)) (g.tokens?.[id] || []).forEach((pos: number, i: number) => tokens.push({ id, color: g.colors[id], i, pos }));
+  const tokens: { id: string; color: string; i: number; pos: number }[] = []; for (const id of g.playerIds || []) if (!(g.forfeited || []).includes(id)) (g.tokens?.[id] || []).forEach((pos: number, i: number) => tokens.push({ id, color: g.colors[id], i, pos }));
   const stack: Record<string, number> = {};
   const c3 = cell * 1.5; const line = 'rgba(43,29,20,.22)';
   const startArrow: Record<string, MIconName> = { red: 'arrow-right-thin', green: 'arrow-down-thin', yellow: 'arrow-left-thin', blue: 'arrow-up-thin' };
