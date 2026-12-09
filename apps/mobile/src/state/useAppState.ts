@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useGameSounds } from '../games/gameSounds';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, BackHandler, Easing, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import { Socket, io } from 'socket.io-client';
@@ -74,7 +75,10 @@ export function useAppState() {
   const goHome = () => { navigate(''); setDm(null); };
   const featureButtons: { name: string; note: string; key: string; icon: MIcon; colors: [string, string] }[] = [{ name: 'Rankings', note: 'Top gifters', key: 'leaderboard', icon: 'crown', colors: ['#FFB21C', '#FF6A00'] }, { name: 'Events', note: 'This week', key: 'events', icon: 'calendar-star', colors: ['#FF2E74', '#C026D3'] }, { name: 'Families', note: 'Find your gang', key: 'families', icon: 'account-group', colors: ['#8B3DFF', '#3D7BFF'] }, { name: 'Rewards', note: 'Free coins', key: 'tasks', icon: 'gift', colors: ['#00B89C', '#0EA5E9'] }];
   const filteredRooms = rooms.filter(r => (category === 'All' || r.category?.toLowerCase() === category.toLowerCase()) && `${r.title} ${r.description} ${r.category} ${r.code || ''}`.toLowerCase().includes(q.toLowerCase()));
-  const back = getBack({ page, giftFromDm, dm, room, navigate, setGiftFromDm, goHome });
+  const plainBack = getBack({ page, giftFromDm, dm, room, navigate, setGiftFromDm, goHome });
+  // Leaving a game that is still running asks first (Back button and Android back both come through here).
+  const gameRunning = page === 'game' && !!game && game.status === 'playing' && (game.playerIds || []).includes(user?.id) && !(game.out || []).includes(user?.id);
+  const back = gameRunning ? () => setLudoQuitAsk(true) : plainBack;
 
 
   const scrollRef = useRef<ScrollView>(null);
@@ -87,6 +91,7 @@ export function useAppState() {
   const [honor, setHonor] = useState<Item[]>([]); const [visitors, setVisitors] = useState<Item[]>([]); const [peopleQ, setPeopleQ] = useState(''); const [found, setFound] = useState<Item[]>([]); const [burst, setBurst] = useState<Item | null>(null); const [pickColor, setPickColor] = useState<string | null>(null); const [unoHand, setUnoHand] = useState<Item>({ cards: [], playable: [] });
   // Ludo coins: wallet/stats/props from /ludo/me, and the entry fee picked on the setup page.
   const [ludoMe, setLudoMe] = useState<Item | null>(null); const [ludoStake, setLudoStake] = useState(0); const [ludoQuitAsk, setLudoQuitAsk] = useState(false);
+  const { soundOn, toggleSound } = useGameSounds(game, page, user?.id);
   const [hometown, setHometown] = useState(''); const [birthday, setBirthday] = useState(''); const [gender, setGender] = useState(''); const [tagsText, setTagsText] = useState(''); const [entryShow, setEntryShow] = useState<Item | null>(null);
   const entryX = useRef(new Animated.Value(-520)).current; const [banner, setBanner] = useState<Item | null>(null); const [speakers, setSpeakers] = useState<string[]>([]); const [slide, setSlide] = useState(0);
   const bannerX = useRef(new Animated.Value(500)).current;
@@ -128,7 +133,7 @@ export function useAppState() {
     homeTab, setHomeTab, exploreTab, setExploreTab, meTab, setMeTab, people, setPeople, sheet, setSheet,
     showRoomTasks, setShowRoomTasks, roomProfile, setRoomProfile, seatMenu, setSeatMenu, inviting, setInviting,
     seatInvite, setSeatInvite, honor, setHonor, visitors, setVisitors, peopleQ, setPeopleQ, found, setFound, burst,
-    setBurst, pickColor, setPickColor, unoHand, setUnoHand, ludoMe, setLudoMe, ludoStake, setLudoStake, ludoQuitAsk, setLudoQuitAsk, hometown, setHometown, birthday, setBirthday, gender,
+    setBurst, pickColor, setPickColor, unoHand, setUnoHand, ludoMe, setLudoMe, ludoStake, setLudoStake, ludoQuitAsk, setLudoQuitAsk, plainBack, soundOn, toggleSound, hometown, setHometown, birthday, setBirthday, gender,
     setGender, tagsText, setTagsText, entryShow, setEntryShow, entryX, banner, setBanner, speakers, setSpeakers,
     slide, setSlide, bannerX, joinedAt, allPeople, who, seatedIds,
   };

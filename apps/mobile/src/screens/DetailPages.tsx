@@ -6,7 +6,7 @@ import { renderGameLounge, renderLudoGame, renderUnoGame, renderOtherGame } from
 import { renderDm, renderComments, renderNotifications, renderVisitors, renderStrangers } from './ChatPages';
 import { renderWallet, renderGifts, renderVip, renderSettings } from './AccountPages';
 import { renderFamilies, renderEvents, renderTasks, renderLeaderboard, renderStore } from './CatalogPages';
-import { renderLudoSetup, renderLudoProps } from './LudoCoinPages';
+import { renderLudoSetup, renderLudoProps, renderLeaveGameDialog } from './LudoCoinPages';
 import { renderEditProfile, renderUserProfile, renderDecorations } from './ProfilePages';
 
 // Picks the full-screen page for the current `page` value (same order as before the split).
@@ -44,5 +44,7 @@ export function renderDetail(ctx: AppCtx) {
   if (page === 'notifications') detail = renderNotifications(ctx);
   if (page === 'visitors') detail = renderVisitors(ctx);
   if (page === 'strangers') detail = renderStrangers(ctx);
+  // The leave-game dialog sits on top of whichever game is open.
+  if (page === 'game') detail = <>{detail}{renderLeaveGameDialog(ctx)}</>;
   return detail;
 }

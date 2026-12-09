@@ -39,7 +39,7 @@ const nameOf = (g: Row, id: string, users: Row[]) => g.bots?.[id]?.name || users
 
 // Applies a roll for the current player. Returns the legal moves left to choose from (empty when the turn moved on).
 export function doRoll(g: Row, dice: number, users: Row[] = []): number[] {
-  g.dice = dice; g.sixes = dice === 6 ? (g.sixes || 0) + 1 : 0;
+  g.dice = dice; g.rolls = (g.rolls || 0) + 1; g.sixes = dice === 6 ? (g.sixes || 0) + 1 : 0;
   const who = nameOf(g, g.turn, users);
   if (g.sixes === 3) { g.sixes = 0; g.log = [`${who} rolled three sixes and lost the turn`, ...(g.log || [])].slice(0, 6); g.turn = nextPlayer(g); g.phase = 'roll'; return []; }
   const moves = legalMoves(g, g.turn, dice);
