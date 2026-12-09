@@ -30,7 +30,7 @@ export function renderMe(ctx: AppCtx) {
       <View style={{ marginTop: 18, marginBottom: 6 }}><Tabs items={['About me', 'Honor', 'Posts']} value={meTab} onChange={setMeTab} /></View>
       {meTab === 'About me' ? <View style={{ gap: 14, paddingVertical: 8 }}><Text style={s.body}>{user?.bio || 'Introduce yourself in a few words.'}</Text>{aboutRows(user)}<Button title="Edit details" soft onPress={openEdit} /><Button title="Daily rewards" soft onPress={() => loadCatalog('tasks')} /></View>
         : meTab === 'Honor' ? honorGrid
-        : <>{myPosts.map(p => <View key={p.id} style={s.post}><Text style={s.tiny}>{ago(p.createdAt)}</Text><Text style={[s.body, { marginTop: 6 }]}>{p.text}</Text></View>)}{!myPosts.length && <Empty title="No posts yet" note="Explore tab se apna pehla post share karo." />}</>}
+        : <>{myPosts.map(p => <View key={p.id} style={s.post}><Text style={s.tiny}>{ago(p.createdAt)}</Text><Text style={[s.body, { marginTop: 6 }]}>{p.text}</Text></View>)}{!myPosts.length && <Empty title="No posts yet" note="Share your first post from the Explore tab." />}</>}
     </View>
   </>;
 }

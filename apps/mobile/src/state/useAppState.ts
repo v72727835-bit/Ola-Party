@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useGameSounds } from '../games/gameSounds';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Animated, BackHandler, Easing, Platform, ScrollView, useWindowDimensions } from 'react-native';
 import { Socket, io } from 'socket.io-client';
@@ -33,11 +34,11 @@ export function useAppState() {
   const api = useCallback(async (path: string, method = 'GET', body?: Item, auth = token) => {
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 15000);
     try { const res = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), signal: controller.signal });
-      const json = await res.json(); if (!res.ok) { if (res.status === 401 && auth) { await AsyncStorage.removeItem('melo-session'); socket.current?.disconnect(); setToken(''); setUser(null); setRoom(null); setDm(null); setMessages([]); setPage(''); setNotice('Session khatam ho gaya. Please dobara sign in karo.'); } throw new Error(json.error?.message || `Request failed (${res.status})`); } return json.data;
-    } catch (e: any) { if (e.name === 'AbortError' || e.message === 'Failed to fetch' || e.message === 'Network request failed') throw new Error('Server se connect nahi ho paya. Internet check karo aur dobara try karo — server jaagne mein kabhi 50 second lagte hain.'); throw e; } finally { clearTimeout(timeout); }
+      const json = await res.json(); if (!res.ok) { if (res.status === 401 && auth) { await AsyncStorage.removeItem('melo-session'); socket.current?.disconnect(); setToken(''); setUser(null); setRoom(null); setDm(null); setMessages([]); setPage(''); setNotice('Your session has expired. Please sign in again.'); } throw new Error(json.error?.message || `Request failed (${res.status})`); } return json.data;
+    } catch (e: any) { if (e.name === 'AbortError' || e.message === 'Failed to fetch' || e.message === 'Network request failed') throw new Error('Couldn’t reach the server. Check your connection and try again. The server can take up to 50 seconds to wake up.'); throw e; } finally { clearTimeout(timeout); }
   }, [token]);
   const act = async (fn: () => Promise<void>) => { if (busy) return; setBusy(true); setError(''); try { await fn(); } catch (e: any) { setError(e.message); } finally { setBusy(false); } };
-  const refresh = useCallback(async () => { if (!token) return; setLoading(true); setError(''); try { const results = await Promise.allSettled([api('/rooms'), api('/posts'), api('/me'), api('/conversations')]); const [r, p, me, c] = results; if (r.status === 'fulfilled') setRooms(r.value); if (p.status === 'fulfilled') setPosts(p.value); if (me.status === 'fulfilled') setUser(me.value); if (c.status === 'fulfilled') setConversations(c.value); const failed = results.find(x => x.status === 'rejected') as PromiseRejectedResult | undefined; if (failed) setError(failed.reason?.message || 'Kuch cheezein load nahi hui. Refresh dabao.'); } catch (e: any) { setError(e.message); } finally { setLoading(false); } }, [api, token]);
+  const refresh = useCallback(async () => { if (!token) return; setLoading(true); setError(''); try { const results = await Promise.allSettled([api('/rooms'), api('/posts'), api('/me'), api('/conversations')]); const [r, p, me, c] = results; if (r.status === 'fulfilled') setRooms(r.value); if (p.status === 'fulfilled') setPosts(p.value); if (me.status === 'fulfilled') setUser(me.value); if (c.status === 'fulfilled') setConversations(c.value); const failed = results.find(x => x.status === 'rejected') as PromiseRejectedResult | undefined; if (failed) setError(failed.reason?.message || 'Some content didn’t load. Tap Refresh to try again.'); } catch (e: any) { setError(e.message); } finally { setLoading(false); } }, [api, token]);
   useEffect(() => { AsyncStorage.getItem('melo-session').then(v => { if (v) { try { const data = JSON.parse(v); setToken(data.token); setUser(data.user); } catch {} } }).finally(() => setHydrated(true)); }, []);
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { if (token) api('/gifts').then(rememberGifts).catch(() => {}); }, [token]);
@@ -48,9 +49,9 @@ export function useAppState() {
     client.on('room:message', add); client.on('dm:message', (m: Item) => { add(m); api('/conversations').then(setConversations).catch(() => {}); });
     client.on('wallet:updated', (w: Item) => { setUser(prev => prev ? { ...prev, ...w } : prev); setWallet(prev => prev ? { ...prev, ...w } : prev); });
     client.on('room:seat-invite', setSeatInvite); client.on('gift:broadcast', (t: Item) => setNotice(`${t.from?.name} sent ${t.giftName} x${t.quantity} to ${t.to?.name}!`));
-    client.on('gift:sent', (t: Item) => setGiftEvent({ ...t, key: `${t.id}-${Date.now()}` })); client.on('room:queue', (q: Item[]) => setQueue(q)); client.on('room:lucky-bag', () => setNotice('Lucky bag aaya hai! Jaldi grab karo.'));
+    client.on('gift:sent', (t: Item) => setGiftEvent({ ...t, key: `${t.id}-${Date.now()}` })); client.on('room:queue', (q: Item[]) => setQueue(q)); client.on('room:lucky-bag', () => setNotice('A lucky bag just dropped. Grab your share!'));
     client.on('game:updated', (g: Item) => setGame(prev => prev?.id === g.id ? g : prev)); client.on('notification', (n: Item) => { setNotifUnread(x => x + 1); if (n.type !== 'visit') setNotice(n.text); }); client.on('room:entrance', (e: Item) => setEntrance({ ...e, key: `${e.user?.id}-${Date.now()}` }));
-    client.on('pk:updated', () => setNotice('PK battle update hua. Score dekho.'));
+    client.on('pk:updated', () => setNotice('The PK battle score changed.'));
     return () => { client.disconnect(); socket.current = null; };
   }, [token, retry]);
   useEffect(() => { if (room && connected) socket.current?.emit('room:subscribe', room.id); }, [room?.id, connected]);
@@ -66,9 +67,9 @@ export function useAppState() {
   const joinRoom = async (r: Item, roomPassword?: string) => { await api(`/rooms/${r.id}/join`, 'POST', { password: roomPassword }); if (room && room.id !== r.id) { await api(`/rooms/${room.id}/leave`, 'POST', {}); await stopAudio(); } const current = await api(`/rooms/${r.id}`); setRoom(current); setDm(null); setMessages(await api(`/rooms/${r.id}/messages`)); return current; };
   const enterRoom = (r: Item, roomPassword?: string) => act(async () => { if (r.locked && r.ownerId !== user?.id && roomPassword === undefined) { setPendingRoom(r); setPassword(''); navigate('join-locked'); return; } await joinRoom(r, roomPassword); navigate('room'); });
   // Ludo entry points: open the room's Ludo table (joins the open one, or opens a new one and announces it in the room).
-  const openLudo = (r: Item) => act(async () => { if (r.locked && r.ownerId !== user?.id) { setPendingRoom(r); setPassword(''); navigate('join-locked'); return; } if (room?.id !== r.id) await joinRoom(r); setGame(await api('/games/ludo', 'POST', { roomId: r.id })); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('game'); });
+  const openLudo = (r: Item) => act(async () => { if (r.locked && r.ownerId !== user?.id) { setPendingRoom(r); setPassword(''); navigate('join-locked'); return; } if (room?.id !== r.id) await joinRoom(r); if (!r.ludo) { setLudoMe(await api('/ludo/me')); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('ludo-setup'); return; } setGame(await api('/games/ludo', 'POST', { roomId: r.id })); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('game'); });
   // Quick play from the Game tab: an open table with a free seat, else a new Ludo room of your own.
-  const quickLudo = () => act(async () => { const open = rooms.find(r => r.ludo?.status === 'waiting' && (r.ludo.players?.length || 0) < 4 && (!r.locked || r.ownerId === user?.id)); let target = open; if (!target) { const first = (user?.name || 'My').split(' ')[0]; target = await api('/rooms', 'POST', { title: `${first}'s Ludo table`, category: 'Gaming', description: 'Ludo khelo, dost banao' }); } if (room?.id !== target!.id) await joinRoom(target!); setGame(await api('/games/ludo', 'POST', { roomId: target!.id })); setMessages(await api(`/rooms/${target!.id}/messages`)); navigate('game'); });
+  const quickLudo = () => act(async () => { const open = rooms.find(r => r.ludo?.status === 'waiting' && (r.ludo.players?.length || 0) < 4 && (!r.locked || r.ownerId === user?.id)); let target = open; if (!target) { const first = (user?.name || 'My').split(' ')[0]; target = await api('/rooms', 'POST', { title: `${first}'s Ludo table`, category: 'Gaming', description: 'Play Ludo and make friends' }); } if (room?.id !== target!.id) await joinRoom(target!); setGame(await api('/games/ludo', 'POST', { roomId: target!.id })); setMessages(await api(`/rooms/${target!.id}/messages`)); navigate('game'); });
   // Leaving a Ludo seat mid-game is a defeat, so ask first. '' = no dialog.
   const [ludoConfirm, setLudoConfirm] = useState<'' | 'room' | 'seat'>('');
   const inLiveLudo = (r: Item | null) => r?.ludo?.status === 'playing' && (r.ludo.players || []).some((p: Item) => p.id === user?.id);
@@ -86,12 +87,15 @@ export function useAppState() {
   const sendMessage = () => act(async () => { if (!text.trim()) return; const m = await api(page === 'dm' ? `/users/${dm!.id}/messages` : `/rooms/${room!.id}/messages`, 'POST', { text }); setMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m]); setText(''); });
   const seatAction = (index: number, action: string) => act(async () => { await api(`/rooms/${room!.id}/seats/${index}`, 'POST', { action }); setRoom(await api(`/rooms/${room!.id}`)); });
   const openProfile = (id: string) => act(async () => { setProfile(await api(`/users/${id}`)); setDescription(''); navigate('user'); });
-  const joinAudio = () => act(async () => { if (audioConnected) { await stopAudio(); return; } const credentials = await api(`/rooms/${room!.id}/rtc-token`, 'POST', {}); audioRef.current = await connectAudio(credentials.url, credentials.token, () => { audioRef.current = null; setAudioConnected(false); setMicOn(false); }); setAudioConnected(true); setNotice('Audio connected. Mic abhi off hai.'); });
-  const toggleMic = () => act(async () => { if (!currentSeat || currentSeat.muted) throw new Error('Pehle ek khali seat lo. Host ne seat mute ki ho to bol nahi paoge.'); if (!audioRef.current) throw new Error('Pehle live audio connect karo.'); await audioRef.current.setMicrophone(!micOn); setMicOn(!micOn); });
+  const joinAudio = () => act(async () => { if (audioConnected) { await stopAudio(); return; } const credentials = await api(`/rooms/${room!.id}/rtc-token`, 'POST', {}); audioRef.current = await connectAudio(credentials.url, credentials.token, () => { audioRef.current = null; setAudioConnected(false); setMicOn(false); }); setAudioConnected(true); setNotice('Audio connected. Your mic is off.'); });
+  const toggleMic = () => act(async () => { if (!currentSeat || currentSeat.muted) throw new Error('Take an open seat first. If the host has muted your seat, you can’t speak.'); if (!audioRef.current) throw new Error('Connect to live audio first.'); await audioRef.current.setMicrophone(!micOn); setMicOn(!micOn); });
   const goHome = () => { navigate(''); setDm(null); };
   const featureButtons: { name: string; note: string; key: string; icon: MIcon; colors: [string, string] }[] = [{ name: 'Rankings', note: 'Top gifters', key: 'leaderboard', icon: 'crown', colors: ['#FFB21C', '#FF6A00'] }, { name: 'Events', note: 'This week', key: 'events', icon: 'calendar-star', colors: ['#FF2E74', '#C026D3'] }, { name: 'Families', note: 'Find your gang', key: 'families', icon: 'account-group', colors: ['#8B3DFF', '#3D7BFF'] }, { name: 'Rewards', note: 'Free coins', key: 'tasks', icon: 'gift', colors: ['#00B89C', '#0EA5E9'] }];
   const filteredRooms = rooms.filter(r => (category === 'All' || r.category?.toLowerCase() === category.toLowerCase()) && `${r.title} ${r.description} ${r.category} ${r.code || ''}`.toLowerCase().includes(q.toLowerCase()));
-  const back = getBack({ page, giftFromDm, dm, room, navigate, setGiftFromDm, goHome });
+  const plainBack = getBack({ page, giftFromDm, dm, room, navigate, setGiftFromDm, goHome });
+  // Leaving a game that is still running asks first (Back button and Android back both come through here).
+  const gameRunning = page === 'game' && !!game && game.status === 'playing' && (game.playerIds || []).includes(user?.id) && !(game.forfeited || []).includes(user?.id);
+  const back = gameRunning ? () => setLudoQuitAsk(true) : plainBack;
 
 
   const scrollRef = useRef<ScrollView>(null);
@@ -102,6 +106,9 @@ export function useAppState() {
   const [showRoomTasks, setShowRoomTasks] = useState(false);
   const [roomProfile, setRoomProfile] = useState<string | null>(null); const [seatMenu, setSeatMenu] = useState<Item | null>(null); const [inviting, setInviting] = useState(false); const [seatInvite, setSeatInvite] = useState<Item | null>(null);
   const [honor, setHonor] = useState<Item[]>([]); const [visitors, setVisitors] = useState<Item[]>([]); const [peopleQ, setPeopleQ] = useState(''); const [found, setFound] = useState<Item[]>([]); const [burst, setBurst] = useState<Item | null>(null); const [pickColor, setPickColor] = useState<string | null>(null); const [unoHand, setUnoHand] = useState<Item>({ cards: [], playable: [] });
+  // Ludo coins: wallet/stats/props from /ludo/me, and the entry fee picked on the setup page.
+  const [ludoMe, setLudoMe] = useState<Item | null>(null); const [ludoStake, setLudoStake] = useState(0); const [ludoQuitAsk, setLudoQuitAsk] = useState(false);
+  const { soundOn, toggleSound } = useGameSounds(game, page, user?.id);
   const [hometown, setHometown] = useState(''); const [birthday, setBirthday] = useState(''); const [gender, setGender] = useState(''); const [tagsText, setTagsText] = useState(''); const [entryShow, setEntryShow] = useState<Item | null>(null);
   const entryX = useRef(new Animated.Value(-520)).current; const [banner, setBanner] = useState<Item | null>(null); const [speakers, setSpeakers] = useState<string[]>([]); const [slide, setSlide] = useState(0);
   const bannerX = useRef(new Animated.Value(500)).current;
@@ -144,7 +151,7 @@ export function useAppState() {
     homeTab, setHomeTab, exploreTab, setExploreTab, meTab, setMeTab, people, setPeople, sheet, setSheet,
     showRoomTasks, setShowRoomTasks, roomProfile, setRoomProfile, seatMenu, setSeatMenu, inviting, setInviting,
     seatInvite, setSeatInvite, honor, setHonor, visitors, setVisitors, peopleQ, setPeopleQ, found, setFound, burst,
-    setBurst, pickColor, setPickColor, unoHand, setUnoHand, hometown, setHometown, birthday, setBirthday, gender,
+    setBurst, pickColor, setPickColor, unoHand, setUnoHand, ludoMe, setLudoMe, ludoStake, setLudoStake, ludoQuitAsk, setLudoQuitAsk, plainBack, soundOn, toggleSound, hometown, setHometown, birthday, setBirthday, gender,
     setGender, tagsText, setTagsText, entryShow, setEntryShow, entryX, banner, setBanner, speakers, setSpeakers,
     slide, setSlide, bannerX, joinedAt, allPeople, who, seatedIds,
   };

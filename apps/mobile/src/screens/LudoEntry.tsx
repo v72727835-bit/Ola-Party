@@ -58,7 +58,7 @@ export function renderGameHome(ctx: AppCtx) {
         <View style={{ flex: 1, gap: 6 }}>
           <Text style={st.heroKicker}>PARTY GAMES</Text>
           <Text style={st.heroTitle}>Ludo</Text>
-          <Text style={st.heroSub}>Room me dost banao aur saath me Ludo khelo. 2 se 4 players, computer bhi khel sakta hai.</Text>
+          <Text style={st.heroSub}>Make friends in a room and play Ludo together. 2 to 4 players, free or for coins.</Text>
           <View style={st.heroBtn}><Ionicons name="play" size={15} color="#0E2E36" /><Text style={st.heroBtnText}>{waiting ? 'Play now' : 'Open a table'}</Text></View>
         </View>
         <View style={{ transform: [{ rotate: '-10deg' }] }}><Dice value={6} size={74} /></View>
@@ -71,8 +71,8 @@ export function renderGameHome(ctx: AppCtx) {
     </View>
     <Text style={st.section}>Open Ludo tables</Text>
     {tables.map(r => <LudoTableCard key={r.id} r={r} onPress={() => openLudo(r)} />)}
-    {!tables.length && !loading && <View style={st.empty}><MaterialCommunityIcons name="dice-multiple-outline" size={34} color={c.faint} /><Text style={st.emptyTitle}>Abhi koi Ludo table nahi</Text><Text style={st.emptyNote}>Upar Ludo dabao, apna table khul jayega aur room me sabko pata chalega.</Text></View>}
-    <Pressable onPress={() => setTab('Party')} style={st.moreGames}><Ionicons name="game-controller-outline" size={20} color={c.brand} /><Text style={st.moreGamesText}>UNO, Connect Four aur Tic-tac-toe kisi bhi room me Games se khelo</Text><Ionicons name="chevron-forward" size={18} color={c.faint} /></Pressable>
+    {!tables.length && !loading && <View style={st.empty}><MaterialCommunityIcons name="dice-multiple-outline" size={34} color={c.faint} /><Text style={st.emptyTitle}>No Ludo tables open</Text><Text style={st.emptyNote}>Tap Ludo above to open a table. Everyone in the room will be invited.</Text></View>}
+    <Pressable onPress={() => setTab('Party')} style={st.moreGames}><Ionicons name="game-controller-outline" size={20} color={c.brand} /><Text style={st.moreGamesText}>Play UNO, Connect Four and Tic-tac-toe from Games in any room</Text><Ionicons name="chevron-forward" size={18} color={c.faint} /></Pressable>
   </View>;
 }
 
@@ -92,7 +92,7 @@ export function renderRoomLudo(ctx: AppCtx) {
   if (!room || sheet) return null;
   const ludo = room.ludo;
   return <View pointerEvents="box-none" style={st.pillWrap}>
-    {showLudoGuide && <View style={st.tip}><Text style={st.tipText}>Party me dost banao aur saath me Ludo khelo!</Text><Pressable accessibilityLabel="Close tip" hitSlop={10} onPress={dismissLudoGuide}><Ionicons name="close" size={16} color="#0E2E36" /></Pressable><View style={st.tipArrow} /></View>}
+    {showLudoGuide && <View style={st.tip}><Text style={st.tipText}>Play Ludo with people in this room</Text><Pressable accessibilityLabel="Close tip" hitSlop={10} onPress={dismissLudoGuide}><Ionicons name="close" size={16} color="#0E2E36" /></Pressable><View style={st.tipArrow} /></View>}
     <Pressable accessibilityRole="button" accessibilityLabel={ludo ? 'Open Ludo table' : 'Start Ludo'} onPress={() => { dismissLudoGuide(); openLudo(room); }}>
       <LinearGradient colors={['#1FA35B', '#0F6E5C']} style={st.pill}><MaterialCommunityIcons name="dice-5" size={20} color="white" /><Text style={st.pillText}>{ludo ? `Ludo ${ludo.players?.length || 0}/4` : 'Ludo'}</Text></LinearGradient>
     </Pressable>
@@ -106,10 +106,10 @@ export function renderLudoConfirm(ctx: AppCtx) {
   return <Modal transparent visible={!!ludoConfirm} animationType="fade" onRequestClose={() => setLudoConfirm('')}>
     <View style={st.scrim}><View style={st.dialog}>
       <MaterialCommunityIcons name="flag-variant-outline" size={34} color={LUDO.red} />
-      <Text style={st.dialogTitle}>{playing ? 'Game chhodoge to haar maani jayegi' : 'Seat chhodni hai?'}</Text>
-      <Text style={st.dialogText}>{playing ? 'Ludo abhi chal raha hai. Seat chhodne par aap ye game haar jaoge aur baaki players khelte rahenge.' : 'Game abhi shuru nahi hua. Aapki seat kisi aur ke liye khali ho jayegi.'}</Text>
-      <Button title={ludoConfirm === 'room' ? 'Haan, room chhodo' : 'Haan, seat chhodo'} onPress={ludoConfirm === 'room' ? forceLeaveRoom : leaveLudoSeat} />
-      <Button soft title="Khelte raho" onPress={() => setLudoConfirm('')} />
+      <Text style={st.dialogTitle}>{playing ? 'Leave this game?' : 'Leave your seat?'}</Text>
+      <Text style={st.dialogText}>{playing ? 'This Ludo game is still running. If you leave now it counts as a loss and the others keep playing.' : 'The game hasn’t started yet. Your seat opens up for someone else and any entry fee is returned.'}</Text>
+      <Button title={ludoConfirm === 'room' ? 'Leave room and take the loss' : 'Leave seat'} onPress={ludoConfirm === 'room' ? forceLeaveRoom : leaveLudoSeat} />
+      <Button soft title="Keep playing" onPress={() => setLudoConfirm('')} />
     </View></View>
   </Modal>;
 }

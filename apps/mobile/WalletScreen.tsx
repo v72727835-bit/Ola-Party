@@ -24,6 +24,11 @@ export function describeLedger(l: Item, me?: string): Kind {
     case 'lucky-bag': return { title: 'Lucky bag sent', icon: 'sack', tint: ['#FFB21C', '#F25C05'], sign: -1, currency: 'coin' };
     case 'lucky-bag-claim': return got ? { title: 'Lucky bag grabbed', icon: 'sack-percent', tint: ['#FFB21C', '#FF2E74'], sign: 1, currency: 'coin' } : { title: 'Lucky bag share claimed', icon: 'sack', tint: ['#9893AD', '#6F6A85'], sign: -1, currency: 'coin' };
     case 'lucky-bag-refund': return { title: 'Lucky bag refund', icon: 'cash-refund', tint: ['#00B89C', '#0EA5E9'], sign: 1, currency: 'coin' };
+    case 'ludo-entry': return { title: 'Ludo entry fee', icon: 'dice-multiple', tint: ['#E5484D', '#7C3AED'], sign: -1, currency: 'coin' };
+    case 'ludo-refund': return { title: 'Ludo entry refund', icon: 'cash-refund', tint: ['#00B89C', '#0EA5E9'], sign: 1, currency: 'coin' };
+    case 'ludo-win': return { title: 'Ludo win', icon: 'trophy', tint: ['#FFC23C', '#FF7A1A'], sign: 1, currency: 'coin' };
+    case 'ludo-streak-bonus': return { title: `Ludo streak bonus${l.streak ? ' · ' + l.streak + ' wins' : ''}`, icon: 'fire', tint: ['#FF7A1A', '#E5484D'], sign: 1, currency: 'coin' };
+    case 'ludo-prop': return { title: `Ludo shop${l.itemName ? ' · ' + l.itemName : ''}`, icon: 'dice-5', tint: ['#8B3DFF', '#E5484D'], sign: -1, currency: 'coin' };
     default: return { title: String(l.type || 'Transaction').replace(/-/g, ' '), icon: 'swap-vertical', tint: ['#9893AD', '#6F6A85'], sign: got ? 1 : -1, currency: 'coin' };
   }
 }

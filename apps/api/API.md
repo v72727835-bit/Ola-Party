@@ -32,3 +32,14 @@ Password recovery: POST `/auth/password/request` {email} always answers `{sent:t
 Preferences: GET/PATCH `/me/settings` {privacy:{dmFromStrangers,showVisits},notify:{follows,gifts,comments,rooms}} (partial PATCH). `dmFromStrangers:false` rejects DMs (403 DM_RESTRICTED) unless the recipient follows the sender or already messaged them. `showVisits:false` stops recording your profile visits. `notify.*:false` keeps the notification in the list but suppresses the live socket pop-up.
 VIP: GET `/vip` {available:true,plans:[{id,name,days,price}],benefits}; POST `/vip/:id/subscribe` pays coins, extends `vipUntil` from the current expiry and logs `vip-purchase`. Public users expose `vip` (false once expired) and `vipUntil`.
 Wallet: GET `/wallet/packages` preview-only coin packages (`available:false`, no payment provider). POST `/wallet/exchange` {diamonds} multiples of 10, 10 diamonds -> 8 coins, logs `exchange`.
+
+## Ludo coins
+
+- `POST /games/ludo` `{ roomId, stake? }`: `stake` is one of 0, 50, 100, 500, 1000. The host pays it on create. Coin games don't allow computer players.
+- `POST /games/:id/ludo-join`: pays the entry fee (409 `INSUFFICIENT_COINS` when the wallet is short).
+- `POST /games/:id/ludo-leave`: before start only. Refunds the fee. If the host leaves, the game is `cancelled` and everyone is refunded.
+- `POST /games/:id/ludo-quit`: during a game. Counts as a loss; when one player is left, they win.
+- When a game ends the winner gets the pot minus a 10% app fee (`game.result = { pot, prize, fee, bonus, streak }`).
+- Win streak counts only games with 2+ people. From 3 wins in a row, each coin-game win adds 10% of the entry fee (ledger type `ludo-streak-bonus`).
+- `GET /ludo/me`: coins, stakes, stats (`played, wins, streak, bestStreak, coinsWon`), props.
+- `GET /ludo/props`, `POST /ludo/props/:id/buy`, `POST /ludo/props/:id/equip`: dice and token skins. Equipped skins are copied into `game.skins[userId]` when a player joins.
