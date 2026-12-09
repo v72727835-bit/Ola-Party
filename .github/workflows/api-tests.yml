@@ -1,0 +1,39 @@
+name: API tests
+
+# Type-checks the API and runs its tests, including the MongoDB storage test
+# against a real MongoDB server.
+on:
+  push:
+    branches: [main]
+    paths: ["apps/api/**", ".github/workflows/api-tests.yml"]
+  pull_request:
+    paths: ["apps/api/**", ".github/workflows/api-tests.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mongo:
+        image: mongo:8
+        ports: ["27017:27017"]
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/api/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
+        env:
+          MONGODB_TEST_URI: mongodb://localhost:27017
