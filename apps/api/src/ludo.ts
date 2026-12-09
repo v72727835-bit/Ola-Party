@@ -32,7 +32,8 @@ export function applyMove(g: Row, playerId: string, token: number, dice: number)
   return { from, to, captured, finished: to === HOME };
 }
 
-const nextPlayer = (g: Row) => { const i = g.playerIds.indexOf(g.turn); return g.playerIds[(i + 1) % g.playerIds.length]; };
+// Players who left mid-game (forfeited) are skipped when the turn passes.
+const nextPlayer = (g: Row) => { const ids: string[] = g.playerIds; let i = ids.indexOf(g.turn); for (let k = 0; k < ids.length; k++) { i = (i + 1) % ids.length; if (!g.forfeited?.includes(ids[i])) return ids[i]; } return g.turn; };
 const nameOf = (g: Row, id: string, users: Row[]) => g.bots?.[id]?.name || users.find(u => u.id === id)?.name || 'Player';
 
 // Applies a roll for the current player. Returns the legal moves left to choose from (empty when the turn moved on).
@@ -54,6 +55,38 @@ export function doMove(g: Row, token: number, users: Row[] = []) {
   g.phase = 'roll'; return r;
 }
 
+/** Leaving a Ludo seat. Before the start it just frees the seat; mid-game it counts as a defeat. */
+export function forfeit(g: Row, playerId: string, users: Row[] = []): 'left' | 'forfeit' | 'none' {
+  if (!g.playerIds.includes(playerId) || g.forfeited?.includes(playerId) || g.status === 'finished') return 'none';
+  const who = nameOf(g, playerId, users);
+  if (g.status === 'waiting') {
+    g.playerIds = g.playerIds.filter((id: string) => id !== playerId); delete g.bots?.[playerId];
+    if (g.hostId === playerId) { const human = g.playerIds.find((id: string) => !g.bots?.[id]); if (human) g.hostId = human; else { g.status = 'finished'; g.phase = 'done'; g.cancelled = true; } }
+    return 'left';
+  }
+  g.forfeited = [...(g.forfeited || []), playerId];
+  g.log = [`${who} left the seat and lost the game`, ...(g.log || [])].slice(0, 6);
+  const active: string[] = g.playerIds.filter((id: string) => !g.forfeited.includes(id));
+  const humans = active.filter(id => !g.bots?.[id]);
+  if (active.length <= 1 || !humans.length) {
+    const progress = (id: string) => (g.tokens[id] || []).reduce((n: number, p: number) => n + (p < 0 ? 0 : p), 0);
+    const winner = active.slice().sort((a, b) => progress(b) - progress(a))[0] || null;
+    g.status = 'finished'; g.phase = 'done'; g.winnerId = winner;
+    if (winner) g.log = [`${nameOf(g, winner, users)} won the game`, ...g.log].slice(0, 6);
+    return 'forfeit';
+  }
+  if (g.turn === playerId) { g.turn = nextPlayer(g); g.sixes = 0; g.phase = 'roll'; }
+  return 'forfeit';
+}
+
+/** Small view of a room's open Ludo table, shown on party list cards and the Game tab. */
+export function ludoSummary(games: Row[] | undefined, roomId: string, users: Row[]) {
+  const g = (games || []).filter(x => x.type === 'ludo' && x.roomId === roomId && (x.status === 'waiting' || x.status === 'playing')).at(-1);
+  if (!g) return null;
+  const players = g.playerIds.filter((id: string) => !g.forfeited?.includes(id)).map((id: string) => { const b = g.bots?.[id]; const u = b ? null : users.find(x => x.id === id); return { id, name: b?.name || u?.name || 'Player', photo: b ? '' : u?.photo || '', bot: !!b }; });
+  return { id: g.id, status: g.status, hostId: g.hostId, players, seats: 4 };
+}
+
 // Computer player: capture first, then reach home, then leave the yard, otherwise move the furthest token.
 export function botChoice(g: Row, id: string, moves: number[]): number {
   const color = g.colors[id]; const tokens: number[] = g.tokens[id];
@@ -66,11 +99,12 @@ export function botChoice(g: Row, id: string, moves: number[]): number {
 }
 
 export function registerLudo(ctx: Row) {
-  const { route, state, save, uid, now, fail, room, member, io, gameView } = ctx;
+  const { route, state, save, uid, now, fail, room, member, io, gameView, emitRoom } = ctx;
   state.games ??= [];
   const timers = new Set<string>();
   const find = (id: string) => state.games.find((x: Row) => x.id === id && x.type === 'ludo') || fail(404, 'NOT_FOUND', 'Ludo game not found');
-  const emit = (g: Row) => io.to('room:' + g.roomId).emit('game:updated', gameView(g));
+  // Room cards show who sits at the Ludo table, so the room is re-sent whenever the table changes.
+  const emit = (g: Row) => { io.to('room:' + g.roomId).emit('game:updated', gameView(g)); const r = state.rooms.find((x: Row) => x.id === g.roomId); if (r && emitRoom) emitRoom(r); };
   const roll = () => 1 + Math.floor(Math.random() * 6);
   const finishTurn = (g: Row) => { save(); emit(g); scheduleBot(g); };
   function scheduleBot(g: Row) {
@@ -87,8 +121,14 @@ export function registerLudo(ctx: Row) {
 
   route('post', '/games/ludo', (req: any, u: Row) => {
     const { roomId } = z.object({ roomId: z.string() }).parse(req.body); member(room(roomId), u);
-    const g = { id: uid(), type: 'ludo', roomId, hostId: u.id, playerIds: [u.id], bots: {}, colors: {}, tokens: {}, turn: null, dice: null, sixes: 0, phase: 'lobby', status: 'waiting', winnerId: null, log: [], createdAt: now() };
-    state.games.push(g); save(); emit(g); return gameView(g);
+    const open = state.games.filter((x: Row) => x.type === 'ludo' && x.roomId === roomId && (x.status === 'waiting' || x.status === 'playing')).at(-1);
+    if (open) return gameView(open); // one Ludo table per room: join the open one instead of starting a second
+    const g = { id: uid(), type: 'ludo', roomId, hostId: u.id, playerIds: [u.id], bots: {}, colors: {}, tokens: {}, forfeited: [], turn: null, dice: null, sixes: 0, phase: 'lobby', status: 'waiting', winnerId: null, log: [], createdAt: now() };
+    state.games.push(g);
+    // Room-wide announcement so everyone in the room can take a Ludo seat.
+    const m = { id: uid(), roomId, fromId: 'system', system: true, kind: 'ludo-open', gameId: g.id, author: { id: 'system', name: 'Party App', photo: '' }, text: `${u.name} opened a Ludo table. Seats are filling up, tap to join!`, createdAt: now() };
+    state.messages?.push(m); io.to('room:' + roomId).emit('room:message', m);
+    save(); emit(g); return gameView(g);
   });
   route('post', '/games/:id/ludo-join', (req: any, u: Row) => {
     const g = find(req.params.id); member(room(g.roomId), u);
@@ -110,6 +150,11 @@ export function registerLudo(ctx: Row) {
     g.status = 'playing'; g.phase = 'roll'; g.turn = g.playerIds[0]; g.log = ['Game started. Roll a 6 to bring a token out.'];
     finishTurn(g); return gameView(g);
   });
+  route('post', '/games/:id/ludo-leave', (req: any, u: Row) => {
+    const g = find(req.params.id);
+    if (forfeit(g, u.id, state.users) !== 'none') finishTurn(g);
+    return gameView(g);
+  });
   route('post', '/games/:id/roll', (req: any, u: Row) => {
     const g = find(req.params.id); member(room(g.roomId), u);
     if (g.status !== 'playing' || g.turn !== u.id) fail(409, 'INVALID_TURN', 'Wait for your turn'); if (g.phase !== 'roll') fail(409, 'MOVE_FIRST', 'Move a token first');
@@ -123,4 +168,11 @@ export function registerLudo(ctx: Row) {
     if (!legalMoves(g, u.id, g.dice).includes(token)) fail(409, 'ILLEGAL_MOVE', 'That token cannot move');
     doMove(g, token, state.users); finishTurn(g); return gameView(g);
   });
+
+  /** Called when someone leaves or is removed from a room: their open Ludo seat there is given up. */
+  return {
+    leaveRoom(roomId: string, userId: string) {
+      for (const g of state.games) if (g.type === 'ludo' && g.roomId === roomId && forfeit(g, userId, state.users) !== 'none') finishTurn(g);
+    },
+  };
 }

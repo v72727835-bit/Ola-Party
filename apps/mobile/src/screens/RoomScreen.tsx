@@ -11,11 +11,12 @@ import GiftDrawer from '../../GiftDrawer';
 import RoomTasks from '../../RoomTasks';
 import RoomProfile from '../../RoomProfile';
 import type { AppCtx } from '../state/context';
+import { LudoAnnouncement, renderRoomLudo } from './LudoEntry';
 
 export function renderRoom(ctx: AppCtx) {
   const {
     act, api, audioConnected, banner, bannerX, burst, chatRef, currentSeat, entryShow, entryX, error, following,
-    insets, inviting, isMod, joinAudio, joinedAt, leaveRoom, loadCatalog, messages, micOn, navigate, notice,
+    insets, inviting, isMod, openLudo, joinAudio, joinedAt, leaveRoom, loadCatalog, messages, micOn, navigate, notice,
     openGifts, openProfile, openWallet, recipient, refresh, room, roomProfile, seatAction, seatInvite, seatMenu,
     seatedIds, sendMessage, setBags, setBattle, setDescription, setError, setGiftEvent, setInviting, setNotice,
     setPassword, setQueue, setRecipient, setRoom, setRoomProfile, setSeatInvite, setSeatMenu, setSheet,
@@ -60,7 +61,7 @@ export function renderRoom(ctx: AppCtx) {
     {banner && <Animated.View style={[s.giftBanner, { transform: [{ translateX: bannerX }] }]}><LinearGradient colors={['#FF2E74F0', '#8B3DFFF0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.giftBannerInner}><Photo uri={banner.from?.photo} name={banner.from?.name} size={36} /><View style={{ flex: 1 }}><Text style={s.gbName} numberOfLines={1}>{banner.from?.name}</Text><Text style={s.gbText} numberOfLines={1}>sent {banner.giftId ? banner.giftId[0].toUpperCase() + banner.giftId.slice(1) : 'a gift'} to {banner.to?.name}</Text></View><GiftArt id={banner.giftId} size={40} /><Text style={s.gbQty}>x{banner.qty}</Text></LinearGradient></Animated.View>}
     <ScrollView ref={chatRef} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 10, gap: 8 }}>
       <View style={s.sysMsg}><Text style={s.sysMsgText}>Welcome to {room.title}. Respect everyone, no abuse or spam. Have fun!</Text></View>
-      {roomMessages.map(m => { const joinLine = m === firstAfterJoin ? <View key="joined" style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View> : null; const line = (() => { const p = m.fromId === user?.id ? user : (m.author?.photo !== undefined ? m.author : who(m.fromId)); return <View key={m.id} style={s.chatLine}><Pressable onPress={() => { if (m.fromId !== user?.id) openProfile(m.fromId); }}><Photo uri={p?.photo} name={p?.name} size={30} /></Pressable><View style={s.chatPill}><View style={s.row}><Level level={p?.level || 1} /><Text style={[s.chatName, (p?.vip || m.fromId === user?.id) && { color: '#FFD36A' }]}>{m.fromId === user?.id ? 'You' : p?.name}</Text>{p?.equipped?.badge && <MaterialCommunityIcons name="star-circle" size={15} color="#FFD54A" />}{(room.admins || []).includes(m.fromId) && <Text style={s.adminInline}>Admin</Text>}</View><Text style={s.chatText}>{m.text}</Text></View></View>; })(); return <React.Fragment key={m.id}>{joinLine}{line}</React.Fragment>; })}
+      {roomMessages.map(m => { const joinLine = m === firstAfterJoin ? <View key="joined" style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View> : null; const line = m.kind === 'ludo-open' ? <LudoAnnouncement key={m.id} m={m} room={room} onJoin={() => openLudo(room)} /> : (() => { const p = m.fromId === user?.id ? user : (m.author?.photo !== undefined ? m.author : who(m.fromId)); return <View key={m.id} style={s.chatLine}><Pressable onPress={() => { if (m.fromId !== user?.id) openProfile(m.fromId); }}><Photo uri={p?.photo} name={p?.name} size={30} /></Pressable><View style={s.chatPill}><View style={s.row}><Level level={p?.level || 1} /><Text style={[s.chatName, (p?.vip || m.fromId === user?.id) && { color: '#FFD36A' }]}>{m.fromId === user?.id ? 'You' : p?.name}</Text>{p?.equipped?.badge && <MaterialCommunityIcons name="star-circle" size={15} color="#FFD54A" />}{(room.admins || []).includes(m.fromId) && <Text style={s.adminInline}>Admin</Text>}</View><Text style={s.chatText}>{m.text}</Text></View></View>; })(); return <React.Fragment key={m.id}>{joinLine}{line}</React.Fragment>; })}
       {!firstAfterJoin && <View style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View>}
     </ScrollView>
     <View style={[s.roomBottom, { paddingBottom: Math.max(insets.bottom, 10) + 4 }]}>
@@ -69,6 +70,7 @@ export function renderRoom(ctx: AppCtx) {
       <Pressable accessibilityLabel="More" style={s.roomIcon} onPress={() => setSheet('more')}><Ionicons name="apps" size={21} color="white" /></Pressable>
       <Pressable accessibilityLabel="Send gift" onPress={openGifts}><LinearGradient colors={['#FFB21C', '#FF2E74']} style={s.giftFab}><MaterialCommunityIcons name="gift" size={24} color="white" /></LinearGradient></Pressable>
     </View>
+    {renderRoomLudo(ctx)}
     {!!notice && <View style={[s.roomToast, { bottom: insets.bottom + 80 }]}><Text style={s.roomToastText}>{notice}</Text></View>}
     {!!error && <Pressable onPress={() => setError('')} style={[s.roomToast, { bottom: insets.bottom + 80, backgroundColor: '#B4232AEE' }]}><Text style={s.roomToastText}>{error}</Text></Pressable>}
     {sheet !== '' && <Pressable style={s.scrim} onPress={() => setSheet('')} />}
