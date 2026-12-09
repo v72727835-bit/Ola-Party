@@ -25,3 +25,7 @@ The token is scoped to the current browser tab/session in sessionStorage. Sign o
 
 Build with the deployed HTTPS API URL in `VITE_API_URL`, configure the API CORS allowlist for the admin origin, and serve `dist` over HTTPS. Do not enable development demo authentication on a public service. Deploy API authentication and persistence suitable for production before accepting real users. Google fonts are optional; system fonts remain available offline.
 
+
+## Live deployment
+
+The console is deployed on Vercel as project `ola-party-admin` (root directory `apps/admin`, framework Vite) at https://ola-party-admin.vercel.app, with `VITE_API_URL=https://ola-party.onrender.com/api`. Pushes to `main` redeploy it. The Render API allows this origin through `CLIENT_ORIGIN`. To get an administrator account, add your email to `ADMIN_EMAILS` on the Render service, then register or sign in with that email.
