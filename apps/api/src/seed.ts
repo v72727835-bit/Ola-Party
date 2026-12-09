@@ -28,7 +28,7 @@ const people: { name: string; g: 'men' | 'women'; n: number; bio: string; level:
 ];
 
 const rooms: { title: string; description: string; category: string; owner: number; seated: number[]; members: number[]; notice: string }[] = [
-  { title: 'Bollywood Antakshari', description: 'Last letter se gaana shuru karo. Losers sing twice.', category: 'Music', owner: 9, seated: [9, 1, 0, 5, 16, 10], members: [9, 1, 0, 5, 16, 10, 3, 12, 18], notice: 'Take a seat to sing. Request songs in chat.' },
+  { title: 'Bollywood Antakshari', description: 'Start your song with the last letter of the one before. Losers sing twice.', category: 'Music', owner: 9, seated: [9, 1, 0, 5, 16, 10], members: [9, 1, 0, 5, 16, 10, 3, 12, 18], notice: 'Take a seat to sing. Request songs in chat.' },
   { title: 'Chill and Chai', description: 'Adda for anyone who wants to talk about their day.', category: 'Chat', owner: 4, seated: [4, 2, 6, 12], members: [4, 2, 6, 12, 8, 15], notice: 'No pressure, just vibes. Be kind.' },
   { title: 'Late Night Dil Ki Baatein', description: 'For the 1am thoughts. Be kind, be real.', category: 'Friends', owner: 8, seated: [8, 2, 17], members: [8, 2, 17, 6, 13], notice: 'Raise hand to share your story.' },
   { title: 'Bhangra Nights', description: 'Punjabi hits all night. Request your song in chat.', category: 'Music', owner: 5, seated: [5, 18, 0, 4, 9, 13, 10], members: [5, 18, 0, 4, 9, 13, 10, 1, 7, 14, 11], notice: 'Kabir on the decks till 2am.' },
@@ -36,7 +36,7 @@ const rooms: { title: string; description: string; category: string; owner: numb
   { title: 'Cricket Katta', description: 'Match discussion, fantasy tips and lots of shouting.', category: 'Chat', owner: 7, seated: [7, 3, 15], members: [7, 3, 15, 9, 11], notice: 'Keep it friendly. No abuse for any team.' },
   { title: 'Lo-fi Study Room', description: 'Silent company while you study. Pomodoro every 25 minutes.', category: 'Chill', owner: 6, seated: [6, 1, 12], members: [6, 1, 12, 8], notice: 'Mics stay muted during focus time.' },
   { title: 'New Here? Say Hi', description: 'First time on Party App? Come in, we will show you around.', category: 'Friends', owner: 1, seated: [1, 8, 2, 19], members: [1, 8, 2, 19, 4, 14], notice: 'Tap an empty seat to join the mic.' },
-  { title: 'Shayari Mehfil', description: 'Apni ya pasandida shayari sunao. Urdu, Hindi, Punjabi sab chalega.', category: 'Chat', owner: 2, seated: [2, 17, 12], members: [2, 17, 12, 15, 6], notice: 'One poet at a time. Wah wah in chat.' },
+  { title: 'Shayari Mehfil', description: 'Share your own shayari or a favourite. Urdu, Hindi and Punjabi all welcome.', category: 'Chat', owner: 2, seated: [2, 17, 12], members: [2, 17, 12, 15, 6], notice: 'One poet at a time. Wah wah in chat.' },
   { title: 'Carnatic to Coke Studio', description: 'Classical, fusion and indie. Live singing welcome.', category: 'Music', owner: 16, seated: [16, 1, 11], members: [16, 1, 11, 4, 9], notice: 'Riyaz session every Sunday at 7pm.' },
   { title: 'Ludo Masti', description: 'Ludo, tic-tac-toe and Connect Four. Losers dance.', category: 'Gaming', owner: 14, seated: [14, 10, 13, 19], members: [14, 10, 13, 19, 3], notice: 'Open Games from the menu to play.' },
   { title: 'Banaras Ki Shaam', description: 'Ghats, ganga aarti stories and old songs.', category: 'Chill', owner: 17, seated: [17, 15], members: [17, 15, 12], notice: 'Slow songs only after 11pm.' },
@@ -96,9 +96,9 @@ const giftLedger: [number, number, string, number][] = [
 
 // Direct messages a new demo guest receives so their inbox is not empty.
 export const welcomeMessages: [number, string][] = [
-  [1, 'Hey, welcome to Party App! "New Here? Say Hi" room mein aa jao, sab friendly hain.'],
-  [5, 'Aaj raat 10 baje Bhangra Nights hai, zaroor aana.'],
-  [8, 'Hi! Agar kabhi raat ko neend na aaye, Late Night room mein milte hain.'],
+  [1, 'Hey, welcome to Party App! Drop by the "New Here? Say Hi" room, everyone there is friendly.'],
+  [5, 'Bhangra Nights starts at 10 tonight. Come join us.'],
+  [8, 'Hi! If you ever can’t sleep, we hang out in the Late Night room.'],
 ];
 
 const towns = ['Pune', 'Chennai', 'Lucknow', 'Delhi', 'Bangalore', 'Ludhiana', 'Kolkata', 'Bengaluru', 'Hyderabad', 'Mumbai', 'Mumbai', 'Ahmedabad', 'Jaipur', 'Indore', 'Hyderabad', 'Lucknow', 'Kochi', 'Varanasi', 'Chandigarh', 'Noida'];
