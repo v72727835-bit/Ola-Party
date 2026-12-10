@@ -92,3 +92,35 @@ test('ludo API: room announcement, room card summary, leaving room forfeits', as
     assert.equal((await api.get(`/api/rooms/${room.id}`).set(A(host.token))).body.data.ludo, null);
   } finally { await server.close(); }
 });
+
+test('ludo capture reports the captured token so the app can walk it back', () => {
+  const g = game([27, -1, -1, -1], [4, 4, -1, -1]); g.dice = 3;
+  const r = doMove(g, 0);
+  assert.deepEqual(r.victims, [{ playerId: 'b', token: 0, from: 4 }, { playerId: 'b', token: 1, from: 4 }]);
+  assert.deepEqual(g.lastMove.victims, r.victims); assert.equal(g.lastMove.from, 27); assert.equal(g.lastMove.to, 30);
+});
+
+test('ludo API: audience watches, players switch their mic, watchers cannot', async () => {
+  const server = createApp({ dataFile: join(mkdtempSync(join(tmpdir(), 'party-ludo-')), 'state.json'), demo: true }); const api = request(server.app);
+  try {
+    const reg = async (name: string) => (await api.post('/api/auth/register').send({ name, email: name + '@ludo.dev', password: 'test-pass-123' })).body.data;
+    const A = (t: string) => ({ Authorization: 'Bearer ' + t });
+    const host = await reg('Hostw'), fan = await reg('Fanw');
+    const room = (await api.post('/api/rooms').set(A(host.token)).send({ title: 'Watch room' })).body.data;
+    await api.post(`/api/rooms/${room.id}/join`).set(A(fan.token)).send({}).expect(200);
+    const g = (await api.post('/api/games/ludo').set(A(host.token)).send({ roomId: room.id }).expect(200)).body.data;
+    const watched = (await api.post(`/api/games/${g.id}/ludo-watch`).set(A(fan.token)).send({}).expect(200)).body.data;
+    assert.deepEqual(watched.watchers.map((w: any) => w.id), [fan.user.id]);
+    const hostWatch = (await api.post(`/api/games/${g.id}/ludo-watch`).set(A(host.token)).send({}).expect(200)).body.data;
+    assert.equal(hostWatch.watchers.length, 1); // players are not in the audience
+    await api.post(`/api/games/${g.id}/ludo-mic`).set(A(fan.token)).send({ on: true }).expect(403);
+    const mic = (await api.post(`/api/games/${g.id}/ludo-mic`).set(A(host.token)).send({ on: true }).expect(200)).body.data;
+    assert.equal(mic.mics[host.user.id], true);
+    const joined = (await api.post(`/api/games/${g.id}/ludo-join`).set(A(fan.token)).send({}).expect(200)).body.data;
+    assert.equal(joined.watchers.length, 0); // taking a seat leaves the audience
+    await api.post(`/api/games/${g.id}/ludo-leave`).set(A(fan.token)).send({}).expect(200);
+    await api.post(`/api/games/${g.id}/ludo-watch`).set(A(fan.token)).send({}).expect(200);
+    const left = (await api.post(`/api/games/${g.id}/ludo-unwatch`).set(A(fan.token)).send({}).expect(200)).body.data;
+    assert.equal(left.watchers.length, 0);
+  } finally { await server.close(); }
+});
