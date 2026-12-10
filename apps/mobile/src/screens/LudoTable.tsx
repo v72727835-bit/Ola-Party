@@ -78,9 +78,6 @@ function tableBar(ctx: AppCtx, isPlayer: boolean) {
     {isPlayer && <Pressable accessibilityRole="button" accessibilityLabel={myMic ? 'Turn your mic off' : 'Turn your mic on'} onPress={() => toggleLudoMic(ctx)} style={[st.roundBtn, myMic && { backgroundColor: '#1F8A4D', borderColor: '#1F8A4D' }]}>
       <MaterialCommunityIcons name={myMic ? 'microphone' : 'microphone-off'} size={20} color={myMic ? 'white' : TABLE.ink} />
     </Pressable>}
-    <Pressable accessibilityRole="button" accessibilityLabel={ctx.soundOn ? 'Turn game sounds off' : 'Turn game sounds on'} onPress={ctx.toggleSound} style={st.roundBtn}>
-      <MaterialCommunityIcons name={ctx.soundOn ? 'volume-high' : 'volume-off'} size={20} color={ctx.soundOn ? TABLE.ink : c.faint} />
-    </Pressable>
   </View>;
 }
 
@@ -160,27 +157,28 @@ export function renderLudoGame(ctx: AppCtx) {
   const status = game.cancelled ? 'Table closed'
     : game.status === 'finished' ? (game.winnerId === user?.id ? 'You won' : winner ? `${nameOf(winner)} won` : 'Game over')
     : myTurn ? (game.phase === 'roll' ? 'Your turn' : 'Pick a token') : `${turnP ? nameOf(turnP) : 'Player'}'s turn`;
-  const hint = game.status !== 'playing' ? game.log?.[0] : canRoll ? 'Tap your dice to roll' : myTurn ? `You rolled ${game.dice}. Tap a raised token to move it.` : game.log?.[0];
+  const hint = game.status !== 'playing' ? game.log?.[0] : canRoll ? 'Tap the dice to roll' : myTurn ? `You rolled ${game.dice}. Tap a raised token to move it.` : game.log?.[0];
   const byColor: Record<string, Item | undefined> = {}; for (const p of players) { const col = game.colors?.[p.id]; if (col) byColor[col] = p; }
 
   // A player's corner: photo in their colour ring (pulsing on their turn), mic and gift badges, name, tokens home, and the dice on their turn.
   const corner = (col: string, side: 'left' | 'right') => {
     const p = byColor[col];
-    if (!p) return <View style={st.corner} />;
+    if (!p) return <View style={{ flex: 1 }} />;
     const on = game.turn === p.id && game.status === 'playing'; const out = (game.forfeited || []).includes(p.id);
     const home = (game.tokens?.[p.id] || []).filter((x: number) => x === 56).length;
     const me = p.id === user?.id; const mic = !!game.mics?.[p.id]; const giftable = !p.bot && !me && !out;
     const photo = <Pressable accessibilityRole="button" accessibilityLabel={giftable ? `Send a gift to ${nameOf(p)}` : nameOf(p)} disabled={!giftable && !(me && isPlayer)} onPress={() => (giftable ? openLudoGift(ctx, p.id) : toggleLudoMic(ctx))}>
-      <TurnRing color={LUDO[col]} active={on} size={44}>{p.bot ? <View style={[st.bot, { backgroundColor: LUDO[col] }]}><MaterialCommunityIcons name="robot-happy-outline" size={26} color="white" /></View> : <Photo uri={p.photo} name={p.name} size={44} />}</TurnRing>
+      <TurnRing color={on ? 'white' : LUDO[col]} active={on} size={40}>{p.bot ? <View style={[st.bot, { backgroundColor: LUDO[col] }]}><MaterialCommunityIcons name="robot-happy-outline" size={24} color="white" /></View> : <Photo uri={p.photo} name={p.name} size={44} />}</TurnRing>
       {!p.bot && <View style={[st.badge, { right: -2, bottom: -2, backgroundColor: mic ? '#1F8A4D' : '#8D8796' }]}><MaterialCommunityIcons name={mic ? 'microphone' : 'microphone-off'} size={12} color="white" /></View>}
       {giftable && <View style={[st.badge, { right: -2, top: -2, backgroundColor: '#E0306A' }]}><MaterialCommunityIcons name="gift" size={12} color="white" /></View>}
     </Pressable>;
-    const info = <View style={{ flexShrink: 1, gap: 3, alignItems: side === 'left' ? 'flex-start' : 'flex-end' }}>
-      <Text style={[st.playerName, out && { color: c.faint }]} numberOfLines={1}>{nameOf(p)}</Text>
-      {out ? <Text style={st.small}>Left the game</Text> : on ? <Text style={[st.turnTag, { backgroundColor: LUDO[col] }]}>{me ? 'Your turn' : 'Playing'}</Text> : <HomeDots n={home} color={col} />}
+    // Same card as the PDF screen (white card, colour edge, filled with the player's colour on their turn), placed at the player's corner.
+    const info = <View style={{ flexShrink: 1, gap: 4, alignItems: side === 'left' ? 'flex-start' : 'flex-end' }}>
+      <Text style={[st.playerName, on && { color: 'white' }, out && { color: c.faint }]} numberOfLines={1}>{nameOf(p)}</Text>
+      {out ? <Text style={st.small}>Left the game</Text> : on ? <Text style={{ fontSize: 12.5, fontWeight: '800', color: 'rgba(255,255,255,.92)' }}>{me ? 'Your turn' : 'Their turn'}</Text> : <HomeDots n={home} color={col} />}
     </View>;
-    const dice = on ? <Pressable accessibilityRole="button" accessibilityLabel={me && canRoll ? 'Roll the dice' : 'Dice'} disabled={!(me && canRoll)} onPress={() => ludoAct('roll')} style={[st.tray, me && canRoll && { borderColor: '#FFD166' }]}><Dice value={game.dice} size={40} skin={game.skins?.[game.turn]?.dice} /></Pressable> : null;
-    return <View style={[st.corner, { flexDirection: side === 'left' ? 'row' : 'row-reverse', opacity: out ? .55 : 1 }]}>{photo}{info}{dice}</View>;
+    const edge = side === 'left' ? { borderLeftWidth: 4, borderLeftColor: LUDO[col] } : { borderRightWidth: 4, borderRightColor: LUDO[col] };
+    return <View style={[st.corner, edge, { flexDirection: side === 'left' ? 'row' : 'row-reverse', opacity: out ? .55 : 1 }, on && { backgroundColor: LUDO[col], borderColor: LUDO[col], ...Platform.select({ web: { boxShadow: `0 6px 16px ${LUDO[col]}55` } as any, default: { elevation: 4 } }) }]}>{photo}{info}</View>;
   };
 
   return <View style={{ gap: 12 }}>
@@ -191,13 +189,15 @@ export function renderLudoGame(ctx: AppCtx) {
     <View style={st.cornerRow}>{corner('red', 'left')}{corner('green', 'right')}</View>
     <LudoBoard g={game} me={user?.id} size={boardSize} onToken={i => ludoAct('ludo-move', { token: i })} />
     <View style={st.cornerRow}>{corner('blue', 'left')}{corner('yellow', 'right')}</View>
-    <View style={st.bar}>
-      {turnP && game.status === 'playing' ? <Pawn color={game.colors?.[turnP.id]} size={22} /> : <MaterialCommunityIcons name={game.winnerId === user?.id ? 'trophy' : 'flag-checkered'} size={22} color={TABLE.wood} />}
+    <Pressable accessibilityRole="button" accessibilityLabel={canRoll ? 'Roll the dice' : 'Dice'} disabled={!canRoll} onPress={() => ludoAct('roll')} style={st.bar}>
+      <View style={[st.tray, canRoll && { borderColor: '#FFD166' }]}><Dice value={game.dice} size={54} skin={game.skins?.[game.turn]?.dice} /></View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={st.status}>{status}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{turnP && game.status === 'playing' ? <Pawn color={game.colors?.[turnP.id]} size={18} /> : <MaterialCommunityIcons name={game.winnerId === user?.id ? 'trophy' : 'flag-checkered'} size={18} color={TABLE.wood} />}<Text style={st.status}>{status}</Text></View>
         {!!hint && <Text style={st.hint} numberOfLines={2}>{hint}</Text>}
       </View>
-    </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={ctx.soundOn ? 'Turn game sounds off' : 'Turn game sounds on'} onPress={ctx.toggleSound} hitSlop={10} style={{ alignSelf: 'flex-start', padding: 4 }}><MaterialCommunityIcons name={ctx.soundOn ? 'volume-high' : 'volume-off'} size={22} color={ctx.soundOn ? TABLE.ink : c.faint} /></Pressable>
+    </Pressable>
+    {game.log?.length > 1 && <View style={{ gap: 2, paddingHorizontal: 4 }}>{game.log.slice(1, 4).map((l: string, k: number) => <Text key={k} style={[st.hint, { opacity: 1 - k * .25 }]}>{l}</Text>)}</View>}
     {game.status === 'finished' && <TableButton title={game.stake ? `Play again for ${game.stake} coins` : 'Play again'} onPress={() => ctx.act(async () => { setGame(await api('/games/ludo', 'POST', { roomId: game.roomId, stake: game.stake || 0 })); })} />}
     {ludoLeaveButton(ctx)}
     {audienceRow(ctx)}
@@ -235,14 +235,14 @@ const st = StyleSheet.create({
   seatRole: { color: 'rgba(255,255,255,.78)', fontSize: 12.5, fontWeight: '600' },
   rules: { color: '#F0D9B8', fontSize: 13.5, lineHeight: 19 },
   note: { color: c.muted, fontSize: 14, textAlign: 'center' },
-  cornerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, minHeight: 58 },
-  corner: { flex: 1, alignItems: 'center', gap: 8, minHeight: 58 },
-  bot: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  cornerRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  corner: { flex: 1, alignItems: 'center', gap: 9, minHeight: 66, paddingVertical: 8, paddingHorizontal: 9, borderRadius: 12, borderWidth: 1, borderColor: c.line, backgroundColor: 'white' },
+  bot: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'white' },
-  playerName: { fontSize: 14.5, fontWeight: '800', color: TABLE.ink, maxWidth: 96 },
+  playerName: { fontSize: 15, fontWeight: '800', color: TABLE.ink, maxWidth: 100 },
   turnTag: { color: 'white', fontSize: 11.5, fontWeight: '800', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: 'hidden' },
-  tray: { width: 56, height: 56, borderRadius: 12, backgroundColor: TABLE.felt, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: TABLE.feltDark },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'white', borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: c.line },
+  tray: { width: 76, height: 76, borderRadius: 14, backgroundColor: TABLE.felt, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: TABLE.feltDark },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: 'white', borderRadius: 14, padding: 10, borderWidth: 1, borderColor: c.line },
   status: { fontSize: 17, fontWeight: '800', color: TABLE.ink },
   hint: { fontSize: 13.5, color: c.muted, lineHeight: 19 },
   small: { fontSize: 12.5, color: c.muted },
