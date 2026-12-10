@@ -10,7 +10,7 @@ import type { AppCtx } from '../state/context';
 
 export function renderMe(ctx: AppCtx) {
   const {
-    aboutRows, following, honorGrid, insets, loadCatalog, meTab, navigate, openEdit, openWallet, posts, setMeTab,
+    aboutRows, following, honorGrid, insets, loadCatalog, meTab, navigate, setWallUser, openEdit, openWallet, posts, setMeTab,
     user
   } = ctx;
   const friends = following.filter(id => user?.followers?.includes(id)).length;
@@ -26,6 +26,7 @@ export function renderMe(ctx: AppCtx) {
       <View style={[s.row, { gap: 10 }]}><Pressable style={{ flex: 1 }} onPress={() => loadCatalog('families')}><LinearGradient colors={['#FFE1EC', '#FFF4F8']} style={s.miniCard}><Text style={s.miniTitle}>Family</Text><Text style={s.small}>Join a crew</Text></LinearGradient></Pressable><Pressable style={{ flex: 1 }} onPress={() => loadCatalog('leaderboard')}><LinearGradient colors={['#FFF0CC', '#FFF9EB']} style={s.miniCard}><Text style={s.miniTitle}>Rankings</Text><Text style={s.small}>This week</Text></LinearGradient></Pressable></View>
       <Pressable onPress={openWallet} style={s.walletCard}><View style={[s.row, { justifyContent: 'space-between' }]}><Text style={s.cardTitle}>Wallet</Text><View style={s.row}><Coin n={user?.coins ?? 0} /><Diamond n={user?.diamonds ?? 0} /><Ionicons name="chevron-forward" size={18} color={c.faint} /></View></View>
         <View style={[s.row, { gap: 10, marginTop: 12 }]}><Pressable style={s.walletTile} onPress={() => loadCatalog('vip')}><MaterialCommunityIcons name="crown" size={26} color={c.gold} /><View><Text style={s.menuText}>VIP</Text><Text style={s.tiny}>{user?.vip ? 'Active' : 'Not active'}</Text></View></Pressable><Pressable style={s.walletTile} onPress={() => loadCatalog('decorations')}><MaterialCommunityIcons name="shield-crown" size={26} color={c.violet} /><View><Text style={s.menuText}>Style shop</Text><Text style={s.tiny}>Frames, badges</Text></View></Pressable></View>
+        <View style={[s.row, { gap: 10, marginTop: 10 }]}><Pressable accessibilityRole="button" style={s.walletTile} onPress={e => { e.stopPropagation?.(); setWallUser(''); navigate('gift-wall'); }}><MaterialCommunityIcons name="gift" size={26} color={c.gold} /><View><Text style={s.menuText}>Gift Wall</Text><Text style={s.tiny}>Gifts lit up</Text></View></Pressable></View>
       </Pressable>
       <View style={{ marginTop: 18, marginBottom: 6 }}><Tabs items={['About me', 'Honor', 'Posts']} value={meTab} onChange={setMeTab} /></View>
       {meTab === 'About me' ? <View style={{ gap: 14, paddingVertical: 8 }}><Text style={s.body}>{user?.bio || 'Introduce yourself in a few words.'}</Text>{aboutRows(user)}<Button title="Edit details" soft onPress={openEdit} /><Button title="Daily rewards" soft onPress={() => loadCatalog('tasks')} /></View>

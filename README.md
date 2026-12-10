@@ -26,3 +26,7 @@ npm run dev     # run api, mobile and admin
 npm run check   # type checks
 npm test        # api tests
 ```
+
+## Credits
+
+Gift art: Google Noto Animated Emoji (CC BY 4.0) and Microsoft Fluent Emoji 3D (MIT). See `apps/mobile/assets/gifts/CREDITS.md`.
