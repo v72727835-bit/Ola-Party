@@ -1,6 +1,6 @@
 // Reference-inspired catalog. Prices are this app's test-coin prices, not quoted Ola prices.
 export const giftCategories = ['Activity', 'Classic', 'Flying', 'Surprise Gift', 'Relationship', 'Ultra Star', 'Fame', 'Privilege', 'Filters', 'Parcel'];
-export type Gift = { id: string; name: string; emoji: string; cost: number; category: string; minLevel: number; customizable: boolean; effect: string; badge: string };
+export type Gift = { id: string; name: string; emoji: string; cost: number; category: string; minLevel: number; customizable: boolean; effect: string; badge: string; days?: number; disabled?: boolean; giphy?: boolean };
 const groups: [string, string, string][] = [
   ['Activity', '🌸 🎁 💐 🚲 🦋 💝 🌙 🎆 🎡 🏆 🎇 🧪 👑 🏅 ☁️ 🏰 ⛰️', 'Flower Envelope|Paper Plane Bouquet|Floral Gift Box|Flower Bicycle|Wing Bottle|Glass Heart Box|Moon Bell|Firework Cruise|Magic Wheel|The Holy Grail|Magic Gift Box|Magic Bottle|Star Crown|Gold Trophy|Cloud Divine|Golden Superior|Golden Pinnacle'],
   ['Classic', '🎶 ❤️ 😺 🐱 🐈 💣 🤗 🧧 🇮🇳 🚤 🌹 💘 💌 🔌 🌷 🏰 💍 🏰 💰 💋 🍩 🍦 🍊 🍭 🫖 🎟️ 🎠 🎉 🍰 🍭 👄 🎆 💡 💎 🏰 🎀 🎂 🏡 👢 📖 📷 🛋️ 🚘 🎹 🎤 🧊 🪄 🏎️', 'Neon Groove|Heart|Big Eye Cat|Cute Pet Girl|Magic Kitten|Landmine|Favorite Hug|Lucky Pocket|Colors of India|Motor Boat|Rose|Cupid Arrow|Letter Balloon|Love Charger|Garden|Love Castle|Marry Me|Fantasy Castle|Bounty Time|Kiss|Doughnut|Fruity Ice Cream|Orange Juice|Lolly Ice Pop|Tea Time|VIP Ticket|Carousel|Party Carnival|Dessert Cart|Lollipop|Red Lips|Firework|Chandelier|Romantic Mask|Necklace|Castle|Barrel|Happy Birthday|Small House|Golden Boot|Elf Magic Book|Bubble Camera|Sofa|Scepter|Sports Car|Romantic Fire|Wing of Defender|Stage|Magic Cube|Magic Carpet|Super Sports Car'],
@@ -27,3 +27,21 @@ export const gifts: Gift[] = groups.flatMap(([category, art, labels]) => {
 // Keep existing transactions and clients compatible.
 gifts.push({ id: 'crown', name: 'Crown', emoji: '👑', cost: 200, category: 'Activity', minLevel: 1, customizable: false, effect: 'sparkle', badge: '' },
   { id: 'rocket', name: 'Rocket', emoji: '🚀', cost: 500, category: 'Flying', minLevel: 1, customizable: false, effect: 'flying', badge: '' });
+
+/** A GIF picked from GIPHY at send time. It is not part of the catalog grid (GIPHY content is never mixed with our own art). */
+export const giphyGift: Gift = { id: 'giphy-gif', name: 'GIF', emoji: '🎞️', cost: 99, category: 'GIF', minLevel: 1, customizable: false, effect: 'giphy', badge: '', giphy: true };
+
+export type GiftConfig = { freeGiftId: string; freeDaily: number; freeCap: number; defaultDays: number; gifCost: number; gifEnabled: boolean; bigEffectAt: number };
+export const defaultGiftConfig: GiftConfig = { freeGiftId: 'rose', freeDaily: 25, freeCap: 125, defaultDays: 7, gifCost: 99, gifEnabled: true, bigEffectAt: 1000 };
+export type GiftOverride = { cost?: number; days?: number; disabled?: boolean };
+type Row = Record<string, any>;
+export function giftConfig(state: Row): GiftConfig { return { ...defaultGiftConfig, ...(state.giftConfig || {}) }; }
+/** Catalog entry with the admin's price, usable days and on/off switch applied. */
+export function effectiveGift(state: Row, id: string): Gift | undefined {
+  const config = giftConfig(state);
+  if (id === giphyGift.id) return { ...giphyGift, cost: config.gifCost, days: 0, disabled: !config.gifEnabled };
+  const base = gifts.find(g => g.id === id); if (!base) return undefined;
+  const o: GiftOverride = state.giftOverrides?.[id] || {};
+  return { ...base, cost: o.cost ?? base.cost, days: o.days ?? config.defaultDays, disabled: !!o.disabled };
+}
+export const effectiveGifts = (state: Row) => gifts.map(g => effectiveGift(state, g.id)!);

@@ -3,13 +3,11 @@ import { Animated, Easing, Image, Platform, Pressable, Text, TextInput, View } f
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { GiftArtwork } from '../../GiftDrawer';
-import GiftCelebration from '../../GiftCelebration';
 import { Item } from '../types';
 import { API_HOST, brand, c, fallbackTints, warm } from '../theme';
 import { hash, initials } from '../utils';
 import { s } from '../styles';
 
-export function GiftBurst({ burst }: { burst: Item | null }) { return <GiftCelebration gift={burst} />; }
 
 export function Photo({ uri, name, size = 46, radius, ring, ringColors = warm }: { uri?: string; name?: string; size?: number; radius?: number; ring?: boolean; ringColors?: [string, string] }) {
   const [failed, setFailed] = useState(false);

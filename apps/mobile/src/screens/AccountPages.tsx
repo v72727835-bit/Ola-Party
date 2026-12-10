@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import WalletScreen from '../../WalletScreen';
 import GiftDrawer from '../../GiftDrawer';
+import { showGift } from '../gifts/giftBus';
 import { Item } from '../types';
 import VipScreen from '../../VipScreen';
 import SettingsScreen from '../../SettingsScreen';
@@ -22,7 +23,7 @@ export function renderGifts(ctx: AppCtx) {
     setNotice, user, who
   } = ctx;
   if (!(page === 'gifts')) return null;
-  return <View style={{ height: 720 }}><GiftDrawer api={api} user={user!} members={recipient ? [profile?.id === recipient ? profile : giftFromDm && dm?.id === recipient ? dm : who(recipient)] : people.filter(p => p.id !== user?.id)} initialRecipient={recipient} bottom={insets.bottom} onClose={back} onWallet={openWallet} onSent={(t: Item) => { refresh(); setNotice('Gift sent.'); if (giftFromDm && dm) api(`/users/${dm.id}/messages`, 'POST', { text: `🎁 Sent ${t.giftName || 'a gift'}${t.quantity > 1 ? ' x' + t.quantity : ''}` }).then(m => setMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m])).catch(() => {}); }} /></View>;
+  return <View style={{ height: 720 }}><GiftDrawer api={api} user={user!} members={recipient ? [profile?.id === recipient ? profile : giftFromDm && dm?.id === recipient ? dm : who(recipient)] : people.filter(p => p.id !== user?.id)} initialRecipient={recipient} bottom={insets.bottom} onClose={back} onWallet={openWallet} onSent={(t: Item) => { showGift(t); refresh(); setNotice('Gift sent.'); if (giftFromDm && dm) api(`/users/${dm.id}/messages`, 'POST', { text: `🎁 Sent ${t.giftName || 'a gift'}${t.quantity > 1 ? ' x' + t.quantity : ''}` }).then(m => setMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m])).catch(() => {}); }} /></View>;
 }
 
 export function renderVip(ctx: AppCtx) {

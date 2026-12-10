@@ -10,6 +10,7 @@ import { Photo, Tabs } from '../components/ui';
 import type { AppCtx } from '../state/context';
 import { NAV_TABS, pageTitles } from './routes';
 import { renderLudoConfirm } from '../screens/LudoEntry';
+import GiftEffects from '../gifts/GiftEffects';
 import { renderLudoOverlay } from '../screens/LudoTable';
 
 type Screens = { homeScreen: React.ReactNode; exploreScreen: React.ReactNode; messagesScreen: React.ReactNode; meScreen: React.ReactNode; roomScreen: React.ReactNode; detail: React.ReactNode };
@@ -44,5 +45,5 @@ export function renderAppShell(ctx: AppCtx, { homeScreen, exploreScreen, message
     {renderLudoOverlay(ctx)}
     {room && <Pressable accessibilityLabel="Back to room" onPress={() => navigate('room')} style={[s.floatRoom, { bottom: page ? insets.bottom + 20 : Math.max(insets.bottom, 8) + 78 }]}><Photo uri={room.cover} name={room.title} size={50} radius={14} /><View style={s.floatEq}><MaterialCommunityIcons name="equalizer" size={14} color="white" /></View><Pressable accessibilityLabel="Leave room" onPress={leaveRoom} style={s.floatClose}><Ionicons name="close" size={14} color="white" /></Pressable></Pressable>}
     {!page && <View style={[s.bottomNav, { paddingBottom: Math.max(insets.bottom, 8) }]}>{navTabs.map(t => { if (t.name === '+') return <Pressable key="+" accessibilityLabel="Start a room" style={s.navItem} onPress={() => { setTitle(''); setDescription(''); navigate('create-room'); }}><LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.navPlus}><Ionicons name="add" size={30} color="white" /></LinearGradient></Pressable>; const on = tab === t.name; return <Pressable accessibilityRole="tab" accessibilityLabel={t.name} accessibilityState={{ selected: on }} key={t.name} style={s.navItem} onPress={() => { setTab(t.name); setText(''); }}><View><Ionicons name={on ? t.active : t.icon} size={26} color={on ? c.brand : '#4B4763'} />{t.name === 'Messages' && unread > 0 && <View style={s.navBadge}><Text style={s.navBadgeText}>{unread}</Text></View>}</View><Text style={[s.navLabel, on && { color: c.brand, fontWeight: '800' }]}>{t.name}</Text></Pressable>; })}</View>}
-  </>}{renderLudoConfirm(ctx)}</View>{Platform.OS === 'web' && width > 1060 && <View style={s.desktopNote}><Text style={s.desktopLogo}>Party App</Text><Text style={s.desktopText}>Live voice rooms.{'\n'}Real people.</Text></View>}</View>;
+  </>}{renderLudoConfirm(ctx)}{!!token && <GiftEffects who={ctx.who} selfId={ctx.user?.id} />}</View>{Platform.OS === 'web' && width > 1060 && <View style={s.desktopNote}><Text style={s.desktopLogo}>Party App</Text><Text style={s.desktopText}>Live voice rooms.{'\n'}Real people.</Text></View>}</View>;
 }

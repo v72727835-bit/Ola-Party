@@ -7,7 +7,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Item, MIcon } from '../types';
 import { AudioConnection, connectAudio } from '../../audio';
 import { API } from '../theme';
-import { rememberGifts } from '../../GiftDrawer';
+import { giftMetadata, rememberGifts } from '../../GiftDrawer';
+import { showBroadcast, showGift } from '../gifts/giftBus';
+import { configureGiphy } from '../gifts/giphy';
 import { getBack } from '../navigation/routes';
 
 // All app state, socket wiring, effects and actions that used to live at the top of PartyApp.
@@ -48,8 +50,8 @@ export function useAppState() {
     const add = (m: Item) => { const active = activeChat.current; const belongs = m.roomId ? active.page === 'room' && m.roomId === active.roomId : active.page === 'dm' && ((m.fromId === active.peerId && m.toId === active.userId) || (m.fromId === active.userId && m.toId === active.peerId)); if (belongs) setMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m]); };
     client.on('room:message', add); client.on('dm:message', (m: Item) => { add(m); api('/conversations').then(setConversations).catch(() => {}); });
     client.on('wallet:updated', (w: Item) => { setUser(prev => prev ? { ...prev, ...w } : prev); setWallet(prev => prev ? { ...prev, ...w } : prev); });
-    client.on('room:seat-invite', setSeatInvite); client.on('gift:broadcast', (t: Item) => setNotice(`${t.from?.name} sent ${t.giftName} x${t.quantity} to ${t.to?.name}!`));
-    client.on('gift:sent', (t: Item) => setGiftEvent({ ...t, key: `${t.id}-${Date.now()}` })); client.on('room:queue', (q: Item[]) => setQueue(q)); client.on('room:lucky-bag', () => setNotice('A lucky bag just dropped. Grab your share!'));
+    client.on('room:seat-invite', setSeatInvite); client.on('gift:broadcast', (t: Item) => showBroadcast(t));
+    client.on('gift:sent', (t: Item) => { showGift(t); setGiftEvent({ ...t, key: `${t.id}-${Date.now()}` }); }); client.on('room:queue', (q: Item[]) => setQueue(q)); client.on('room:lucky-bag', () => setNotice('A lucky bag just dropped. Grab your share!'));
     client.on('game:updated', (g: Item) => setGame(prev => prev?.id === g.id ? g : prev)); client.on('notification', (n: Item) => { setNotifUnread(x => x + 1); if (n.type !== 'visit') setNotice(n.text); }); client.on('room:entrance', (e: Item) => setEntrance({ ...e, key: `${e.user?.id}-${Date.now()}` }));
     client.on('pk:updated', () => setNotice('The PK battle score changed.'));
     return () => { client.disconnect(); socket.current = null; };
@@ -122,9 +124,14 @@ export function useAppState() {
   // Android hardware back button
   useEffect(() => { if (Platform.OS !== 'android') return; const sub = BackHandler.addEventListener('hardwareBackPress', () => { if (showRoomTasks) { setShowRoomTasks(false); return true; } if (roomProfile) { setRoomProfile(null); return true; } if (seatMenu) { setSeatMenu(null); return true; } if (sheet) { setSheet(''); return true; } if (page) { back(); return true; } if (tab !== 'Party') { setTab('Party'); return true; } return false; }); return () => sub.remove(); });
   useEffect(() => { if (token && tab === 'Explore' && !people.length) api('/rankings?period=all').then((d: Item[]) => setPeople(d.map(x => x.user))).catch(() => {}); }, [token, tab]);
-  useEffect(() => { if (!giftEvent || giftEvent.roomId !== room?.id) return; setBanner({ ...giftEvent, key: giftEvent.key, from: who(giftEvent.fromId), to: who(giftEvent.recipientId), giftId: giftEvent.giftId, qty: giftEvent.quantity || 1 }); }, [giftEvent?.key]);
+  // Gifts: unlock GIF gifts and collect today's free gift once signed in.
+  useEffect(() => { if (!token) return;
+    api('/gifts/giphy-key').then((d: Item) => configureGiphy(d?.apiKey || '')).catch(() => {});
+    api('/gifts/catalog').then((d: Item) => rememberGifts(d.gifts || [])).catch(() => {});
+    api('/me/free-gifts/claim', 'POST', {}).then((r: Item) => { const meta = giftMetadata(r.giftId); const name = meta ? meta.name + (r.granted > 1 && !meta.name.endsWith('s') ? 's' : '') : 'gifts'; if (r.granted > 0) setNotice(`Your ${r.granted} free ${name} for today are in your Parcel.`); else if (r.reset) setNotice('Your unused free gifts reached the limit and were cleared. New ones arrive tomorrow.'); }).catch(() => {});
+  }, [token]);
   // Demo rooms only: simulate who is talking and the odd gift so the sample rooms feel alive. Real rooms show real events only.
-  useEffect(() => { if (page !== 'room' || !room?.demo) { setSpeakers(micOn && user ? [user.id] : []); return; } let tick = 0; const t = setInterval(() => { tick++; const others = seatedIds.filter(id => id !== user?.id); const pick = others.filter(() => Math.random() < .35).slice(0, 2); setSpeakers([...pick, ...(micOn && user ? [user.id] : [])]); if (tick % 4 === 0 && others.length > 1) { const a = others[Math.floor(Math.random() * others.length)]; const rest = others.filter(x => x !== a); const b2 = rest[Math.floor(Math.random() * rest.length)]; const g = ['rose', 'heart', 'crown', 'rocket'][Math.floor(Math.random() * 4)]; setBanner({ key: `demo-${Date.now()}`, from: who(a), to: who(b2), giftId: g, qty: [1, 1, 5, 10][Math.floor(Math.random() * 4)] }); } }, 2800); return () => clearInterval(t); }, [page, room?.id, micOn, seatedIds.join()]);
+  useEffect(() => { if (page !== 'room' || !room?.demo) { setSpeakers(micOn && user ? [user.id] : []); return; } let tick = 0; const t = setInterval(() => { tick++; const others = seatedIds.filter(id => id !== user?.id); const pick = others.filter(() => Math.random() < .35).slice(0, 2); setSpeakers([...pick, ...(micOn && user ? [user.id] : [])]); if (tick % 4 === 0 && others.length > 1) { const a = others[Math.floor(Math.random() * others.length)]; const rest = others.filter(x => x !== a); const b2 = rest[Math.floor(Math.random() * rest.length)]; const g = ['rose', 'heart', 'crown', 'rocket'][Math.floor(Math.random() * 4)]; const key = `demo-${Date.now()}`; showGift({ id: key, key, fromId: a, recipientId: b2, from: who(a), to: who(b2), giftId: g, quantity: [1, 1, 5, 10][Math.floor(Math.random() * 4)] }); } }, 2800); return () => clearInterval(t); }, [page, room?.id, micOn, seatedIds.join()]);
   useEffect(() => { if (!token) return; api('/me/notifications').then((n: Item[]) => { setNotifs(n); setNotifUnread(n.filter(x => !x.read).length); }).catch(() => {}); }, [token]);
   useEffect(() => { const id = page === 'user' ? profile?.id : !page && tab === 'Me' ? user?.id : null; if (!token || !id) return; setHonor([]); api(`/users/${id}/honor`).then(setHonor).catch(() => {}); }, [token, page, tab, profile?.id]);
   useEffect(() => { if (!peopleQ.trim()) { setFound([]); return; } const t = setTimeout(() => api('/people/search?q=' + encodeURIComponent(peopleQ.trim())).then(setFound).catch(() => {}), 350); return () => clearTimeout(t); }, [peopleQ]);

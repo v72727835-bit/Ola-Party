@@ -6,7 +6,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Dice, LUDO, LudoBoard, Pawn, TABLE } from '../games/Ludo';
 import { Item } from '../types';
-import { GiftArt, GiftBurst, Photo } from '../components/ui';
+import { GiftArt, Photo } from '../components/ui';
+import { registerGiftTarget, showGift } from '../gifts/giftBus';
 import { s } from '../styles';
 import { c } from '../theme';
 import { firstName } from '../utils';
@@ -140,7 +141,7 @@ export function renderLudoGame(ctx: AppCtx) {
   if (game.status === 'waiting') {
     const seat = (i: number) => { const p = players[i]; const col = SEAT_COLORS[i];
       return <View key={i} style={[st.seat, { backgroundColor: p ? LUDO[col] : 'rgba(255,255,255,.08)' }]}>
-        {p ? <><Photo uri={p.photo} name={p.name} size={46} /><Text style={st.seatName} numberOfLines={1}>{nameOf(p)}</Text><Text style={st.seatRole}>{p.bot ? 'Computer' : p.id === game.hostId ? 'Host' : 'Ready'}</Text></>
+        {p ? <><View ref={registerGiftTarget(p.id) as any} collapsable={false}><Photo uri={p.photo} name={p.name} size={46} /></View><Text style={st.seatName} numberOfLines={1}>{nameOf(p)}</Text><Text style={st.seatRole}>{p.bot ? 'Computer' : p.id === game.hostId ? 'Host' : 'Ready'}</Text></>
           : <><View style={st.emptySeat}><Ionicons name="add" size={22} color="rgba(255,255,255,.55)" /></View><Text style={[st.seatRole, { marginTop: 6 }]}>Open seat</Text></>}
       </View>; };
     return <View style={{ gap: 14 }}>
@@ -225,17 +226,15 @@ export function renderLudoGame(ctx: AppCtx) {
   </View>;
 }
 
-/** Drawn above the page: the gift drawer for the players, and the gift banner and burst when someone sends one. */
+/** Drawn above the page: the gift drawer for the players. Gift effects come from the app-wide GiftEffects layer. */
 export function renderLudoOverlay(ctx: AppCtx) {
-  const { api, banner, bannerX, burst, game, insets, openWallet, page, recipient, refresh, setGiftEvent, setSheet, sheet, user } = ctx;
+  const { api, game, insets, openWallet, page, recipient, refresh, setGiftEvent, setSheet, sheet, user } = ctx;
   if (!(page === 'game' && game?.type === 'ludo')) return null;
   const members = (game.players || []).filter((p: Item) => !p.bot && p.id !== user?.id && !(game.forfeited || []).includes(p.id));
   return <>
-    {banner && <Animated.View pointerEvents="none" style={[s.giftBanner, { position: 'absolute', left: 0, right: 0, zIndex: 50, top: insets.top + 64, transform: [{ translateX: bannerX }] }]}><LinearGradient colors={['#FF2E74F0', '#8B3DFFF0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.giftBannerInner}><Photo uri={banner.from?.photo} name={banner.from?.name} size={36} /><View style={{ flex: 1 }}><Text style={s.gbName} numberOfLines={1}>{banner.from?.name}</Text><Text style={s.gbText} numberOfLines={1}>sent {banner.giftId ? banner.giftId[0].toUpperCase() + banner.giftId.slice(1) : 'a gift'} to {banner.to?.name}</Text></View><GiftArt id={banner.giftId} size={40} /><Text style={s.gbQty}>x{banner.qty}</Text></LinearGradient></Animated.View>}
-    <GiftBurst burst={burst} />
     {sheet === 'gift' && members.length > 0 && <>
       <Pressable accessibilityLabel="Close gifts" style={s.scrim} onPress={() => setSheet('')} />
-      <GiftDrawer api={api} user={user!} roomId={game.roomId} initialRecipient={recipient} members={members} bottom={insets.bottom} onClose={() => setSheet('')} onWallet={() => { setSheet(''); openWallet(); }} onSent={t => { setGiftEvent({ ...t, key: t.id + Date.now() }); refresh(); }} />
+      <GiftDrawer api={api} user={user!} roomId={game.roomId} initialRecipient={recipient} members={members} bottom={insets.bottom} onClose={() => setSheet('')} onWallet={() => { setSheet(''); openWallet(); }} onSent={t => { showGift(t); setGiftEvent({ ...t, key: t.id + Date.now() }); refresh(); }} />
     </>}
   </>;
 }
