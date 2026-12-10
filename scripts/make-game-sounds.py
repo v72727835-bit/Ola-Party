@@ -83,3 +83,12 @@ save('open.wav', b)
 x = t(0.16); n = bandish(rng.standard_normal(len(x)), 0.08, 0.5) * np.sin(np.pi * x / 0.16) ** 2
 save('card.wav', n, 0.6)
 print('wrote', sorted(os.listdir(OUT)))
+
+# Hop: a light tick for each square a token steps over.
+save('hop.wav', wood(760, 0.06, 0.5), 0.55)
+
+# Back to the yard: a captured token runs back home, quick falling ticks ending in a soft thud.
+b = np.zeros(int(SR * 0.75))
+for i in range(9): place(b, wood(980 - i * 60, 0.045, 0.7) * (0.9 - i * 0.05), i * 0.055)
+place(b, wood(240, 0.16, 0.5), 0.52)
+save('back.wav', b, 0.7)
