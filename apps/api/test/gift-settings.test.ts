@@ -75,3 +75,29 @@ test('free gift: unused free gifts are all removed when they reach the cap', asy
     assert.equal(r.reset, true); assert.equal(r.quantity, 0); assert.equal(r.granted, 0);
   } finally { await server.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('gift wall: lit up counts for received and sent gifts, tiers, hidden gifts and rank', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'party-gift-wall-'));
+  const server = createApp({ dataFile: join(dir, 'state.json'), demo: true });
+  try {
+    const api = request(server.app);
+    const a = (await api.post('/api/auth/demo').send({})).body.data;
+    const b = (await api.post('/api/auth/demo').send({})).body.data;
+    const boss = (await api.post('/api/auth/admin-demo').send({})).body.data;
+    const send = (giftId: string, quantity: number, key: string) => api.post('/api/gifts/send').set({ Authorization: 'Bearer ' + a.token }).send({ recipientId: b.user.id, giftId, quantity, idempotencyKey: key }).expect(200);
+    await send('rose', 3, 'wall-key-1'); await send('heart', 1, 'wall-key-2');
+    await api.put('/api/admin/gifts/kiss').set({ Authorization: 'Bearer ' + boss.token }).send({ disabled: true }).expect(200);
+    const wall = (await api.get(`/api/users/${b.user.id}/gift-wall`).set({ Authorization: 'Bearer ' + a.token }).expect(200)).body.data;
+    assert.equal(wall.litReceived, 2); assert.equal(wall.litSent, 0); assert.equal(wall.receivedValue, 3 * 10 + 50);
+    assert.equal(wall.wall.find((g: any) => g.id === 'rose').received, 3);
+    assert.equal(wall.wall.find((g: any) => g.id === 'kiss').available, false);
+    assert.equal(wall.wall.find((g: any) => g.id === 'cloudtop-castle').tier, 'VIP');
+    assert.equal(wall.wall.find((g: any) => g.id === 'star-frame').tier, 'SVIP');
+    assert.ok(!wall.wall.some((g: any) => g.category === 'Parcel'));
+    assert.equal(wall.gifts.length, 2); assert.ok(wall.rank >= 1);
+    const top = (await api.get(`/api/users/${b.user.id}/gift-wall/rose`).set({ Authorization: 'Bearer ' + a.token }).expect(200)).body.data;
+    assert.equal(top[0].user.id, a.user.id); assert.equal(top[0].quantity, 3);
+    const mine = (await api.get(`/api/users/${a.user.id}/gift-wall`).set({ Authorization: 'Bearer ' + a.token }).expect(200)).body.data;
+    assert.equal(mine.litSent, 2); assert.equal(mine.sentValue, 80); assert.equal(mine.rank, null);
+  } finally { await server.close(); rmSync(dir, { recursive: true, force: true }); }
+});

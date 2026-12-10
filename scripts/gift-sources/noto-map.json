@@ -1,0 +1,470 @@
+{
+"flower-envelope": {
+"name": "love-letter",
+"codepoint": "1f48c"
+},
+"floral-gift-box": {
+"name": "wrapped-gift",
+"codepoint": "1f381"
+},
+"flower-bicycle": {
+"name": "bicycle",
+"codepoint": "1f6b2"
+},
+"glass-heart-box": {
+"name": "heart-box",
+"codepoint": "1f49f"
+},
+"moon-bell": {
+"name": "bell",
+"codepoint": "1f514"
+},
+"firework-cruise": {
+"name": "fireworks",
+"codepoint": "1f386"
+},
+"magic-wheel": {
+"name": "roller-coaster",
+"codepoint": "1f3a2"
+},
+"magic-bottle": {
+"name": "bottle-with-popping-cork",
+"codepoint": "1f37e"
+},
+"star-crown": {
+"name": "glowing-star",
+"codepoint": "1f31f"
+},
+"cloud-divine": {
+"name": "rainbow",
+"codepoint": "1f308"
+},
+"neon-groove": {
+"name": "mirror-ball",
+"codepoint": "1faa9"
+},
+"heart": {
+"name": "red-heart",
+"codepoint": "2764_fe0f"
+},
+"big-eye-cat": {
+"name": "heart-eyes-cat",
+"codepoint": "1f63b"
+},
+"magic-kitten": {
+"name": "smile-cat",
+"codepoint": "1f638"
+},
+"favorite-hug": {
+"name": "hug-face",
+"codepoint": "1f917"
+},
+"lucky-pocket": {
+"name": "money-with-wings",
+"codepoint": "1f4b8"
+},
+"colors-of-india": {
+"name": "confetti-ball",
+"codepoint": "1f38a"
+},
+"rose": {
+"name": "rose",
+"codepoint": "1f339"
+},
+"cupid-arrow": {
+"name": "cupid",
+"codepoint": "1f498"
+},
+"letter-balloon": {
+"name": "balloon",
+"codepoint": "1f388"
+},
+"love-charger": {
+"name": "battery-full",
+"codepoint": "1f50b"
+},
+"kiss": {
+"name": "kiss",
+"codepoint": "1f48b"
+},
+"tea-time": {
+"name": "hot-beverage",
+"codepoint": "2615"
+},
+"party-carnival": {
+"name": "party-popper",
+"codepoint": "1f389"
+},
+"red-lips": {
+"name": "kissing-heart",
+"codepoint": "1f618"
+},
+"firework": {
+"name": "fireworks",
+"codepoint": "1f386"
+},
+"happy-birthday": {
+"name": "birthday-cake",
+"codepoint": "1f382"
+},
+"bubble-camera": {
+"name": "camera-flash",
+"codepoint": "1f4f8"
+},
+"magic-cube": {
+"name": "die",
+"codepoint": "1f3b2"
+},
+"snowflake": {
+"name": "snowflake",
+"codepoint": "2744_fe0f"
+},
+"musical-beats": {
+"name": "musical-notes",
+"codepoint": "1f3b6"
+},
+"flying": {
+"name": "peace",
+"codepoint": "1f54a_fe0f"
+},
+"kiss-kiss": {
+"name": "kissing-closed-eyes",
+"codepoint": "1f61a"
+},
+"roses-bloom": {
+"name": "wilted-flower",
+"codepoint": "1f940"
+},
+"face-kiss": {
+"name": "kissing-smiling-eyes",
+"codepoint": "1f619"
+},
+"peacock": {
+"name": "peacock",
+"codepoint": "1f99a"
+},
+"flying-cupid-arrow": {
+"name": "heart-grow",
+"codepoint": "1f497"
+},
+"stellar-ring-box": {
+"name": "gem-stone",
+"codepoint": "1f48e"
+},
+"enchantress": {
+"name": "star-struck",
+"codepoint": "1f929"
+},
+"magic-blue-crystal": {
+"name": "gem-stone",
+"codepoint": "1f48e"
+},
+"dreamy-unicorn": {
+"name": "unicorn",
+"codepoint": "1f984"
+},
+"become-a-couple": {
+"name": "two-hearts",
+"codepoint": "1f495"
+},
+"love-cotton-candy": {
+"name": "pink-heart",
+"codepoint": "1fa77"
+},
+"ocean-of-love": {
+"name": "ocean",
+"codepoint": "1f30a"
+},
+"kiss-with-me": {
+"name": "kissing-heart",
+"codepoint": "1f618"
+},
+"dream-planet": {
+"name": "globe-showing-asia-australia",
+"codepoint": "1f30f"
+},
+"love-of-flames": {
+"name": "fire-heart",
+"codepoint": "2764_fe0f_200d_1f525"
+},
+"confession-balloon": {
+"name": "balloon",
+"codepoint": "1f388"
+},
+"rose-cake": {
+"name": "birthday-cake",
+"codepoint": "1f382"
+},
+"crystal-ball": {
+"name": "crystal-ball",
+"codepoint": "1f52e"
+},
+"love-heart": {
+"name": "sparkling-heart",
+"codepoint": "1f496"
+},
+"rose-wine": {
+"name": "wine-glass",
+"codepoint": "1f377"
+},
+"life-music": {
+"name": "musical-notes",
+"codepoint": "1f3b6"
+},
+"i-love-you": {
+"name": "heart-eyes",
+"codepoint": "1f60d"
+},
+"unicorn": {
+"name": "unicorn",
+"codepoint": "1f984"
+},
+"go-to-the-stars": {
+"name": "comet",
+"codepoint": "2604_fe0f"
+},
+"frog-heart": {
+"name": "frog",
+"codepoint": "1f438"
+},
+"heart-planet": {
+"name": "revolving-hearts",
+"codepoint": "1f49e"
+},
+"pink-balloon": {
+"name": "balloon",
+"codepoint": "1f388"
+},
+"heart-to-heart": {
+"name": "two-hearts",
+"codepoint": "1f495"
+},
+"wedding-bells": {
+"name": "bell",
+"codepoint": "1f514"
+},
+"heart-hands": {
+"name": "heart-face",
+"codepoint": "1f970"
+},
+"love-pigeon": {
+"name": "peace",
+"codepoint": "1f54a_fe0f"
+},
+"heart-wings": {
+"name": "heart-grow",
+"codepoint": "1f497"
+},
+"heartbeat-test": {
+"name": "beating-heart",
+"codepoint": "1f493"
+},
+"dynamic-heart": {
+"name": "heart-exclamation-point",
+"codepoint": "2763_fe0f"
+},
+"love-bouquet": {
+"name": "rose",
+"codepoint": "1f339"
+},
+"camping-light": {
+"name": "camping",
+"codepoint": "1f3d5_fe0f"
+},
+"love-song": {
+"name": "violin",
+"codepoint": "1f3bb"
+},
+"love-rhythm": {
+"name": "drum",
+"codepoint": "1f941"
+},
+"floating-roses": {
+"name": "rose",
+"codepoint": "1f339"
+},
+"color-bomb": {
+"name": "confetti-ball",
+"codepoint": "1f38a"
+},
+"magical-fairy": {
+"name": "sparkles",
+"codepoint": "2728"
+},
+"confession-letter": {
+"name": "love-letter",
+"codepoint": "1f48c"
+},
+"fame-celebration": {
+"name": "party-popper",
+"codepoint": "1f389"
+},
+"ultra-celebration": {
+"name": "fireworks",
+"codepoint": "1f386"
+},
+"fame-diamond": {
+"name": "gem-stone",
+"codepoint": "1f48e"
+},
+"skyfire-dragon": {
+"name": "dragon",
+"codepoint": "1f409"
+},
+"desert-hawk": {
+"name": "eagle",
+"codepoint": "1f985"
+},
+"fata-morgana": {
+"name": "sunrise-over-mountains",
+"codepoint": "1f304"
+},
+"phoenix": {
+"name": "fire",
+"codepoint": "1f525"
+},
+"airy-kiss": {
+"name": "kissing-heart",
+"codepoint": "1f618"
+},
+"birthday-filter": {
+"name": "partying-face",
+"codepoint": "1f973"
+},
+"flowers-for-you": {
+"name": "rose",
+"codepoint": "1f339"
+},
+"demon": {
+"name": "imp-smile",
+"codepoint": "1f608"
+},
+"angel": {
+"name": "halo",
+"codepoint": "1f607"
+},
+"sleepy-shiba-inu": {
+"name": "dog",
+"codepoint": "1f415"
+},
+"firecracker": {
+"name": "party-popper",
+"codepoint": "1f389"
+},
+"keyboard-cat": {
+"name": "smirk-cat",
+"codepoint": "1f63c"
+},
+"big-mouth-cat": {
+"name": "joy-cat",
+"codepoint": "1f639"
+},
+"rain-fan-cat": {
+"name": "scream-cat",
+"codepoint": "1f640"
+},
+"crying-cat": {
+"name": "crying-cat-face",
+"codepoint": "1f63f"
+},
+"like": {
+"name": "thumbs-up",
+"codepoint": "1f44d"
+},
+"rocket": {
+"name": "rocket",
+"codepoint": "1f680"
+},
+"dream-yacht": {
+"name": "ocean",
+"codepoint": "1f30a"
+},
+"woodland-champion": {
+"name": "leaves",
+"codepoint": "1f343"
+},
+"go-to-the-future": {
+"name": "flying-saucer",
+"codepoint": "1f6f8"
+},
+"pink-love-lock": {
+"name": "heart-box",
+"codepoint": "1f49f"
+},
+"valentine-ring": {
+"name": "gem-stone",
+"codepoint": "1f48e"
+},
+"starlit-ring": {
+"name": "gem-stone",
+"codepoint": "1f48e"
+},
+"lolly-ice-pop": {
+"name": "popcorn",
+"codepoint": "1f37f"
+},
+"wind-chime": {
+"name": "wind-face",
+"codepoint": "1f32c_fe0f"
+},
+"love-umbrella": {
+"name": "umbrella",
+"codepoint": "2602_fe0f"
+},
+"photograph": {
+"name": "camera-flash",
+"codepoint": "1f4f8"
+},
+"pink-birds": {
+"name": "bird",
+"codepoint": "1f426"
+},
+"sweet-swan": {
+"name": "goose",
+"codepoint": "1fabf"
+},
+"swan": {
+"name": "goose",
+"codepoint": "1fabf"
+},
+"love-balance": {
+"name": "balance-scale",
+"codepoint": "2696_fe0f"
+},
+"stage": {
+"name": "mirror-ball",
+"codepoint": "1faa9"
+},
+"garden": {
+"name": "plant",
+"codepoint": "1f331"
+},
+"morocco": {
+"name": "sunrise",
+"codepoint": "1f305"
+},
+"vip-night": {
+"name": "comet",
+"codepoint": "2604_fe0f"
+},
+"bounty-time": {
+"name": "slot-machine",
+"codepoint": "1f3b0"
+},
+"magic-carpet": {
+"name": "kite",
+"codepoint": "1fa81"
+},
+"chandelier": {
+"name": "light-bulb",
+"codepoint": "1f4a1"
+},
+"lone-wolf": {
+"name": "dog",
+"codepoint": "1f415"
+},
+"gilded-lion": {
+"name": "tiger",
+"codepoint": "1f405"
+}
+}

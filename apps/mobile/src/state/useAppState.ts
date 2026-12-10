@@ -24,7 +24,7 @@ export function useAppState() {
   const [connected, setConnected] = useState(false); const [retry, setRetry] = useState(0); const socket = useRef<Socket | null>(null);
    const [bags, setBags] = useState<Item[]>([]); const [bagTotal, setBagTotal] = useState('100'); const [bagCount, setBagCount] = useState('5'); const [queue, setQueue] = useState<Item[]>([]); const [password, setPassword] = useState(''); const [name, setName] = useState('');
   const [text, setText] = useState(''); const [title, setTitle] = useState(''); const [description, setDescription] = useState(''); const [formCategory, setFormCategory] = useState('Chill');
-  const [giftFromDm, setGiftFromDm] = useState(false); const [recipient, setRecipient] = useState(''); const [profile, setProfile] = useState<Item | null>(null); const [comments, setComments] = useState<Item[]>([]); const [post, setPost] = useState<Item | null>(null);
+  const [giftFromDm, setGiftFromDm] = useState(false); const [wallUser, setWallUser] = useState(''); const [recipient, setRecipient] = useState(''); const [profile, setProfile] = useState<Item | null>(null); const [comments, setComments] = useState<Item[]>([]); const [post, setPost] = useState<Item | null>(null);
   const audioRef = useRef<AudioConnection | null>(null); const [audioConnected, setAudioConnected] = useState(false); const [micOn, setMicOn] = useState(false);
   const [game, setGame] = useState<Item | null>(null); const [battle, setBattle] = useState<Item | null>(null);
   const [pendingRoom, setPendingRoom] = useState<Item | null>(null); const [giftEvent, setGiftEvent] = useState<Item | null>(null); const [entrance, setEntrance] = useState<Item | null>(null); const [notifs, setNotifs] = useState<Item[]>([]); const [notifUnread, setNotifUnread] = useState(0);
@@ -149,7 +149,7 @@ export function useAppState() {
     setBusy, loading, setLoading, connected, setConnected, retry, setRetry, socket, bags, setBags, bagTotal,
     setBagTotal, bagCount, setBagCount, queue, setQueue, password, setPassword, name, setName, text, setText,
     title, setTitle, description, setDescription, formCategory, setFormCategory, giftFromDm, setGiftFromDm,
-    recipient, setRecipient, profile, setProfile, comments, setComments, post, setPost, audioRef, audioConnected,
+    wallUser, setWallUser, recipient, setRecipient, profile, setProfile, comments, setComments, post, setPost, audioRef, audioConnected,
     setAudioConnected, micOn, setMicOn, game, setGame, battle, setBattle, pendingRoom, setPendingRoom, giftEvent,
     setGiftEvent, entrance, setEntrance, notifs, setNotifs, notifUnread, setNotifUnread, activeChat, stopAudio,
     api, act, refresh, currentSeat, navigate, loadCatalog, openWallet, enterRoom, leaveRoom, openDm, sendMessage,

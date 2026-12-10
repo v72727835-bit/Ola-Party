@@ -62,10 +62,29 @@ export function registerGiftFeatures(ctx: Row) {
     if (existing) Object.assign(existing, result); else list.push(result);
     save(); return result;
   });
+  // Gift wall: every catalog gift, lit up once this person has received (or sent) it.
   route('get', '/users/:id/gift-wall', (req: any) => {
     const target = user(req.params.id);
-    const ledger = state.ledger.filter((t: Row) => t.type === 'gift' && t.recipientId === target.id);
-    return { total: ledger.reduce((s: number, t: Row) => s + t.amount, 0), gifts: effectiveGifts(state).map(g => ({ ...g, received: ledger.filter((t: Row) => t.giftId === g.id).reduce((s: number, t: Row) => s + t.quantity, 0) })).filter(g => g.received > 0) };
+    const ledger = state.ledger.filter((t: Row) => t.type === 'gift' && t.giftId !== 'giphy-gif');
+    const got = new Map<string, number>(); const sent = new Map<string, number>(); let receivedValue = 0; let sentValue = 0;
+    for (const t of ledger) {
+      if (t.recipientId === target.id) { got.set(t.giftId, (got.get(t.giftId) || 0) + (t.quantity || 1)); receivedValue += t.amount || 0; }
+      if (t.fromId === target.id) { sent.set(t.giftId, (sent.get(t.giftId) || 0) + (t.quantity || 1)); sentValue += t.amount || 0; }
+    }
+    const tier = (g: Row) => g.category === 'Privilege' ? 'VIP' : g.category === 'Ultra Star' || g.category === 'Fame' ? 'SVIP' : '';
+    const wall = effectiveGifts(state).filter(g => g.category !== 'Parcel').map(g => ({ ...g, tier: tier(g), available: !g.disabled, received: got.get(g.id) || 0, sent: sent.get(g.id) || 0 }));
+    const totals = new Map<string, number>(); for (const t of ledger) totals.set(t.recipientId, (totals.get(t.recipientId) || 0) + (t.amount || 0));
+    const rank = receivedValue > 0 ? [...totals.values()].filter(v => v > receivedValue).length + 1 : null;
+    return { user: publicUser(target), total: receivedValue, receivedValue, sentValue, rank, totalGifts: wall.length,
+      litReceived: wall.filter(g => g.received > 0).length, litSent: wall.filter(g => g.sent > 0).length,
+      wall, gifts: effectiveGifts(state).map(g => ({ ...g, tier: tier(g), received: got.get(g.id) || 0 })).filter(g => g.received > 0) };
+  });
+  // Who sent this person a given gift the most (the per-gift ranking on the gift wall).
+  route('get', '/users/:id/gift-wall/:giftId', (req: any) => {
+    const target = user(req.params.id); const giftId = String(req.params.giftId);
+    const by = new Map<string, number>();
+    for (const t of state.ledger) if (t.type === 'gift' && t.recipientId === target.id && t.giftId === giftId) by.set(t.fromId, (by.get(t.fromId) || 0) + (t.quantity || 1));
+    return [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).flatMap(([id, quantity]) => { const u = state.users.find((x: Row) => x.id === id); return u && !u.deleted ? [{ user: publicUser(u), quantity }] : []; });
   });
   route('get', '/wallet/recharge', (_req: any, u: Row) => ({ available: false, demo: !!ctx.demo, region: u.country || 'IN', message: 'Real recharge is not configured. No payment has been taken.', agreement: 'Demo coins have no monetary value.' }));
   route('post', '/rooms/:id/seats/:index/invite', (req: any, u: Row) => {

@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image as ExpoImage } from 'expo-image';
 import { giftAssets, giftFinishes } from './giftAssets';
 import { giftMotion } from './giftMotion';
+import { LottieGift, hasLottie } from './src/gifts/LottieGift';
 import { GifPicker, GifPlayer, giphyReady, giphySupported, type PickedGif } from './src/gifts/giphy';
 
 type Row = Record<string, any>;
@@ -16,8 +17,9 @@ export function GiftArtwork({ id, size = 60, emoji, label, color, animated = tru
   const tint = ({ gold: '#EBC789', pink: '#EAA5B7', blue: '#92CDD9', purple: '#C4AFE7' }[color || 'gold']);
   const finish = giftFinishes[id || '']?.[color || ''];
   const source = finish || (animated && giftMotion[id || '']) || giftAssets[id || ''] || giftAssets['floral-gift-box'];
+  const live = animated && !finish && hasLottie(id);
   return <View accessible={false} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    <ExpoImage source={source as any} contentFit="contain" autoplay={animated} transition={120} recyclingKey={id} style={{ width: size, height: size }} />
+    {live ? <LottieGift id={id!} size={size} /> : <ExpoImage source={source as any} contentFit="contain" autoplay={animated} transition={120} recyclingKey={id} style={{ width: size, height: size }} />}
     {!!label && size >= 90 && <View style={{ position: 'absolute', bottom: 0, maxWidth: size + 30, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: '#1C1925', borderRadius: 5, borderWidth: .5, borderColor: tint + '70' }}><Text numberOfLines={1} style={{ color: tint, fontSize: 10, fontWeight: '600' }}>{label}</Text></View>}
   </View>;
 }
@@ -111,7 +113,7 @@ export default function GiftDrawer({ api, user, members, initialRecipient, roomI
         const on = selected?.id === g.id && selected?.inventoryId === g.inventoryId;
         return <Pressable accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.cost} coins${locked ? ', locked' : ''}`} accessibilityState={{ selected: on }} key={g.inventoryId || g.id} onPress={() => { setSelected(g); setQuantity(1); setError(''); setInfo(''); }} style={({ pressed }) => [s.card, on && s.selected, pressed && { backgroundColor: '#FFFFFF08' }]}>
           {on ? <View style={s.check}><Ionicons name="checkmark" size={10} color="#2E241B" /></View> : g.free ? <Text style={[s.badge, { color: '#9FD9B0' }]}>FREE</Text> : !!g.badge && <Text style={[s.badge, g.badge === 'VIP' && { color: '#D6B67E' }]}>{g.badge}</Text>}
-          <View style={{ opacity: locked ? .64 : 1 }}><GiftArtwork id={g.id} size={artSize} color={saved?.color} /></View>
+          <View style={{ opacity: locked ? .64 : 1 }}><GiftArtwork id={g.id} size={artSize} color={saved?.color} animated={on} /></View>
           <Text style={[s.giftName, on && { color: '#F1D5B1' }]} numberOfLines={2}>{saved?.label || g.name}</Text>
           <View style={s.priceRow}>{locked ? <Ionicons name="lock-closed" size={10} color="#B8A895" /> : !g.inventoryId && <MaterialCommunityIcons name="circle-multiple" size={10} color="#D5B581" />}<Text style={s.price}>{locked ? 'Level ' + g.minLevel : g.inventoryId ? 'Owned ×' + g.count : g.cost.toLocaleString()}</Text></View>
           {!!g.expiresAt && <Text style={s.expiry}>{Math.max(0, Math.ceil((Date.parse(g.expiresAt) - Date.now()) / 86400000))} days left</Text>}

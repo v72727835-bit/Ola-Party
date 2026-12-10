@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import WalletScreen from '../../WalletScreen';
 import GiftDrawer from '../../GiftDrawer';
 import { showGift } from '../gifts/giftBus';
+import GiftWallScreen from '../gifts/GiftWallScreen';
 import { Item } from '../types';
 import VipScreen from '../../VipScreen';
 import SettingsScreen from '../../SettingsScreen';
@@ -43,4 +44,12 @@ export function renderSettings(ctx: AppCtx) {
   if (!(page === 'settings')) return null;
   return <SettingsScreen api={api} user={user} connected={connected} onRetry={() => { setRetry(x => x + 1); refresh(); }} onEditProfile={openEdit} onWallet={openWallet} onVip={() => loadCatalog('vip')} onStyleShop={() => loadCatalog('decorations')}
     onLogout={async () => { await api('/auth/logout', 'POST', {}).catch(() => {}); await stopAudio().catch(() => {}); await signOutLocal(); }} onDeleted={async () => { await stopAudio().catch(() => {}); await signOutLocal('Your account was deleted.'); }} onNotice={setNotice} />;
+}
+
+/** Gift Wall page for the person in wallUser (yourself when empty). */
+export function renderGiftWall(ctx: AppCtx) {
+  const { api, loadCatalog, navigate, page, setGiftFromDm, setRecipient, user, wallUser } = ctx;
+  if (page !== 'gift-wall' || !user) return null;
+  const id = wallUser || user.id;
+  return <GiftWallScreen key={id} api={api} userId={id} selfId={user.id} onRank={() => loadCatalog('leaderboard')} onSendGift={id === user.id ? undefined : () => { setRecipient(id); setGiftFromDm(false); navigate('gifts'); }} />;
 }
