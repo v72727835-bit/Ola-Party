@@ -20,17 +20,18 @@ export function legalMoves(g: Row, playerId: string, dice: number): number[] {
 export function applyMove(g: Row, playerId: string, token: number, dice: number) {
   const color = g.colors[playerId]; const tokens: number[] = g.tokens[playerId];
   const from = tokens[token]; const to = from === -1 ? 0 : from + dice; tokens[token] = to;
-  let captured = false;
+  // Tokens sent back to their yard by this move, so the app can walk them back home.
+  const victims: { playerId: string; token: number; from: number }[] = [];
   if (to <= 50) {
     const square = absoluteSquare(color, to);
     if (!SAFE_SQUARES.includes(square)) {
       for (const other of g.playerIds as string[]) {
-        if (other === playerId) continue;
-        g.tokens[other] = g.tokens[other].map((p: number) => (p >= 0 && p <= 50 && absoluteSquare(g.colors[other], p) === square ? (captured = true, -1) : p));
+        if (other === playerId || g.forfeited?.includes(other)) continue;
+        g.tokens[other] = g.tokens[other].map((p: number, i: number) => (p >= 0 && p <= 50 && absoluteSquare(g.colors[other], p) === square ? (victims.push({ playerId: other, token: i, from: p }), -1) : p));
       }
     }
   }
-  return { from, to, captured, finished: to === HOME };
+  return { from, to, captured: victims.length > 0, victims, finished: to === HOME };
 }
 
 // Players who left mid-game (forfeited) are skipped when the turn passes.
@@ -49,7 +50,7 @@ export function doRoll(g: Row, dice: number, users: Row[] = []): number[] {
 
 export function doMove(g: Row, token: number, users: Row[] = []) {
   const id = g.turn; const r = applyMove(g, id, token, g.dice); const who = nameOf(g, id, users);
-  g.lastMove = { playerId: id, token, dice: g.dice, from: r.from, to: r.to, captured: r.captured, at: Date.now() };
+  g.lastMove = { playerId: id, token, dice: g.dice, from: r.from, to: r.to, captured: r.captured, victims: r.victims, at: Date.now() };
   g.log = [`${who} moved ${g.dice}${r.captured ? ' and captured a token' : ''}${r.finished ? ' and reached home' : ''}`, ...(g.log || [])].slice(0, 6);
   if (g.tokens[id].every((p: number) => p === HOME)) { g.status = 'finished'; g.winnerId = id; g.phase = 'done'; g.log = [`${who} won the game`, ...g.log].slice(0, 6); return r; }
   if (!(g.dice === 6 || r.captured || r.finished)) { g.turn = nextPlayer(g); g.sixes = 0; }
@@ -137,12 +138,13 @@ export function registerLudo(ctx: Row) {
     const g = find(req.params.id); member(room(g.roomId), u);
     if (g.playerIds.includes(u.id)) return gameView(g);
     if (g.status !== 'waiting') fail(409, 'GAME_STARTED', 'Game already started'); if (g.playerIds.length >= 4) fail(409, 'GAME_FULL', 'Game is full');
-    coins.charge(g, u); g.playerIds.push(u.id); (g.skins ??= {})[u.id] = skinOf(u); save(); emit(g); return gameView(g);
+    coins.charge(g, u); g.playerIds.push(u.id); unwatch(g, u.id); (g.skins ??= {})[u.id] = skinOf(u); save(); emit(g); return gameView(g);
   });
   // Leaving a seat. In the lobby the entry fee comes back (if nobody is left, the table closes and everyone is refunded).
   // In a running game it counts as a loss; when one player is left they win and the pot is paid out in finishTurn.
   function leaveSeat(g: Row, id: string) {
     const lobby = g.status === 'waiting';
+    if (g.mics?.[id]) g.mics[id] = false;
     if (forfeit(g, id, state.users) === 'none') return false;
     if (lobby) { coins.refund(g, id); delete g.skins?.[id]; if (g.cancelled) for (const p of [...(g.paid || [])]) coins.refund(g, p); }
     finishTurn(g); return true;
@@ -150,6 +152,21 @@ export function registerLudo(ctx: Row) {
   const leaveRoute = (req: any, u: Row) => { const g = find(req.params.id); leaveSeat(g, u.id); return gameView(g); };
   route('post', '/games/:id/ludo-leave', leaveRoute);
   route('post', '/games/:id/ludo-quit', leaveRoute); // older app builds call this name
+  // Room members who are not playing can sit and watch. They show in the audience row of the table.
+  const unwatch = (g: Row, id: string) => { const before = (g.watchers || []).length; g.watchers = (g.watchers || []).filter((w: Row) => w.id !== id); return g.watchers.length !== before; };
+  route('post', '/games/:id/ludo-watch', (req: any, u: Row) => {
+    const g = find(req.params.id); member(room(g.roomId), u);
+    if (g.playerIds.includes(u.id) && !g.forfeited?.includes(u.id)) { if (unwatch(g, u.id)) { save(); emit(g); } return gameView(g); }
+    if (!(g.watchers || []).some((w: Row) => w.id === u.id)) { g.watchers = [...(g.watchers || []), { id: u.id, name: u.name, photo: u.photo || '' }].slice(-60); save(); emit(g); }
+    return gameView(g);
+  });
+  route('post', '/games/:id/ludo-unwatch', (req: any, u: Row) => { const g = find(req.params.id); if (unwatch(g, u.id)) { save(); emit(g); } return gameView(g); });
+  // A player's voice mic on the table. Everyone sees whose mic is open.
+  route('post', '/games/:id/ludo-mic', (req: any, u: Row) => {
+    const { on } = z.object({ on: z.boolean() }).parse(req.body); const g = find(req.params.id); member(room(g.roomId), u);
+    if (!g.playerIds.includes(u.id) || g.forfeited?.includes(u.id)) fail(403, 'PLAYERS_ONLY', 'Only players at the table can talk');
+    g.mics = { ...(g.mics || {}), [u.id]: on }; save(); emit(g); return gameView(g);
+  });
   route('post', '/games/:id/ludo-bot', (req: any, u: Row) => {
     const g = find(req.params.id); if (g.hostId !== u.id) fail(403, 'HOST_ONLY', 'Only the game host can add computer players');
     if (g.status !== 'waiting') fail(409, 'GAME_STARTED', 'Game already started'); if (g.playerIds.length >= 4) fail(409, 'GAME_FULL', 'Game is full');
@@ -181,8 +198,12 @@ export function registerLudo(ctx: Row) {
 
   /** Called when someone leaves or is removed from a room: their open Ludo seat there is given up. */
   return {
+    /** True when this user has a live seat at an open Ludo table in the room (they may use the voice mic). */
+    canTalk(roomId: string, userId: string) {
+      return state.games.some((g: Row) => g.type === 'ludo' && g.roomId === roomId && (g.status === 'waiting' || g.status === 'playing') && g.playerIds.includes(userId) && !g.forfeited?.includes(userId));
+    },
     leaveRoom(roomId: string, userId: string) {
-      for (const g of state.games) if (g.type === 'ludo' && g.roomId === roomId) leaveSeat(g, userId);
+      for (const g of state.games) if (g.type === 'ludo' && g.roomId === roomId) { const watched = unwatch(g, userId); if (!leaveSeat(g, userId) && watched) { save(); emit(g); } }
     },
   };
 }

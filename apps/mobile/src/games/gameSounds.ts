@@ -14,7 +14,13 @@ const SOURCES = {
   win: require('../../assets/sounds/win.wav'),
   lose: require('../../assets/sounds/lose.wav'),
   card: require('../../assets/sounds/card.wav'),
+  hop: require('../../assets/sounds/hop.wav'),
+  back: require('../../assets/sounds/back.wav'),
 };
+/** Time one Ludo token takes to step one square. The board animation and the hop ticks share it. */
+export const HOP_MS = 150;
+/** How many squares a Ludo move walks (leaving the yard is one step). */
+export const ludoSteps = (from: number, to: number) => (from < 0 ? 1 : Math.max(1, to - from));
 export type Sfx = keyof typeof SOURCES;
 
 const players: Partial<Record<Sfx, AudioPlayer>> = {};
@@ -24,7 +30,7 @@ const KEY = 'game-sounds-off';
 /** Plays a sound effect from the start. Never throws: a missing audio device must not break the game. */
 export function playSfx(name: Sfx, delayMs = 0) {
   if (!enabled) return;
-  const go = () => { try { const p = (players[name] ??= createAudioPlayer(SOURCES[name])); p.volume = name === 'turn' ? .7 : 1; p.seekTo(0).catch(() => {}); p.play(); } catch {} };
+  const go = () => { try { const p = (players[name] ??= createAudioPlayer(SOURCES[name])); p.volume = name === 'turn' ? .7 : name === 'hop' ? .6 : 1; p.seekTo(0).catch(() => {}); p.play(); } catch {} };
   if (delayMs) setTimeout(go, delayMs); else go();
 }
 
@@ -48,8 +54,18 @@ export function useGameSounds(game: Item | null, page: string, me?: string) {
     if (g.type === 'ludo') {
       let wait = 0;
       if ((g.rolls || 0) > (p.rolls || 0)) { playSfx('dice'); wait = 380; }
-      const mv = g.lastMove; if (mv && mv.at !== p.lastMove?.at) { playSfx(mv.captured ? 'capture' : mv.to === 56 ? 'home' : 'move', wait); wait += 260; }
-      if (ended) { if (inGame) playSfx(g.winnerId === me ? 'win' : 'lose', wait + 200); return; }
+      const mv = g.lastMove;
+      if (mv && mv.at !== p.lastMove?.at) {
+        // One tick per square while the token walks, then the landing: a plain tok, the capture knock, or the home chime.
+        const steps = ludoSteps(mv.from, mv.to);
+        for (let k = 0; k < steps - 1; k++) playSfx('hop', wait + k * HOP_MS);
+        wait += (steps - 1) * HOP_MS;
+        playSfx(mv.captured ? 'capture' : mv.to === 56 ? 'home' : 'move', wait); wait += 260;
+        // A captured token runs back to its yard.
+        if (mv.captured) { playSfx('back', wait); wait += 650; }
+      }
+      // Everyone at the table hears the win; a player who lost hears the losing notes instead.
+      if (ended) { if (!g.cancelled) playSfx(inGame && g.winnerId !== me ? 'lose' : 'win', wait + 200); return; }
       if (p.status === 'waiting' && g.status === 'playing') { playSfx('dice'); return; }
       if (g.status === 'playing' && g.turn === me && g.phase === 'roll' && (p.turn !== me || p.phase !== 'roll')) playSfx('turn', wait + 150);
       return;

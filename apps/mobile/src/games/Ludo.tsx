@@ -3,6 +3,7 @@ import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Item } from '../types';
 import { diceLook, tokenLook } from './ludoSkins';
+import { HOP_MS as HOP, ludoSteps as ludoStepCount } from './gameSounds';
 type MIconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 // Printed-ink colours of a card Ludo board, slightly muted so they read like ink on board, not screen neon.
@@ -46,18 +47,63 @@ export function Dice({ value, rolling, size = 64, skin }: { value?: number | nul
   </Animated.View>;
 }
 
-/** A domed playing piece: soft floor shadow, darker rim, inked body, one highlight. */
+/**
+ * A classic Ludo pin: round head on a tapered body, darker rim, white collar in the head and a gloss highlight,
+ * standing on a soft floor shadow. Skins put their icon in the collar.
+ */
 export function Pawn({ color, size, skin, dim = false }: { color: string; size: number; skin?: string; dim?: boolean }) {
   const tl = tokenLook(skin); const base = LUDO[color] || '#888';
+  const rim = shade(base, -.38); const D = size * .74; const b = Math.max(1.2, size * .07); const d = D - b * 2;
+  const tipY = size * .97; const triW = D * .9; const triTop = D * .5; const left = (size - D) / 2;
+  const tri = (w: number, top: number, h: number, col: string) => <View style={{ position: 'absolute', top, left: (size - w) / 2, width: 0, height: 0, borderLeftWidth: w / 2, borderRightWidth: w / 2, borderTopWidth: h, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: col }} />;
+  const collar = d * .56;
   return <View style={{ width: size, height: size, opacity: dim ? .45 : 1 }}>
-    <View style={{ position: 'absolute', left: size * .1, right: size * .1, bottom: -size * .1, height: size * .32, borderRadius: size, backgroundColor: 'rgba(43,29,20,.32)' }} />
-    <View style={{ flex: 1, borderRadius: size / 2, backgroundColor: shade(base, -.32), padding: size * .07 }}>
-      <View style={{ flex: 1, borderRadius: size / 2, backgroundColor: base, borderWidth: size * .06, borderColor: tl.icon ? tl.ring : shade(base, .18), alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-        <View style={{ position: 'absolute', top: size * .06, left: size * .14, width: size * .34, height: size * .2, borderRadius: size, backgroundColor: 'rgba(255,255,255,.42)', transform: [{ rotate: '-25deg' }] }} />
-        {tl.icon ? <MaterialCommunityIcons name={tl.icon} size={size * .46} color="rgba(255,255,255,.92)" /> : <View style={{ width: size * .24, height: size * .24, borderRadius: size, backgroundColor: shade(base, -.25) }} />}
+    <View style={{ position: 'absolute', left: size * .26, right: size * .26, bottom: -size * .03, height: size * .13, borderRadius: size, backgroundColor: 'rgba(30,20,12,.22)' }} />
+    {tri(triW, triTop, tipY - triTop, rim)}
+    <View style={{ position: 'absolute', top: 0, left, width: D, height: D, borderRadius: D / 2, backgroundColor: rim }} />
+    {tri(triW - b * 2.6, triTop, tipY - triTop - b * 2.2, base)}
+    <View style={{ position: 'absolute', top: b, left: left + b, width: d, height: d, borderRadius: d / 2, backgroundColor: base, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      <View style={{ width: collar, height: collar, borderRadius: collar / 2, backgroundColor: tl.icon ? tl.ring : '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderBottomWidth: Math.max(1, collar * .1), borderBottomColor: 'rgba(0,0,0,.12)' }}>
+        {tl.icon ? <MaterialCommunityIcons name={tl.icon} size={collar * .72} color={base} /> : <View style={{ width: collar * .42, height: collar * .42, borderRadius: collar, backgroundColor: shade(base, .1) }} />}
       </View>
+      <View style={{ position: 'absolute', top: d * .07, left: d * .16, width: d * .36, height: d * .2, borderRadius: d, backgroundColor: 'rgba(255,255,255,.5)', transform: [{ rotate: '-28deg' }] }} />
     </View>
   </View>;
+}
+
+type Cell = [number, number];
+/** Squares a token walks through for a move: one hop out of the yard, else every square from `from` to `to`. */
+const walkPath = (color: string, from: number, to: number, i: number): Cell[] => {
+  if (from < 0) return [ludoCell(color, 0, i)];
+  const out: Cell[] = []; for (let p = from + 1; p <= to; p++) out.push(ludoCell(color, p, i)); return out;
+};
+/** The way back for a captured token: backwards along the track to its start square, then into the yard. */
+const backPath = (color: string, from: number, i: number): Cell[] => { const out: Cell[] = []; for (let p = from - 1; p >= 0; p--) out.push(ludoCell(color, p, i)); out.push(ludoCell(color, -1, i)); return out; };
+
+/** One token on the board. It walks square by square when it moves, and runs back to the yard when captured. */
+function Token({ x, y, sz, cell, walk, delay, can, bob, label, onPress, color, skin, z }: {
+  x: number; y: number; sz: number; cell: number; walk: { key: string; path: [number, number][]; ms: number } | null; delay: number;
+  can: boolean; bob: Animated.Value; label: string; onPress: () => void; color: string; skin?: string; z: number;
+}) {
+  const pos = useRef(new Animated.ValueXY({ x, y })).current;
+  const hop = useRef(new Animated.Value(0)).current;
+  const done = useRef<string | null>(null);
+  useEffect(() => {
+    if (walk && done.current !== walk.key) {
+      done.current = walk.key;
+      const steps = walk.path.map(([px, py]) => Animated.parallel([
+        Animated.timing(pos, { toValue: { x: px, y: py }, duration: walk.ms, easing: Easing.inOut(Easing.quad), useNativeDriver: false }),
+        Animated.sequence([Animated.timing(hop, { toValue: 1, duration: walk.ms / 2, easing: Easing.out(Easing.quad), useNativeDriver: false }), Animated.timing(hop, { toValue: 0, duration: walk.ms / 2, easing: Easing.in(Easing.quad), useNativeDriver: false })]),
+      ]));
+      Animated.sequence([Animated.delay(delay), ...steps, Animated.timing(pos, { toValue: { x, y }, duration: 90, useNativeDriver: false })]).start();
+      return;
+    }
+    Animated.timing(pos, { toValue: { x, y }, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: false }).start();
+  }, [x, y, walk?.key]);
+  const lift = Animated.add(hop.interpolate({ inputRange: [0, 1], outputRange: [0, -cell * .45] }), can ? bob.interpolate({ inputRange: [0, 1], outputRange: [0, -cell * .28] }) : 0);
+  return <Animated.View style={{ position: 'absolute', left: pos.x, top: Animated.add(pos.y, lift), width: sz, height: sz, zIndex: can ? 30 : z }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={!can} onPress={onPress} hitSlop={cell * .3} style={{ flex: 1 }}><Pawn color={color} size={sz} skin={skin} /></Pressable>
+  </Animated.View>;
 }
 
 export function LudoBoard({ g, me, size, onToken }: { g: Item; me?: string; size: number; onToken: (i: number) => void }) {
@@ -74,6 +120,9 @@ export function LudoBoard({ g, me, size, onToken }: { g: Item; me?: string; size
   useEffect(() => { if (!turnCol) return; glow.setValue(0); const loop = Animated.loop(Animated.sequence([Animated.timing(glow, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: native }), Animated.timing(glow, { toValue: 0, duration: 700, easing: Easing.inOut(Easing.sin), useNativeDriver: native })])); loop.start(); return () => loop.stop(); }, [turnCol]);
   const tokens: { id: string; color: string; i: number; pos: number }[] = []; for (const id of g.playerIds || []) if (!(g.forfeited || []).includes(id)) (g.tokens?.[id] || []).forEach((pos: number, i: number) => tokens.push({ id, color: g.colors[id], i, pos }));
   const stack: Record<string, number> = {};
+  // Only animate moves that happened while the board was open, not the last move of a game you just walked into.
+  const firstMove = useRef<number | null | undefined>(undefined); if (firstMove.current === undefined) firstMove.current = g.lastMove?.at ?? null;
+  const mv: Item | null = g.lastMove && g.lastMove.at !== firstMove.current ? g.lastMove : null;
   const c3 = cell * 1.5; const line = 'rgba(43,29,20,.22)';
   const startArrow: Record<string, MIconName> = { red: 'arrow-right-thin', green: 'arrow-down-thin', yellow: 'arrow-left-thin', blue: 'arrow-up-thin' };
   return <View style={{ width: size, height: size, borderRadius: 12, backgroundColor: TABLE.wood, padding: frame, borderTopWidth: 2, borderTopColor: TABLE.woodLight, ...Platform.select({ web: { boxShadow: '0 14px 28px rgba(43,29,20,.28), 0 2px 4px rgba(43,29,20,.2)' } as any, default: { elevation: 8 } }) }}>
@@ -92,10 +141,15 @@ export function LudoBoard({ g, me, size, onToken }: { g: Item; me?: string; size
         <View style={{ position: 'absolute', bottom: 0, left: 0, borderLeftWidth: c3, borderRightWidth: c3, borderBottomWidth: c3, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: LUDO.blue }} />
         <View style={{ position: 'absolute', top: cell * 1.05, left: cell * 1.05, width: cell * .9, height: cell * .9, borderRadius: cell, backgroundColor: TABLE.board, borderWidth: 1, borderColor: line }} />
       </View>
-      {tokens.map(t => { const [r, cc] = ludoCell(t.color, t.pos, t.i); const key = `${r},${cc}`; const n = t.pos === -1 ? 0 : (stack[key] = (stack[key] ?? -1) + 1); const can = t.id === me && movable.includes(t.i); const sz = cell * (t.pos === -1 ? 1.05 : .86); const off = n * cell * .2;
-        return <Animated.View key={t.id + t.i} style={{ position: 'absolute', top: r * cell + (cell - sz) / 2 - off - (t.pos === -1 ? 0 : cell * .06), left: cc * cell + (cell - sz) / 2 + off, width: sz, height: sz, zIndex: can ? 30 : 10 + n, transform: can ? [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -cell * .28] }) }] : [] }}>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${t.color} token ${t.i + 1}${can ? ', can move' : ''}`} disabled={!can} onPress={() => onToken(t.i)} hitSlop={cell * .3} style={{ flex: 1 }}><Pawn color={t.color} size={sz} skin={g.skins?.[t.id]?.token} /></Pressable>
-        </Animated.View>; })}
+      {tokens.map(t => { const [r, cc] = ludoCell(t.color, t.pos, t.i); const key = `${r},${cc}`; const n = t.pos === -1 ? 0 : (stack[key] = (stack[key] ?? -1) + 1); const can = t.id === me && movable.includes(t.i); const sz = cell * (t.pos === -1 ? 1.2 : 1.02); const off = n * cell * .2;
+        const place = ([pr, pc]: Cell) => ({ x: pc * cell + (cell - sz) / 2, y: pr * cell + (cell - sz) / 2 - cell * .14 });
+        const at0 = place([r, cc]);
+        // The latest move: the mover walks its squares, then any captured token runs back to its yard.
+        let walk: { key: string; path: [number, number][]; ms: number } | null = null; let delay = 0;
+        if (mv && mv.playerId === t.id && mv.token === t.i && mv.to === t.pos) walk = { key: `m${mv.at}`, path: walkPath(t.color, mv.from, mv.to, t.i).map(c2 => { const p2 = place(c2); return [p2.x, p2.y]; }), ms: HOP };
+        const v = mv?.victims?.find((x: Item) => x.playerId === t.id && x.token === t.i);
+        if (mv && v && t.pos === -1) { const back = backPath(t.color, v.from, t.i); walk = { key: `v${mv.at}`, path: back.map(c2 => { const p2 = place(c2); return [p2.x, p2.y]; }), ms: Math.max(28, Math.min(70, 1100 / back.length)) }; delay = ludoStepCount(mv.from, mv.to) * HOP + 260; }
+        return <Token key={t.id + t.i} x={at0.x + off} y={at0.y - off} sz={sz} cell={cell} walk={walk} delay={delay} can={can} bob={bob} z={10 + n} label={`${t.color} token ${t.i + 1}${can ? ', can move' : ''}`} onPress={() => onToken(t.i)} color={t.color} skin={g.skins?.[t.id]?.token} />; })}
     </View>
   </View>;
 }
