@@ -43,3 +43,11 @@ Wallet: GET `/wallet/packages` preview-only coin packages (`available:false`, no
 - Win streak counts only games with 2+ people. From 3 wins in a row, each coin-game win adds 10% of the entry fee (ledger type `ludo-streak-bonus`).
 - `GET /ludo/me`: coins, stakes, stats (`played, wins, streak, bestStreak, coinsWon`), props.
 - `GET /ludo/props`, `POST /ludo/props/:id/buy`, `POST /ludo/props/:id/equip`: dice and token skins. Equipped skins are copied into `game.skins[userId]` when a player joins.
+
+## Gifts
+
+- `GET /gifts/catalog` returns gifts with the admin's prices (`cost`), usable days (`days`) and hidden gifts removed, plus `bigEffectAt`, `freeGiftId` and `gif: { enabled, cost }`.
+- `POST /gifts/send` also accepts `giphy: { id, aspect? }` with `giftId: "giphy-gif"` to send a GIF/sticker picked with the GIPHY SDK. A sent catalog gift is added to the receiver's Parcel for the gift's usable days so they can send it on. Room sockets get `gift:sent` with `from`/`to`; gifts outside a room go to the receiver's own socket.
+- `GET /gifts/giphy-key` (signed in) returns `GIPHY_API_KEY` for the app's GIPHY SDK.
+- `POST /me/free-gifts/claim`: the free gift (default 25 Roses) once per day (India time). Unused free gifts pile up in the Parcel; when they reach the limit (default 125) they are all removed.
+- Admin: `GET/PUT /admin/gift-settings` (free gift, per day, limit, default usable days, full-screen threshold, GIF price and switch) and `PUT /admin/gifts/:id` (`cost`, `days`, `disabled`; `null` resets to default).

@@ -37,7 +37,8 @@
           "photosPermission": "Party App needs your photos so you can set a profile picture.",
           "cameraPermission": "Party App needs the camera so you can take a profile picture."
         }
-      ]
+      ],
+      "@giphy/react-native-sdk"
     ],
     "extra": {
       "eas": {
