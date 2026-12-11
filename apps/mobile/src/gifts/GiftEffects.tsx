@@ -10,6 +10,8 @@ import { Photo } from '../components/ui';
 import { measureGiftTarget, onBroadcast, onGift } from './giftBus';
 import { playGiftSound } from './giftSounds';
 import { GifPlayer } from './giphy';
+import { AlphaVideo, alphaVideoSupported } from './AlphaVideo';
+import { fetchGiftFile, localGiftFile } from './giftFiles';
 
 type Row = Record<string, any>;
 const native = Platform.OS !== 'web';
@@ -20,7 +22,7 @@ const firstName = (name?: string) => (name || 'Someone').split(' ')[0];
 function isBig(e: Row) {
   const meta = giftMetadata(e.giftId) || {};
   const unit = meta.cost ?? (e.amount && e.quantity ? e.amount / e.quantity : 0);
-  return unit >= (e.bigEffectAt || 1000) || ['Privilege', 'Ultra Star', 'Fame'].includes(meta.category);
+  return !!meta.bigAnim || unit >= (e.bigEffectAt || 1000) || ['Privilege', 'Ultra Star', 'Fame'].includes(meta.category);
 }
 
 export default function GiftEffects({ who, selfId }: { who: (id: string) => Row | undefined; selfId?: string }) {
@@ -74,7 +76,11 @@ export default function GiftEffects({ who, selfId }: { who: (id: string) => Row 
     }
     // 3. Big gifts and GIF gifts get the whole screen, one at a time.
     if (raw.giphy?.id || isBig(e)) {
-      stageQueue.current.push(e);
+      // Full-screen video when the gift has one and it is on the phone; otherwise the drawn show (and fetch the video for next time).
+      const big = giftMetadata(raw.giftId)?.bigAnim;
+      const video = alphaVideoSupported && !raw.giphy ? localGiftFile(big) : null;
+      if (big && !video) void fetchGiftFile(big);
+      stageQueue.current.push(video ? { ...e, video } : e);
       setStage(cur => cur || stageQueue.current.shift() || null);
     } else playGiftSound('gift');
   }), [reduceMotion]);
@@ -88,6 +94,7 @@ export default function GiftEffects({ who, selfId }: { who: (id: string) => Row 
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
     {flights.map(f => <Flight key={f.uid} e={f} width={width} height={height} onDone={() => setFlights(prev => prev.filter(x => x.uid !== f.uid))} />)}
     {stage && (stage.giphy?.id ? <GifStage key={stage.uid} e={stage} width={width} height={height} onDone={nextStage} />
+      : stage.video && !reduceMotion ? <VideoStage key={stage.uid} e={stage} width={width} height={height} onDone={nextStage} />
       : <BigStage key={stage.uid} e={stage} width={width} height={height} reduceMotion={reduceMotion} onDone={nextStage} />)}
     <View style={[s.comboLane, { top: height * .3 }]}>
       {combos.map(c => <ComboBanner key={c.comboKey} e={c} mine={c.from?.id === selfId} reduceMotion={reduceMotion} />)}
@@ -204,6 +211,30 @@ function BigStage({ e, width, height, reduceMotion, onDone }: { e: Row; width: n
         <Photo uri={e.to?.photo} name={e.to?.name} size={40} />
       </LinearGradient>
     </Animated.View>
+  </Animated.View>;
+}
+
+/** Full-screen alpha MP4 (colour + transparency): the big effect plays over the room, the sender/receiver plate on top. */
+function VideoStage({ e, width, height, onDone }: { e: Row; width: number; height: number; onDone: () => void }) {
+  const fade = useRef(new Animated.Value(0)).current; const closing = useRef(false);
+  useEffect(() => { playGiftSound('grand'); Animated.timing(fade, { toValue: 1, duration: 220, useNativeDriver: native }).start(); }, []);
+  const end = () => { if (closing.current) return; closing.current = true; Animated.timing(fade, { toValue: 0, duration: 260, useNativeDriver: native }).start(onDone); };
+  const meta = giftMetadata(e.giftId) || {};
+  const name = e.customization?.label || e.giftName || meta.name || 'Gift';
+  return <Animated.View style={[StyleSheet.absoluteFill, { opacity: fade }]}>
+    <LinearGradient colors={['#0A061400', '#0A061488', '#0A0614AA', '#0A061488', '#0A061400']} style={StyleSheet.absoluteFill} />
+    <View style={StyleSheet.absoluteFill}><AlphaVideo uri={e.video} width={width} height={height} onEnd={end} /></View>
+    <View style={s.plate}>
+      <LinearGradient colors={['#2A1640F2', '#3E1A47F2']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.plateInner, { borderColor: '#FFC85788' }]}>
+        <Photo uri={e.from?.photo} name={e.from?.name} size={40} />
+        <View style={{ flexShrink: 1 }}>
+          <Text numberOfLines={1} style={s.plateTitle}>{e.from?.name || 'Someone'}</Text>
+          <Text numberOfLines={1} style={s.plateText}>sent <Text style={{ color: '#FFF1C9', fontWeight: '800' }}>{name}</Text>{e.quantity > 1 ? ` ×${e.quantity}` : ''} to {e.to?.name || 'someone special'}</Text>
+          {!!e.customization?.message && <Text numberOfLines={1} style={s.plateNote}>“{e.customization.message}”</Text>}
+        </View>
+        <Photo uri={e.to?.photo} name={e.to?.name} size={40} />
+      </LinearGradient>
+    </View>
   </Animated.View>;
 }
 

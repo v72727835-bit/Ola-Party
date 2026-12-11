@@ -4,22 +4,26 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image as ExpoImage } from 'expo-image';
 import { giftAssets, giftFinishes } from './giftAssets';
-import { giftMotion } from './giftMotion';
-import { LottieGift, hasLottie } from './src/gifts/LottieGift';
+import { LottieGift } from './src/gifts/LottieGift';
+import { preloadGiftFiles, useGiftFile } from './src/gifts/giftFiles';
 import { GifPicker, GifPlayer, giphyReady, giphySupported, type PickedGif } from './src/gifts/giphy';
 
 type Row = Record<string, any>;
 type Api = (path: string, method?: string, body?: Row) => Promise<any>;
 const known: Record<string, Row> = {};
-export function rememberGifts(gifts: Row[]) { gifts.forEach(g => { known[g.id] = g; }); }
+/** Keeps catalog entries for lookups and starts downloading their animation files in the background. */
+export function rememberGifts(gifts: Row[]) { gifts.forEach(g => { known[g.id] = { ...known[g.id], ...g }; }); preloadGiftFiles(gifts); }
 export const giftMetadata = (id: string) => known[id];
 export function GiftArtwork({ id, size = 60, emoji, label, color, animated = true }: { id?: string; size?: number; emoji?: string; label?: string; color?: string; animated?: boolean }) {
   const tint = ({ gold: '#EBC789', pink: '#EAA5B7', blue: '#92CDD9', purple: '#C4AFE7' }[color || 'gold']);
   const finish = giftFinishes[id || '']?.[color || ''];
-  const source = finish || (animated && giftMotion[id || '']) || giftAssets[id || ''] || giftAssets['floral-gift-box'];
-  const live = animated && !finish && hasLottie(id);
+  // Animation files come from the server and are cached on the phone; until one is ready the still image shows.
+  const anim = animated && !finish ? known[id || '']?.anim : undefined;
+  const file = useGiftFile(anim);
+  const still = finish || giftAssets[id || ''] || giftAssets['floral-gift-box'];
   return <View accessible={false} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-    {live ? <LottieGift id={id!} size={size} /> : <ExpoImage source={source as any} contentFit="contain" autoplay={animated} transition={120} recyclingKey={id} style={{ width: size, height: size }} />}
+    {file && anim?.type === 'lottie' ? <LottieGift id={id!} uri={file} size={size} fallback={still} />
+      : <ExpoImage source={file && anim?.type === 'webp' ? { uri: file } : still as any} contentFit="contain" autoplay={animated} transition={120} recyclingKey={id} style={{ width: size, height: size }} />}
     {!!label && size >= 90 && <View style={{ position: 'absolute', bottom: 0, maxWidth: size + 30, paddingHorizontal: 9, paddingVertical: 3, backgroundColor: '#1C1925', borderRadius: 5, borderWidth: .5, borderColor: tint + '70' }}><Text numberOfLines={1} style={{ color: tint, fontSize: 10, fontWeight: '600' }}>{label}</Text></View>}
   </View>;
 }

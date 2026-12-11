@@ -13,5 +13,9 @@
 .gift-check small { grid-column: 1 / -1; }
 .gift-num { width: 110px; }
 .gift-off { opacity: .5; }
+.gift-anim { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+.gift-upload { display: inline-flex; width: fit-content; cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: 1px solid currentColor; opacity: .85; }
+.gift-upload input { display: none; }
+.gift-link { background: none; border: 0; padding: 0; font-size: 12px; text-decoration: underline; cursor: pointer; color: inherit; width: fit-content; }
 .gift-error { color: #f3a3a8; }
 .gift-saved { color: #9fd9b0; }

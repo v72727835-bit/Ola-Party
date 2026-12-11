@@ -1,9 +1,9 @@
 """Downloads the licensed gift artwork used by the app.
 
-- Google Noto Animated Emoji (CC BY 4.0): Lottie animations -> apps/mobile/assets/gifts/lottie/<codepoint>.json,
+- Google Noto Animated Emoji (CC BY 4.0): Lottie animations -> apps/api/gift-cdn/builtin/lottie/<codepoint>.json (served to the app, not bundled),
   and a still PNG per gift -> apps/mobile/assets/gifts/<id>.png
 - Microsoft Fluent Emoji 3D (MIT): still 3D renders -> apps/mobile/assets/gifts/<id>.png
-  (scripts/build-gift-motion.py then animates these into apps/mobile/assets/gifts/motion/<id>.webp)
+  (scripts/build-gift-motion.py then animates these into apps/api/gift-cdn/builtin/webp/<id>.webp)
 
 Maps live in scripts/gift-sources/. Credits: apps/mobile/assets/gifts/CREDITS.md. Run: python3 scripts/fetch-gift-art.py
 """
@@ -11,7 +11,7 @@ import io, json, os, subprocess, urllib.parse
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GIFTS = os.path.join(ROOT, 'apps/mobile/assets/gifts'); LOTTIE = os.path.join(GIFTS, 'lottie')
+GIFTS = os.path.join(ROOT, 'apps/mobile/assets/gifts'); LOTTIE = os.path.join(ROOT, 'apps/api/gift-cdn/builtin/lottie')
 SRC = os.path.join(ROOT, 'scripts/gift-sources')
 
 def get(url):
