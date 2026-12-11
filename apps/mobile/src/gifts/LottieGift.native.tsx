@@ -1,10 +1,12 @@
+import React, { useEffect, useState } from 'react';
+import { Image as ExpoImage } from 'expo-image';
 import LottieView from 'lottie-react-native';
-import { giftLottie } from '../../giftMotion';
+import { readLottie } from './giftFiles';
 
-// Real designed animation (Google Noto Animated Emoji, CC BY 4.0), played with Lottie on Android/iOS.
-export function LottieGift({ id, size }: { id: string; size: number }) {
-  const source = giftLottie(id);
-  if (!source) return null;
-  return <LottieView source={source as any} autoPlay loop style={{ width: size, height: size }} />;
+// A downloaded Lottie animation (Google Noto Animated Emoji, CC BY 4.0, or an admin upload), played on Android/iOS.
+export function LottieGift({ uri, size, fallback }: { id: string; uri: string; size: number; fallback?: any }) {
+  const [json, setJson] = useState<Record<string, any> | null>(null);
+  useEffect(() => { let live = true; readLottie(uri).then(j => { if (live) setJson(j); }); return () => { live = false; }; }, [uri]);
+  if (!json) return fallback ? <ExpoImage source={fallback} contentFit="contain" style={{ width: size, height: size }} /> : null;
+  return <LottieView source={json as any} autoPlay loop style={{ width: size, height: size }} />;
 }
-export const hasLottie = (id?: string) => !!id && !!giftLottie(id);

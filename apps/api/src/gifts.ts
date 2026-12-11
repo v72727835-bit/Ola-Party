@@ -1,6 +1,7 @@
+import { giftAnims, type GiftAnim } from './gift-anims.js';
 // Reference-inspired catalog. Prices are this app's test-coin prices, not quoted Ola prices.
 export const giftCategories = ['Activity', 'Classic', 'Flying', 'Surprise Gift', 'Relationship', 'Ultra Star', 'Fame', 'Privilege', 'Filters', 'Parcel'];
-export type Gift = { id: string; name: string; emoji: string; cost: number; category: string; minLevel: number; customizable: boolean; effect: string; badge: string; days?: number; disabled?: boolean; giphy?: boolean };
+export type Gift = { id: string; name: string; emoji: string; cost: number; category: string; minLevel: number; customizable: boolean; effect: string; badge: string; days?: number; disabled?: boolean; giphy?: boolean; anim?: GiftAnim; bigAnim?: GiftAnim };
 const groups: [string, string, string][] = [
   ['Activity', '🌸 🎁 💐 🚲 🦋 💝 🌙 🎆 🎡 🏆 🎇 🧪 👑 🏅 ☁️ 🏰 ⛰️', 'Flower Envelope|Paper Plane Bouquet|Floral Gift Box|Flower Bicycle|Wing Bottle|Glass Heart Box|Moon Bell|Firework Cruise|Magic Wheel|The Holy Grail|Magic Gift Box|Magic Bottle|Star Crown|Gold Trophy|Cloud Divine|Golden Superior|Golden Pinnacle'],
   ['Classic', '🎶 ❤️ 😺 🐱 🐈 💣 🤗 🧧 🇮🇳 🚤 🌹 💘 💌 🔌 🌷 🏰 💍 🏰 💰 💋 🍩 🍦 🍊 🍭 🫖 🎟️ 🎠 🎉 🍰 🍭 👄 🎆 💡 💎 🏰 🎀 🎂 🏡 👢 📖 📷 🛋️ 🚘 🎹 🎤 🧊 🪄 🏎️', 'Neon Groove|Heart|Big Eye Cat|Cute Pet Girl|Magic Kitten|Landmine|Favorite Hug|Lucky Pocket|Colors of India|Motor Boat|Rose|Cupid Arrow|Letter Balloon|Love Charger|Garden|Love Castle|Marry Me|Fantasy Castle|Bounty Time|Kiss|Doughnut|Fruity Ice Cream|Orange Juice|Lolly Ice Pop|Tea Time|VIP Ticket|Carousel|Party Carnival|Dessert Cart|Lollipop|Red Lips|Firework|Chandelier|Romantic Mask|Necklace|Castle|Barrel|Happy Birthday|Small House|Golden Boot|Elf Magic Book|Bubble Camera|Sofa|Scepter|Sports Car|Romantic Fire|Wing of Defender|Stage|Magic Cube|Magic Carpet|Super Sports Car'],
@@ -42,6 +43,6 @@ export function effectiveGift(state: Row, id: string): Gift | undefined {
   if (id === giphyGift.id) return { ...giphyGift, cost: config.gifCost, days: 0, disabled: !config.gifEnabled };
   const base = gifts.find(g => g.id === id); if (!base) return undefined;
   const o: GiftOverride = state.giftOverrides?.[id] || {};
-  return { ...base, cost: o.cost ?? base.cost, days: o.days ?? config.defaultDays, disabled: !!o.disabled };
+  return { ...base, cost: o.cost ?? base.cost, days: o.days ?? config.defaultDays, disabled: !!o.disabled, ...giftAnims(state, id) };
 }
 export const effectiveGifts = (state: Row) => gifts.map(g => effectiveGift(state, g.id)!);

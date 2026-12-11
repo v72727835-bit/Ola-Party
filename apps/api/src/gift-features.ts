@@ -13,7 +13,7 @@ export function registerGiftFeatures(ctx: Row) {
   route('get', '/gifts/catalog', () => {
     const config = giftConfig(state); const gif = effectiveGift(state, 'giphy-gif')!;
     return { categories: giftCategories, gifts: effectiveGifts(state).filter(g => !g.disabled), broadcastThreshold: 60000, bigEffectAt: config.bigEffectAt, freeGiftId: config.freeGiftId,
-      gif: { enabled: !gif.disabled && !!process.env.GIPHY_API_KEY, cost: gif.cost }, pricing: 'test-coins', artwork: 'Original animated artwork; not the source application assets' };
+      gif: { enabled: !gif.disabled && !!process.env.GIPHY_API_KEY, cost: gif.cost }, pricing: 'test-coins', artwork: 'Original animated artwork; not the source application assets', files: 'Each gift lists anim (panel and flight) and bigAnim (full-screen alpha MP4). Download once and cache by version.' };
   }, false);
   // The GIPHY key is a client key (the Android SDK talks to GIPHY directly); it lives in the server env so it never sits in the public repo.
   route('get', '/gifts/giphy-key', () => ({ apiKey: process.env.GIPHY_API_KEY || '' }));
@@ -30,7 +30,7 @@ export function registerGiftFeatures(ctx: Row) {
     if (reset) item.quantity = 0;
     save(); return { granted: reset ? 0 : config.freeDaily, quantity: item.quantity, reset, giftId: item.giftId, cap: config.freeCap };
   });
-  route('get', '/admin/gift-settings', (_req: any, u: Row) => { admin(u); return { config: giftConfig(state), defaults: defaultGiftConfig, gifts: effectiveGifts(state), gif: effectiveGift(state, 'giphy-gif'), giphyConfigured: !!process.env.GIPHY_API_KEY }; });
+  route('get', '/admin/gift-settings', (_req: any, u: Row) => { admin(u); return { config: giftConfig(state), defaults: defaultGiftConfig, gifts: effectiveGifts(state), gif: effectiveGift(state, 'giphy-gif'), giphyConfigured: !!process.env.GIPHY_API_KEY, effects: state.giftEffects || {} }; });
   route('put', '/admin/gift-settings', (req: any, u: Row) => {
     admin(u);
     const b = z.object({ freeGiftId: z.string().refine(id => gifts.some(g => g.id === id), 'Unknown gift'), freeDaily: z.number().int().min(0).max(1000), freeCap: z.number().int().min(0).max(100000), defaultDays: z.number().int().min(0).max(3650), gifCost: z.number().int().min(1).max(10000000), gifEnabled: z.boolean(), bigEffectAt: z.number().int().min(1).max(100000000) }).partial().parse(req.body);

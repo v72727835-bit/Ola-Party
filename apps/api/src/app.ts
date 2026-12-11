@@ -16,6 +16,7 @@ import { registerExtras } from './extras.js';
 import { registerUno } from './uno.js';
 import { effectiveGift, effectiveGifts, giftConfig } from './gifts.js';
 import { registerGiftFeatures } from './gift-features.js';
+import { registerGiftFiles, diskGiftFileStore, giftUploadParser, type GiftFileStore } from './gift-files.js';
 import { registerAccount, settingsOf, notifyCategory } from './account.js';
 
 type Row = Record<string, any>;
@@ -37,7 +38,9 @@ export type CreateAppOptions={dataFile?:string;demo?:boolean;
  /** Called after every change instead of writing the JSON file. */
  persist?:(state:Row)=>void;
  /** Awaited on close so pending writes reach the store. */
- onClose?:()=>Promise<void>};
+ onClose?:()=>Promise<void>;
+ /** Where uploaded gift animations are stored. Defaults to a gift-files folder next to the data file. */
+ giftFiles?:GiftFileStore};
 export function createApp(options:CreateAppOptions={}) {
  const file=resolve(options.dataFile || process.env.DATA_FILE || './data/state.json');
  const demo=options.demo ?? (process.env.ENABLE_DEMO==='true' && process.env.NODE_ENV!=='production');
@@ -49,6 +52,7 @@ export function createApp(options:CreateAppOptions={}) {
  const save=options.persist?()=>options.persist!(state):()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
  const app=express(); const http=createServer(app); const io=new Server(http,{cors:{origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}});
  app.use('/api/me/photo',express.json({limit:'800kb'}));
+ app.use('/api/admin/gifts/:id/effect',giftUploadParser);
  app.use(helmet(),cors({origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}),express.json({limit:'64kb'}));
  app.use('/api',rateLimit({windowMs:60000,limit:240,standardHeaders:'draft-8',legacyHeaders:false}));
  const authenticate=(token:string)=>{const s=state.sessions.find(x=>x.hash===tokenHash(token)&&x.expiresAt>Date.now());return s&&state.users.find(x=>x.id===s.userId&&!x.disabled);};
@@ -146,6 +150,8 @@ export function createApp(options:CreateAppOptions={}) {
  ludo=registerLudo({route,state,save,uid,now,fail,room,member,io,gameView,emitRoom});
  registerExtras({app,route,state,save,uid,now,fail,room,member,owner,mod,io,gameView,publicUser,user,cleanRoom,emitRoom,addXp,notify,blocked});
  registerAccount({route,state,save,uid,now,fail,login,hashCode:sha,hashPassword,demo,io,privateUser});
+ const giftCtx:Row={app,route,state,save,uid,now,fail,admin,audit,files:options.giftFiles||diskGiftFileStore(resolve(dirname(file),'gift-files'))};
+ registerGiftFiles(giftCtx);
  registerGiftFeatures({route,state,save,uid,now,fail,user,publicUser,room,member,mod,notify,io,emitRoom,demo,admin,audit});
  registerUno({route,state,save,uid,now,fail,room,member,io,gameView});
  app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{if(err instanceof z.ZodError)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:err.issues.map(i=>`${i.path.join('.')}: ${i.message}`).join('; ')}});if(err instanceof ApiError)return res.status(err.status).json({error:{code:err.code,message:err.message}});console.error(err);res.status(500).json({error:{code:'INTERNAL_ERROR',message:'Request could not be completed'}});});

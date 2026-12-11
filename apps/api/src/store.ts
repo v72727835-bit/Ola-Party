@@ -16,6 +16,8 @@ export type MongoStore = {
   schedule: (state: Row) => void;
   flush: () => Promise<void>;
   close: () => Promise<void>;
+  /** The database, for data kept outside the state document (uploaded gift files). */
+  db: Db;
 };
 
 const META = 'meta';
@@ -143,6 +145,7 @@ export async function openMongoStore(uri: string, dbName = 'partyapp'): Promise<
 
   return {
     state,
+    db,
     schedule,
     flush: async () => { await flush(); await running; },
     close: async () => { await flush(); await running; await client.close(); },

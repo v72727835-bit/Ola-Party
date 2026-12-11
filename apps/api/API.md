@@ -47,6 +47,10 @@ Wallet: GET `/wallet/packages` preview-only coin packages (`available:false`, no
 ## Gifts
 
 - `GET /gifts/catalog` returns gifts with the admin's prices (`cost`), usable days (`days`) and hidden gifts removed, plus `bigEffectAt`, `freeGiftId` and `gif: { enabled, cost }`.
+- Gift animation files are served by the API, not bundled in the app. Each gift may carry `anim` (panel, flight and combo animation) and `bigAnim` (full-screen effect), each `{ type: 'lottie' | 'webp' | 'mp4-alpha', url, version, size, fullScreen }`. `url` is relative to the API host and carries the version, so files are cached forever (`Cache-Control: immutable`); the app downloads each file once into its cache folder and preloads full-screen videos first.
+  - Built-in files live in `apps/api/gift-cdn/builtin` (listed in `index.json`) and are served at `GET /api/gift-files/builtin/:kind/:file`. `scripts/build-gift-motion.py` and `scripts/build-alpha-mp4.py` write them.
+  - `mp4-alpha` is an H.264 video twice as wide as the effect: colour on the left half, transparency mask (white = visible) on the right half.
+  - `PUT /admin/gifts/:id/effect?type=lottie|webp|mp4-alpha` (admin, raw file body up to 12 MB) replaces a gift's built-in animation; `mp4-alpha` uploads become the full-screen effect. `DELETE /admin/gifts/:id/effect` goes back to the built-in file. Uploads are stored in MongoDB GridFS (bucket `giftFiles`) when `MONGODB_URI` is set, otherwise in a `gift-files` folder next to the data file. Served at `GET /api/gift-files/u/:fileId`.
 - `POST /gifts/send` also accepts `giphy: { id, aspect? }` with `giftId: "giphy-gif"` to send a GIF/sticker picked with the GIPHY SDK. A sent catalog gift is added to the receiver's Parcel for the gift's usable days so they can send it on. Room sockets get `gift:sent` with `from`/`to`; gifts outside a room go to the receiver's own socket.
 - `GET /gifts/giphy-key` (signed in) returns `GIPHY_API_KEY` for the app's GIPHY SDK.
 - `POST /me/free-gifts/claim`: the free gift (default 25 Roses) once per day (India time). Unused free gifts pile up in the Parcel; when they reach the limit (default 125) they are all removed.
