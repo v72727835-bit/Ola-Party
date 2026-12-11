@@ -79,7 +79,7 @@ export default function GiftEffects({ who, selfId }: { who: (id: string) => Row 
       // Full-screen video when the gift has one and it is on the phone; otherwise the drawn show (and fetch the video for next time).
       const big = giftMetadata(raw.giftId)?.bigAnim;
       const video = alphaVideoSupported && !raw.giphy ? localGiftFile(big) : null;
-      if (big && !video) void fetchGiftFile(big);
+      if (big && !video && alphaVideoSupported) void fetchGiftFile(big);
       stageQueue.current.push(video ? { ...e, video } : e);
       setStage(cur => cur || stageQueue.current.shift() || null);
     } else playGiftSound('gift');

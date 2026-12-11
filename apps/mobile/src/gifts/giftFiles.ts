@@ -85,7 +85,8 @@ export async function readLottie(uri: string): Promise<Row | null> {
 const queued = new Set<string>();
 export function preloadGiftFiles(gifts: Row[]) {
   const list: GiftAnim[] = [];
-  for (const g of gifts) for (const a of [g.bigAnim, g.anim]) if (a?.version && !queued.has(a.version) && !localGiftFile(a)) { queued.add(a.version); list.push(a); }
+  // Full-screen videos are skipped while the native video player is off (see AlphaVideo.native.tsx).
+  for (const g of gifts) for (const a of [g.anim]) if (a?.version && !queued.has(a.version) && !localGiftFile(a)) { queued.add(a.version); list.push(a); }
   list.sort((x, y) => Number(y.fullScreen) - Number(x.fullScreen) || x.size - y.size);
   let next = 0;
   const worker = async () => { while (next < list.length) await fetchGiftFile(list[next++]); };
