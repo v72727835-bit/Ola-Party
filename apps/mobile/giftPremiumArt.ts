@@ -1,0 +1,9 @@
+// Realistic, human-feel renders for premium gifts, shown on the Gift Wall ahead of any other still.
+// Generated for this app with an AI image model (ElevenLabs, Seedream 5.5); see assets/gifts-premium/CREDITS.md.
+// To add a gift: put assets/gifts-premium/<gift-id>.webp (384×384, transparent) and list it here.
+import type { ImageSourcePropType } from 'react-native';
+export const giftPremiumArt: Record<string, ImageSourcePropType> = {
+  'fantasy-wagon': require('./assets/gifts-premium/fantasy-wagon.webp'),
+  'magic-lamp': require('./assets/gifts-premium/magic-lamp.webp'),
+  'golden-sky-palace': require('./assets/gifts-premium/golden-sky-palace.webp'),
+};

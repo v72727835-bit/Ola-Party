@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image as ExpoImage } from 'expo-image';
 import { giftAssets, giftFinishes } from './giftAssets';
 import { gift3dAssets } from './gift3dAssets';
+import { giftPremiumArt } from './giftPremiumArt';
 import { LottieGift } from './src/gifts/LottieGift';
 import { preloadGiftFiles, useGiftFile } from './src/gifts/giftFiles';
 import { GifPicker, GifPlayer, giphyReady, giphySupported, type PickedGif } from './src/gifts/giphy';
@@ -19,8 +20,8 @@ export function GiftArtwork({ id, size = 60, emoji, label, color, animated = tru
   const tint = ({ gold: '#EBC789', pink: '#EAA5B7', blue: '#92CDD9', purple: '#C4AFE7' }[color || 'gold']);
   const finish = giftFinishes[id || '']?.[color || ''];
   // Animation files come from the server and are cached on the phone; until one is ready the still image shows.
-  // prefer3d: show the Fluent 3D still for gifts whose own art is a flat emoji (used by the Gift Wall).
-  const solid = prefer3d && !finish ? gift3dAssets[id || ''] : undefined;
+  // prefer3d (Gift Wall): show the realistic premium render, else the Fluent 3D still for gifts whose own art is a flat emoji.
+  const solid = prefer3d && !finish ? giftPremiumArt[id || ''] || gift3dAssets[id || ''] : undefined;
   const anim = animated && !finish && !solid ? known[id || '']?.anim : undefined;
   const file = useGiftFile(anim);
   const still = finish || solid || giftAssets[id || ''] || giftAssets['floral-gift-box'];
