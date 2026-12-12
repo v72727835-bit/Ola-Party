@@ -7,7 +7,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { GiftArtwork, rememberGifts } from '../../GiftDrawer';
 import { Photo } from '../components/ui';
+import { Image } from 'expo-image';
 import GiftWallBackdrop, { Shimmer } from './GiftWallBackdrop';
+
+const ART = { badge: require('../../assets/giftwall/rank-badge.png'), diamond: require('../../assets/giftwall/diamond.png'), corner: require('../../assets/giftwall/corner.png') };
 
 type Row = Record<string, any>;
 type Api = (path: string, method?: string, body?: Row) => Promise<any>;
@@ -82,7 +85,7 @@ export default function GiftWallScreen({ api, userId, selfId, onRank, onSendGift
             <Photo uri={data.user?.photo} name={data.user?.name} size={58} />
             <Text numberOfLines={1} style={st.name}>{data.user?.name}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel={data.rank ? `Rank ${data.rank}` : 'Rankings'} onPress={onRank} style={({ pressed }) => [st.rank, pressed && st.pressed]}>
-              <LinearGradient colors={['#FFE08A', '#D9902F']} style={st.rankCup}><MaterialCommunityIcons name="trophy" size={22} color="#FFF6DC" /></LinearGradient>
+              <Image source={ART.badge} style={st.rankCup} contentFit="contain" />
               <LinearGradient colors={['#9A5A1E', '#6A3A12']} style={st.rankTag}><Text style={st.rankText}>{data.rank ? `No.${data.rank}` : 'Rank'}</Text></LinearGradient>
             </Pressable>
           </View>
@@ -205,16 +208,13 @@ function Badge({ tier, inline }: { tier: string; inline?: boolean }) {
 
 /** Yellow cut diamond shown before every price, as in the reference design. */
 function Diamond({ size = 15 }: { size?: number }) {
-  return <MaterialCommunityIcons name="diamond" size={size} color="#FFC83D" style={{ textShadowColor: '#FF9A00', textShadowRadius: 3 }} />;
+  return <Image source={ART.diamond} style={{ width: size, height: size }} contentFit="contain" />;
 }
 
 /** Gold corner bracket on the Gift Gallery banner. */
 function Corner({ pos }: { pos: 'tl' | 'tr' | 'bl' | 'br' }) {
-  const t = pos[0] === 't'; const l = pos[1] === 'l';
-  return <View pointerEvents="none" style={[st.corner, t ? { top: 3 } : { bottom: 3 }, l ? { left: 3 } : { right: 3 }, {
-    borderTopWidth: t ? 2 : 0, borderBottomWidth: t ? 0 : 2, borderLeftWidth: l ? 2 : 0, borderRightWidth: l ? 0 : 2,
-    borderTopLeftRadius: t && l ? 6 : 0, borderTopRightRadius: t && !l ? 6 : 0, borderBottomLeftRadius: !t && l ? 6 : 0, borderBottomRightRadius: !t && !l ? 6 : 0,
-  }]}><View style={[st.cornerGem, t ? { top: -3 } : { bottom: -3 }, l ? { left: -3 } : { right: -3 }]} /></View>;
+  const rotate = { tl: '0deg', tr: '90deg', br: '180deg', bl: '270deg' }[pos];
+  return <Image pointerEvents="none" source={ART.corner} contentFit="contain" style={[st.corner, pos[0] === 't' ? { top: 2 } : { bottom: 2 }, pos[1] === 'l' ? { left: 2 } : { right: 2 }, { transform: [{ rotate }] }]} />;
 }
 
 const st = StyleSheet.create({
@@ -234,8 +234,8 @@ const st = StyleSheet.create({
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { flex: 1, color: '#FFF6E6', fontSize: 20, fontWeight: '800' },
   rank: { alignItems: 'center', marginTop: -4 },
-  rankCup: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFF0C0' },
-  rankTag: { marginTop: -6, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#F4C77A' },
+  rankCup: { width: 50, height: 50 },
+  rankTag: { marginTop: -10, paddingHorizontal: 9, paddingVertical: 2, borderRadius: 6, borderWidth: 1, borderColor: '#F4C77A' },
   rankText: { color: '#FFE9B8', fontSize: 11, fontWeight: '800' },
   counts: { flexDirection: 'row', marginTop: 12 },
   count: { flex: 1, alignItems: 'center', gap: 4 },
@@ -246,19 +246,18 @@ const st = StyleSheet.create({
   tabs: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   tabSplit: { width: 1, height: 22, backgroundColor: '#FFE2A955' },
   tab: { alignItems: 'center', paddingVertical: 2, minWidth: 120 },
-  tabText: { color: '#C4A985', fontSize: 19, fontWeight: '600' },
+  tabText: { color: '#D2B793', fontSize: 19, fontWeight: '600', textShadowColor: '#000000AA', textShadowRadius: 5 },
   tabOn: { color: '#FFF8EC', fontWeight: '800' },
   tabBar: { width: 24, height: 3, borderRadius: 2, backgroundColor: '#FFF1D2', marginTop: 6 },
   gallery: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 22, paddingRight: 12, height: 78, borderRadius: 12, borderWidth: 1.5, borderColor: '#F0BE72', overflow: 'hidden' },
   galleryTitle: { color: '#FFF3DC', fontSize: 18, fontWeight: '800' },
   galleryItem: { width: 58, height: 58, alignItems: 'center', justifyContent: 'center' },
-  corner: { position: 'absolute', width: 16, height: 16, borderColor: '#FFE2A4' },
-  cornerGem: { position: 'absolute', width: 5, height: 5, borderRadius: 1, backgroundColor: '#FFF2CF', transform: [{ rotate: '45deg' }] },
+  corner: { position: 'absolute', width: 26, height: 26 },
   filterRow: { flexDirection: 'row', alignItems: 'center', gap: 22, paddingVertical: 2 },
-  filter: { color: '#B79A76', fontSize: 17, fontWeight: '600' },
+  filter: { color: '#CDB08A', fontSize: 17, fontWeight: '600', textShadowColor: '#000000AA', textShadowRadius: 5 },
   filterOn: { color: '#FFFFFF', fontWeight: '800' },
   sortBtn: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sortText: { color: '#E8D4B4', fontSize: 13 },
+  sortText: { color: '#F0DEC0', fontSize: 13, textShadowColor: '#000000AA', textShadowRadius: 5 },
   sortMenu: { position: 'absolute', right: PAD, zIndex: 5, backgroundColor: '#3A2412F5', borderRadius: 12, borderWidth: 1, borderColor: '#F5C77A55', paddingVertical: 4, elevation: 8, shadowColor: '#000', shadowOpacity: .4, shadowRadius: 10 },
   sortItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, paddingHorizontal: 14, paddingVertical: 10 },
   grid: { alignSelf: 'center', paddingHorizontal: PAD, paddingTop: 4, gap: 6 },

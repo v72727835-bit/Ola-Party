@@ -4,6 +4,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
+
+const PALACE = require('../../assets/giftwall/palace-bg.jpg');
 
 const native = Platform.OS !== 'web';
 
@@ -61,32 +64,26 @@ export default function GiftWallBackdrop() {
   };
   const raySpin = { opacity: rays.interpolate({ inputRange: [0, .5, 1], outputRange: [.55, .9, .55] }), transform: [{ rotate: rays.interpolate({ inputRange: [0, 1], outputRange: ['-7deg', '7deg'] }) }] };
   const breathe = { opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [.55, 1] }), transform: [{ scale: glow.interpolate({ inputRange: [0, 1], outputRange: [.92, 1.08] }) }] };
-  const pillarW = Math.max(26, width * .075);
   const rayLen = height * .75;
 
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
     <LinearGradient colors={['#5B3414', '#3A210E', '#24150B']} locations={[0, .45, 1]} style={StyleSheet.absoluteFill} />
-    {/* The palace: arch, columns and steps, drifting slowly like a camera move. */}
+    {/* The palace picture, drifting slowly like a camera move. */}
     <Animated.View style={[StyleSheet.absoluteFill, camera]}>
-      <View style={[st.arch, { width: width * .9, height: width * .9, borderRadius: width * .45, left: width * .05, top: -width * .35 }]} />
-      <View style={[st.arch, { width: width * .6, height: width * .6, borderRadius: width * .3, left: width * .2, top: -width * .12, borderColor: '#FFD9942E' }]} />
-      {[.02, .17, .73, .88].map((p, i) => <LinearGradient key={p} colors={['#FFDFA022', '#C9873D2A', '#00000000']} style={[st.pillar, { left: width * p, width: pillarW, height: height * (i === 0 || i === 3 ? .62 : .5), top: height * (i === 0 || i === 3 ? .02 : .08) }]}>
-        <View style={[st.capital, { width: pillarW + 10, left: -5 }]} />
-        {[.25, .5, .75].map(f => <View key={f} style={[st.flute, { left: pillarW * f }]} />)}
-      </LinearGradient>)}
-      {Array.from({ length: 6 }, (_, i) => <View key={i} style={[st.step, { top: height * (.4 + i * .035), left: width * (.28 - i * .04), right: width * (.28 - i * .04), opacity: .35 - i * .04 }]} />)}
+      <Image source={PALACE} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1A0C0347' }]} />
     </Animated.View>
     {/* Light pouring in from the top. */}
     <Animated.View style={[st.rayHub, { left: width / 2, top: -rayLen * .08 }, raySpin]}>
       {[-44, -30, -17, -6, 6, 17, 30, 44].map((deg, i) => <View key={deg} style={[st.rayArm, { height: rayLen, transform: [{ rotate: `${deg}deg` }] }]}>
-        <LinearGradient colors={['#FFE7B270', '#FFC86A22', '#00000000']} style={{ width: i % 2 ? 26 : 44, height: rayLen, borderRadius: 30 }} />
+        <LinearGradient colors={['#FFE7B255', '#FFC86A18', '#00000000']} style={{ width: i % 2 ? 26 : 44, height: rayLen, borderRadius: 30 }} />
       </View>)}
     </Animated.View>
     <Animated.View style={[st.glow, { width: width * .9, height: width * .9, borderRadius: width * .45, left: width * .05, top: -width * .42 }, breathe]} />
-    <Animated.View style={[st.glow, { width: width * .45, height: width * .45, borderRadius: width * .225, left: width * .275, top: -width * .12, backgroundColor: '#FFE9B844' }, breathe]} />
+    <Animated.View style={[st.glow, { width: width * .45, height: width * .45, borderRadius: width * .225, left: width * .275, top: -width * .12, backgroundColor: '#FFE9B824' }, breathe]} />
     {sparkles.map((p, i) => <Sparkle key={i} {...p} height={height} run={run} />)}
     {/* Darken the lower half so the gift grid stays easy to read. */}
-    <LinearGradient colors={['#00000000', '#1E1108B3', '#1A0F07F2']} locations={[0, .55, 1]} style={[StyleSheet.absoluteFill, { top: height * .35 }]} />
+    <LinearGradient colors={['#00000000', '#1E110899', '#1A0F07E6']} locations={[0, .5, 1]} style={[StyleSheet.absoluteFill, { top: height * .4 }]} />
   </View>;
 }
 
@@ -102,12 +99,7 @@ export function Shimmer({ width, height }: { width: number; height: number }) {
 }
 
 const st = StyleSheet.create({
-  arch: { position: 'absolute', borderWidth: 2, borderColor: '#FFD9941F' },
-  pillar: { position: 'absolute', borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  capital: { position: 'absolute', top: 0, height: 8, borderRadius: 3, backgroundColor: '#FFDFA02E' },
-  flute: { position: 'absolute', top: 10, bottom: 0, width: 1, backgroundColor: '#00000022' },
-  step: { position: 'absolute', height: 2, backgroundColor: '#FFD18A', borderRadius: 1 },
   rayHub: { position: 'absolute', width: 0, height: 0, alignItems: 'center' },
   rayArm: { position: 'absolute', top: 0, width: 0, alignItems: 'center', transformOrigin: 'top' } as any,
-  glow: { position: 'absolute', backgroundColor: '#FFC35A3A' },
+  glow: { position: 'absolute', backgroundColor: '#FFC35A1C' },
 });
