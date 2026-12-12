@@ -55,3 +55,8 @@ Wallet: GET `/wallet/packages` preview-only coin packages (`available:false`, no
 - `GET /gifts/giphy-key` (signed in) returns `GIPHY_API_KEY` for the app's GIPHY SDK.
 - `POST /me/free-gifts/claim`: the free gift (default 25 Roses) once per day (India time). Unused free gifts pile up in the Parcel; when they reach the limit (default 125) they are all removed.
 - Admin: `GET/PUT /admin/gift-settings` (free gift, per day, limit, default usable days, full-screen threshold, GIF price and switch) and `PUT /admin/gifts/:id` (`cost`, `days`, `disabled`; `null` resets to default).
+
+## Test accounts
+
+Set `TEST_ACCOUNTS` on the server to `email:password` pairs, comma separated (password at least 8 characters), for example `tester@olaparty.app:SomePass123`.
+When the API starts it creates each account (or resets its password to the one listed). These accounts always have 999,999,999 coins and diamonds: the balance refills on the next request once it drops under 100,000,000. They also start at level 50, so level-gated gifts can be tested. Remove an email from the list to make it a normal account again.

@@ -18,6 +18,7 @@ import { effectiveGift, effectiveGifts, giftConfig } from './gifts.js';
 import { registerGiftFeatures } from './gift-features.js';
 import { registerGiftFiles, diskGiftFileStore, giftUploadParser, type GiftFileStore } from './gift-files.js';
 import { registerAccount, settingsOf, notifyCategory } from './account.js';
+import { ensureTestAccounts, topUpTester } from './test-accounts.js';
 
 type Row = Record<string, any>;
 type State = { games?:Row[]; battles?:Row[]; users: Row[]; sessions: Row[]; rooms: Row[]; messages: Row[]; ledger: Row[]; posts: Row[]; comments: Row[]; families: Row[]; events: Row[]; reports: Row[]; claims: Row[]; audit?: Row[]; [key:string]: any };
@@ -48,6 +49,7 @@ export function createApp(options:CreateAppOptions={}) {
  if(options.persist) state=(options.initialState as State)||(existsSync(file)?JSON.parse(readFileSync(file,'utf8')):null);
  else if(existsSync(file)) state=JSON.parse(readFileSync(file,'utf8'));
  state??=seedState(p=>hashPassword(p),()=>randomBytes(32).toString('hex')) as State;
+ ensureTestAccounts(state,{uid,hashPassword,passwordMatches});
  for (const r of state.rooms) { while (r.seats.length < 12) r.seats.push({index:r.seats.length,userId:null,muted:false,locked:false}); r.theme ??= 'teal'; }
  const save=options.persist?()=>options.persist!(state):()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
  const app=express(); const http=createServer(app); const io=new Server(http,{cors:{origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}});
@@ -56,7 +58,7 @@ export function createApp(options:CreateAppOptions={}) {
  app.use(helmet(),cors({origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}),express.json({limit:'64kb'}));
  app.use('/api',rateLimit({windowMs:60000,limit:240,standardHeaders:'draft-8',legacyHeaders:false}));
  const authenticate=(token:string)=>{const s=state.sessions.find(x=>x.hash===tokenHash(token)&&x.expiresAt>Date.now());return s&&state.users.find(x=>x.id===s.userId&&!x.disabled);};
- const auth=(req:Request,res:Response,next:NextFunction)=>{const token=req.headers.authorization?.replace(/^Bearer /,'');const user=token&&authenticate(token); if(!user) return next(new ApiError(401,'UNAUTHORIZED','Please sign in'));res.locals.user=user;next();};
+ const auth=(req:Request,res:Response,next:NextFunction)=>{const token=req.headers.authorization?.replace(/^Bearer /,'');const user=token&&authenticate(token); if(!user) return next(new ApiError(401,'UNAUTHORIZED','Please sign in'));if(topUpTester(user))save();res.locals.user=user;next();};
  const user=(id:string)=>state.users.find(u=>u.id===id)||fail(404,'NOT_FOUND','User not found');
  const room=(id:string)=>state.rooms.find(r=>r.id===id)||fail(404,'NOT_FOUND','Room not found');
  const cleanRoom=(r:Row)=>{const {password,...rest}=r;const ids=[...new Set([...(r.members||[]),...(r.seats||[]).map((x:Row)=>x.userId).filter(Boolean)])];const people=ids.map(id=>state.users.find(u=>u.id===id)).filter(Boolean).map(u=>({id:u!.id,name:u!.name,avatar:u!.avatar,photo:u!.photo||'',level:u!.level||1,vip:!!u!.vip,gender:u!.gender,equipped:u!.equipped||{}}));return {...rest,people,ludo:ludoSummary(state.games,r.id,state.users)};};
@@ -74,7 +76,7 @@ export function createApp(options:CreateAppOptions={}) {
  const rtcService=()=>process.env.LIVEKIT_URL&&process.env.LIVEKIT_API_KEY&&process.env.LIVEKIT_API_SECRET?new RoomServiceClient(process.env.LIVEKIT_URL.replace(/^ws/,'http'),process.env.LIVEKIT_API_KEY,process.env.LIVEKIT_API_SECRET):null;
  const revokeRtc=async(roomId:string,userId:string)=>{const service=rtcService();if(service) await service.removeParticipant(roomId,userId).catch(()=>{});};
  const adminEmails=(process.env.ADMIN_EMAILS||'').split(',').map(e=>e.trim().toLowerCase()).filter(Boolean);
- const login=(u:Row)=>{if(adminEmails.includes(u.email)&&u.role!=='admin')u.role='admin';const token=randomBytes(32).toString('base64url');state.sessions=state.sessions.filter(s=>s.expiresAt>Date.now());state.sessions.push({hash:tokenHash(token),userId:u.id,expiresAt:Date.now()+7*86400000});save();return {token,user:privateUser(u)};};
+ const login=(u:Row)=>{if(adminEmails.includes(u.email)&&u.role!=='admin')u.role='admin';topUpTester(u);const token=randomBytes(32).toString('base64url');state.sessions=state.sessions.filter(s=>s.expiresAt>Date.now());state.sessions.push({hash:tokenHash(token),userId:u.id,expiresAt:Date.now()+7*86400000});save();return {token,user:privateUser(u)};};
  route('get','/health',()=>({status:'ok',demo,storage:options.persist?'mongodb':'file',rtcConfigured:!!rtcService()}),false);
  app.use('/api/auth',rateLimit({windowMs:60000,limit:20}));
  route('post','/auth/register',(req)=>{const b=z.object({name:z.string().trim().min(2).max(40),email:z.email().max(254),password:z.string().min(8).max(128)}).parse(req.body);const email=b.email.toLowerCase();if(state.users.some(u=>u.email===email))fail(409,'EMAIL_EXISTS','Email already registered');const u={id:uid(),name:b.name,email,password:hashPassword(b.password),avatar:'',photo:'',level:1,bio:'',country:'IN',followers:[],following:[],blocked:[],coins:0,diamonds:0,vip:false,role:'user',demo:false};state.users.push(u);return login(u);},false);
