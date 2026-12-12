@@ -114,7 +114,7 @@ export default function GiftWallScreen({ api, userId, selfId, onRank, onSendGift
             <Corner pos="tl" /><Corner pos="tr" /><Corner pos="bl" /><Corner pos="br" />
             <Text style={st.galleryTitle}>Gift Gallery</Text>
             <View style={{ flex: 1 }} />
-            {gallery.map(g => <View key={g.id} style={[st.galleryItem, !(g[side] > 0) && { opacity: .9 }]}><GiftArtwork id={g.id} size={56} /></View>)}
+            {gallery.map(g => <View key={g.id} style={[st.galleryItem, !(g[side] > 0) && { opacity: .9 }]}><GiftArtwork prefer3d id={g.id} size={56} /></View>)}
             <Ionicons name="chevron-forward" size={20} color="#FFF0D2" />
           </LinearGradient>
         </Pressable>
@@ -167,7 +167,7 @@ export default function GiftWallScreen({ api, userId, selfId, onRank, onSendGift
             <Text style={st.sheetText}>VIP and SVIP gifts come from the Privilege, Ultra Star and Fame collections. Gifts marked “Not Available” are not in the shop right now but stay on the wall.</Text>
             <Text style={st.sheetText}>Prices are in coins. Rank is your place by the value of gifts received.</Text>
           </> : picked && <>
-            <View style={{ alignItems: 'center' }}><GiftArtwork id={picked.id} size={160} animated /></View>
+            <View style={{ alignItems: 'center' }}><GiftArtwork prefer3d id={picked.id} size={160} animated /></View>
             <Text style={st.sheetTitle}>{picked.name}</Text>
             <View style={st.sheetPrice}><Diamond /><Text style={st.sheetPriceText}>{picked.cost.toLocaleString()}</Text>{!!picked.tier && <Badge tier={picked.tier} inline />}</View>
             <Text style={st.sheetText}>{picked.category} · Received ×{picked.received} · Sent ×{picked.sent}</Text>
@@ -194,7 +194,7 @@ const GiftCell = memo(function GiftCell({ g, side, size, onPress }: { g: Row; si
       {lit && <Text style={st.times}>×{n}</Text>}
     </LinearGradient>
     <View style={[st.cellArt, { width: art, height: art, left: (size - art) / 2 }]}>
-      <GiftArtwork id={g.id} size={art} animated={false} />
+      <GiftArtwork prefer3d id={g.id} size={art} animated={false} />
     </View>
     {!!g.tier && <Badge tier={g.tier} />}
   </Pressable>;
