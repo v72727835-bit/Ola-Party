@@ -149,7 +149,7 @@ export function createApp(options:CreateAppOptions={}) {
  io.use((socket,next)=>{const u=typeof socket.handshake.auth.token==='string'&&authenticate(socket.handshake.auth.token);if(!u)return next(new Error('Unauthorized'));socket.data.userId=u.id;socket.data.tokenHash=tokenHash(socket.handshake.auth.token);next();});
  io.on('connection',socket=>{socket.join('user:'+socket.data.userId);const expiry=setInterval(()=>{if(!authenticate(socket.handshake.auth.token))socket.disconnect(true);},30000);socket.on('disconnect',()=>clearInterval(expiry));socket.on('room:subscribe',(id:string,ack?:Function)=>{const r=state.rooms.find(r=>r.id===id);if(!authenticate(socket.handshake.auth.token)||!r?.members.includes(socket.data.userId)){ack?.({error:'Join room first'});return;}socket.join('room:'+id);ack?.({ok:true});});});
  registerFeatures({route,state,save,uid,now,day,fail,room,member,owner,emitRoom,io,publicUser,user,gameView,login,hashCode:sha,demo});
- ludo=registerLudo({route,state,save,uid,now,fail,room,member,io,gameView,emitRoom});
+ ludo=registerLudo({route,state,save,uid,now,fail,room,member,io,gameView,emitRoom,user,blocked,settingsOf,publicUser});
  registerExtras({app,route,state,save,uid,now,fail,room,member,owner,mod,io,gameView,publicUser,user,cleanRoom,emitRoom,addXp,notify,blocked});
  registerAccount({route,state,save,uid,now,fail,login,hashCode:sha,hashPassword,demo,io,privateUser});
  const giftCtx:Row={app,route,state,save,uid,now,fail,admin,audit,files:options.giftFiles||diskGiftFileStore(resolve(dirname(file),'gift-files'))};

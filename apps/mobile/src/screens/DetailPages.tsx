@@ -7,6 +7,7 @@ import { renderDm, renderComments, renderNotifications, renderVisitors, renderSt
 import { renderWallet, renderGifts, renderGiftWall, renderVip, renderSettings } from './AccountPages';
 import { renderFamilies, renderEvents, renderTasks, renderLeaderboard, renderStore } from './CatalogPages';
 import { renderLudoSetup, renderLudoProps, renderLeaveGameDialog } from './LudoCoinPages';
+import { renderLudoMatch } from './LudoMatch';
 import { renderEditProfile, renderUserProfile, renderDecorations } from './ProfilePages';
 
 // Picks the full-screen page for the current `page` value (same order as before the split).
@@ -23,6 +24,7 @@ export function renderDetail(ctx: AppCtx) {
   if (page === 'game' && game && game.type !== 'ludo' && game.type !== 'uno') detail = renderOtherGame(ctx);
   if (page === 'ludo-setup') detail = renderLudoSetup(ctx);
   if (page === 'ludo-props') detail = renderLudoProps(ctx);
+  if (page === 'ludo-match') detail = renderLudoMatch(ctx);
   if (page === 'pk') detail = renderPk(ctx);
   if (page === 'create-room') detail = renderCreateRoom(ctx);
   if (page === 'dm') detail = renderDm(ctx);

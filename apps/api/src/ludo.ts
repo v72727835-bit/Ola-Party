@@ -3,6 +3,7 @@
 // 51..55 = home column, 56 = reached home.
 import { z } from 'zod';
 import { ludoCoins, skinOf } from './ludo-coins.js';
+import { registerLudoMatch } from './ludo-match.js';
 type Row = Record<string, any>;
 
 export const LUDO_COLORS = ['red', 'green', 'yellow', 'blue'] as const;
@@ -121,6 +122,13 @@ export function registerLudo(ctx: Row) {
     t.unref?.();
   }
   for (const g of state.games) if (g.type === 'ludo') scheduleBot(g);
+  /** Hands out colours and tokens and starts the turns (host's Start button, or a quick match). */
+  function startGame(g: Row) {
+    const set = COLOR_SETS[g.playerIds.length];
+    g.playerIds.forEach((id: string, i: number) => { g.colors[id] = set[i]; g.tokens[id] = [-1, -1, -1, -1]; });
+    g.status = 'playing'; g.phase = 'roll'; g.turn = g.playerIds[0]; g.log = ['Game started. Roll a 6 to bring a token out.'];
+    finishTurn(g);
+  }
 
   route('post', '/games/ludo', (req: any, u: Row) => {
     const { roomId, stake } = z.object({ roomId: z.string(), stake: coins.stakeSchema }).parse(req.body); member(room(roomId), u);
@@ -177,10 +185,7 @@ export function registerLudo(ctx: Row) {
   route('post', '/games/:id/ludo-start', (req: any, u: Row) => {
     const g = find(req.params.id); if (g.hostId !== u.id) fail(403, 'HOST_ONLY', 'Only the game host can start');
     if (g.status !== 'waiting') fail(409, 'GAME_STARTED', 'Game already started'); if (g.playerIds.length < 2) fail(409, 'NEED_PLAYERS', 'Need at least 2 players');
-    const set = COLOR_SETS[g.playerIds.length];
-    g.playerIds.forEach((id: string, i: number) => { g.colors[id] = set[i]; g.tokens[id] = [-1, -1, -1, -1]; });
-    g.status = 'playing'; g.phase = 'roll'; g.turn = g.playerIds[0]; g.log = ['Game started. Roll a 6 to bring a token out.'];
-    finishTurn(g); return gameView(g);
+    startGame(g); return gameView(g);
   });
   route('post', '/games/:id/roll', (req: any, u: Row) => {
     const g = find(req.params.id); member(room(g.roomId), u);
@@ -195,6 +200,9 @@ export function registerLudo(ctx: Row) {
     if (!legalMoves(g, u.id, g.dice).includes(token)) fail(409, 'ILLEGAL_MOVE', 'That token cannot move');
     doMove(g, token, state.users); finishTurn(g); return gameView(g);
   });
+
+  // Invites to a table, and quick matches with new people (see ludo-match.ts).
+  registerLudoMatch(ctx, { find, emit, coins, startGame, unwatch });
 
   /** Called when someone leaves or is removed from a room: their open Ludo seat there is given up. */
   return {

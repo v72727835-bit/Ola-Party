@@ -15,6 +15,8 @@ import type { AppCtx } from '../state/context';
 import { connectAudio } from '../../audio';
 import GiftDrawer from '../../GiftDrawer';
 import { TableButton, gameAct, ludoLeaveButton, ludoPotStrip, ludoResultCard } from './LudoCoinPages';
+import { LudoInviteButton } from './LudoInvite';
+import { LudoEndPopup } from './LudoMatch';
 
 const SEAT_COLORS = ['red', 'green', 'yellow', 'blue'];
 const native = Platform.OS !== 'web';
@@ -155,6 +157,7 @@ export function renderLudoGame(ctx: AppCtx) {
       {ludoPotStrip(game)}
       {!inGame && players.length < 4 && <TableButton title={game.stake ? `Take a seat for ${game.stake} coins` : 'Take a seat'} disabled={busy} onPress={() => ludoAct('ludo-join')} />}
       {isHost && players.length < 4 && !game.stake && <TableButton title="Add a computer player" quiet disabled={busy} onPress={() => ludoAct('ludo-bot')} />}
+      {players.length < 4 && <LudoInviteButton ctx={ctx} game={game} />}
       {isHost ? <TableButton title={players.length >= 2 ? 'Start game' : 'Waiting for at least 2 players'} disabled={busy || players.length < 2} onPress={() => ludoAct('ludo-start')} /> : <Text style={st.note}>The host starts the game. Anyone in the room can take an open seat or sit in the audience.</Text>}
       {ludoLeaveButton(ctx)}
       {audienceRow(ctx)}
@@ -223,6 +226,7 @@ export function renderLudoGame(ctx: AppCtx) {
     {ludoLeaveButton(ctx)}
     {audienceRow(ctx)}
     {tableChat(ctx)}
+    <LudoEndPopup ctx={ctx} />
   </View>;
 }
 
