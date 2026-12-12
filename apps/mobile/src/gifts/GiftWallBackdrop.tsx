@@ -71,7 +71,7 @@ export default function GiftWallBackdrop() {
     {/* The palace picture, drifting slowly like a camera move. */}
     <Animated.View style={[StyleSheet.absoluteFill, camera]}>
       <Image source={PALACE} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFill} />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#1A0C0347' }]} />
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#5A260650' }]} />
     </Animated.View>
     {/* Light pouring in from the top. */}
     <Animated.View style={[st.rayHub, { left: width / 2, top: -rayLen * .08 }, raySpin]}>

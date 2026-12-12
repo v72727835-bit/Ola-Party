@@ -125,7 +125,7 @@ export default function GiftWallScreen({ api, userId, selfId, onRank, onSendGift
           </Pressable>)}
           <View style={{ flex: 1 }} />
           <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel={`Sort: ${sort}`} onPress={() => setSortOpen(o => !o)} style={st.sortBtn}>
-            <Text style={st.sortText}>{sort}</Text><MaterialCommunityIcons name="sort-variant" size={20} color="#F3E2C6" />
+            <Text style={st.sortText}>{sort}</Text><MaterialCommunityIcons name="sort-bool-descending-variant" size={20} color="#F3E2C6" />
           </Pressable>
         </View>
       </View>
