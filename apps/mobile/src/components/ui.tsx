@@ -27,7 +27,7 @@ export function Diamond({ n, size = 15, dark = false }: { n: number | string; si
 export function GiftArt({ id, size = 64 }: { id: string; size?: number }) { return <GiftArtwork id={id} size={size} />; }
 export function Button({ title, onPress, soft = false, disabled = false, small = false, dark = false }: { title: string; onPress: () => void; soft?: boolean; disabled?: boolean; small?: boolean; dark?: boolean }) {
   const label = <Text style={[s.buttonText, small && { fontSize: 14.5 }, soft && { color: dark ? 'white' : c.brand }]}>{title}</Text>;
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [{ opacity: disabled ? .45 : pressed ? .85 : 1 }]}>
+  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [{ opacity: disabled ? .45 : pressed ? .88 : 1, transform: [{ scale: pressed && !disabled ? .97 : 1 }] }]}>
     {soft ? <View style={[s.button, small && s.buttonSmall, { backgroundColor: dark ? '#FFFFFF1F' : '#FFE8F0' }]}>{label}</View> : <LinearGradient colors={brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.button, small && s.buttonSmall]}>{label}</LinearGradient>}
   </Pressable>;
 }
@@ -38,8 +38,14 @@ export function Heading({ title, note, action, actionLabel = 'Refresh' }: { titl
   return <View style={s.sectionHead}><View style={{ flex: 1 }}><Text style={s.sectionTitle}>{title}</Text>{note && <Text style={s.small}>{note}</Text>}</View>{action && <Pressable accessibilityRole="button" onPress={action}><Text style={s.link}>{actionLabel}</Text></Pressable>}</View>;
 }
 export function Empty({ title, note }: { title: string; note: string }) { return <View style={s.empty}><Text style={s.cardTitle}>{title}</Text><Text style={[s.small, { textAlign: 'center' }]}>{note}</Text></View>; }
+/** Fades and lifts a page in when it opens, so moving between screens feels smooth instead of jumping. */
+export function PageFade({ children, fill = false }: { children: React.ReactNode; fill?: boolean }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(v, { toValue: 1, duration: 220, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start(); }, []);
+  return <Animated.View style={[fill && { flex: 1 }, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>{children}</Animated.View>;
+}
 export function Tabs({ items, value, onChange, big = false, gap = 20 }: { items: string[]; value: string; onChange: (v: string) => void; big?: boolean; gap?: number }) {
-  return <View style={[s.row, { gap }]}>{items.map(t => <Pressable key={t} onPress={() => onChange(t)} style={{ alignItems: 'center', gap: 5 }}><Text style={[big ? s.tabBig : s.tab, value === t && (big ? s.tabBigOn : s.tabOn), big && items.length > 3 && { fontSize: value === t ? 22 : 17 }]}>{t}</Text><View style={[s.tabLine, value !== t && { backgroundColor: 'transparent' }]} /></Pressable>)}</View>;
+  return <View style={[s.row, { gap }]}>{items.map(t => <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: value === t }} hitSlop={6} onPress={() => onChange(t)} style={({ pressed }) => ({ alignItems: 'center', gap: 5, opacity: pressed ? .7 : 1 })}><Text style={[big ? s.tabBig : s.tab, value === t && (big ? s.tabBigOn : s.tabOn), big && items.length > 3 && { fontSize: value === t ? 22 : 17 }]}>{t}</Text><View style={[s.tabLine, value !== t && { backgroundColor: 'transparent' }]} /></Pressable>)}</View>;
 }
 export function SpeakRing({ active, size }: { active: boolean; size: number }) {
   const v = useRef(new Animated.Value(0)).current;
