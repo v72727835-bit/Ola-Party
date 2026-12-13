@@ -56,128 +56,26 @@
   "warrior-holy-shield",
   "wedding-bells",
   "vip-light-board",
-  "wing-of-defender"
+  "wing-of-defender",
+  "woodland-champion",
+  "advanced-magic-box",
+  "desert-hawk",
+  "dream-planet",
+  "dream-yacht",
+  "epic-chest",
+  "fables-playing",
+  "face-kiss",
+  "fame-celebration",
+  "frog-heart",
+  "fruity-ice-cream",
+  "glass-heart-box",
+  "gold-trophy",
+  "happy-birthday",
+  "heart-wings",
+  "landmine",
+  "lollipop"
  ],
  "todo": [
-  {
-   "id": "woodland-champion",
-   "name": "Woodland Champion",
-   "category": "Privilege",
-   "cost": 1000,
-   "subject": "the gift \"Woodland Champion\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "advanced-magic-box",
-   "name": "Advanced Magic Box",
-   "category": "Surprise Gift",
-   "cost": 500,
-   "subject": "the gift \"Advanced Magic Box\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "desert-hawk",
-   "name": "Desert Hawk",
-   "category": "Privilege",
-   "cost": 500,
-   "subject": "the gift \"Desert Hawk\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "dream-planet",
-   "name": "Dream Planet",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Dream Planet\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "dream-yacht",
-   "name": "Dream Yacht",
-   "category": "Privilege",
-   "cost": 500,
-   "subject": "the gift \"Dream Yacht\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "epic-chest",
-   "name": "Epic Chest",
-   "category": "Surprise Gift",
-   "cost": 500,
-   "subject": "the gift \"Epic Chest\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "fables-playing",
-   "name": "Fables Playing",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Fables Playing\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "face-kiss",
-   "name": "Face Kiss",
-   "category": "Flying",
-   "cost": 500,
-   "subject": "the gift \"Face Kiss\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "fame-celebration",
-   "name": "Fame Celebration",
-   "category": "Fame",
-   "cost": 500,
-   "subject": "the gift \"Fame Celebration\" (fame gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "frog-heart",
-   "name": "Frog Heart",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Frog Heart\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "fruity-ice-cream",
-   "name": "Fruity Ice Cream",
-   "category": "Classic",
-   "cost": 500,
-   "subject": "the gift \"Fruity Ice Cream\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "glass-heart-box",
-   "name": "Glass Heart Box",
-   "category": "Activity",
-   "cost": 500,
-   "subject": "the gift \"Glass Heart Box\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "gold-trophy",
-   "name": "Gold Trophy",
-   "category": "Activity",
-   "cost": 500,
-   "subject": "the gift \"Gold Trophy\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "happy-birthday",
-   "name": "Happy Birthday",
-   "category": "Classic",
-   "cost": 500,
-   "subject": "the gift \"Happy Birthday\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "heart-wings",
-   "name": "Heart Wings",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Heart Wings\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "landmine",
-   "name": "Landmine",
-   "category": "Classic",
-   "cost": 500,
-   "subject": "the gift \"Landmine\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "lollipop",
-   "name": "Lollipop",
-   "category": "Classic",
-   "cost": 500,
-   "subject": "the gift \"Lollipop\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "love-balloon",
    "name": "Love Balloon",

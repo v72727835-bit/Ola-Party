@@ -61,3 +61,20 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | wedding-bells | Wedding Bells (Relationship), Figma AI |
 | vip-light-board | VIP Light Board (Privilege), Figma AI |
 | wing-of-defender | Wing of Defender (Classic), Figma AI |
+| woodland-champion | Woodland Champion (Privilege), Figma AI |
+| advanced-magic-box | Advanced Magic Box (Surprise Gift), Figma AI |
+| desert-hawk | Desert Hawk (Privilege), Figma AI |
+| dream-planet | Dream Planet (Relationship), Figma AI |
+| dream-yacht | Dream Yacht (Privilege), Figma AI |
+| epic-chest | Epic Chest (Surprise Gift), Figma AI |
+| fables-playing | Fables Playing (Relationship), Figma AI |
+| face-kiss | Face Kiss (Flying), Figma AI |
+| fame-celebration | Fame Celebration (Fame), Figma AI |
+| frog-heart | Frog Heart (Relationship), Figma AI |
+| fruity-ice-cream | Fruity Ice Cream (Classic), Figma AI |
+| glass-heart-box | Glass Heart Box (Activity), Figma AI |
+| gold-trophy | Gold Trophy (Activity), Figma AI |
+| happy-birthday | Happy Birthday (Classic), Figma AI |
+| heart-wings | Heart Wings (Relationship), Figma AI |
+| landmine | Landmine (Classic), Figma AI |
+| lollipop | Lollipop (Classic), Figma AI |
