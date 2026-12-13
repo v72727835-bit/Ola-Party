@@ -6,12 +6,18 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { GiftArtwork, giftMetadata } from '../../GiftDrawer';
 import { Photo } from '../components/ui';
+import RideShow, { isRide } from './RideShow';
 
 type Row = Record<string, any>;
 const native = Platform.OS !== 'web';
 const DURATION = 5200;
 
-export default function EntryShow({ event, onDone }: { event: Row; onDone: () => void }) {
+export default function EntryShow({ event, onDone, stage }: { event: Row; onDone: () => void; stage?: { top: number; height: number } }) {
+  if (isRide(event.entryGift)) return <RideShow event={event} onDone={onDone} stage={stage} />;
+  return <GiftEntryShow event={event} onDone={onDone} />;
+}
+
+function GiftEntryShow({ event, onDone }: { event: Row; onDone: () => void }) {
   const { width, height } = useWindowDimensions();
   const size = Math.min(width * .62, 260);
   const fade = useRef(new Animated.Value(0)).current;

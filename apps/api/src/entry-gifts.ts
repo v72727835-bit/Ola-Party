@@ -2,6 +2,15 @@ import { z } from 'zod';
 import { effectiveGift, effectiveGifts } from './gifts.js';
 type Row = Record<string, any>;
 
+/** Royal rides: entry-only items with their own full-screen cinematic (not sendable as normal gifts). */
+export const RIDES: Row[] = [
+  { id: 'ride-royal-rath', name: 'Royal Rath', cost: 4999, ride: true, category: 'Royal Ride', minLevel: 1 },
+  { id: 'ride-dragon-rider', name: 'Dragon Rider', cost: 6999, ride: true, category: 'Royal Ride', minLevel: 1 },
+  { id: 'ride-black-gold', name: 'Black Gold Supercar', cost: 5999, ride: true, category: 'Royal Ride', minLevel: 1 },
+];
+/** A gift or ride usable as an entry gift, by id. */
+export const entryItem = (state: Row, id: string): Row | undefined => RIDES.find(x => x.id === id) || effectiveGift(state, id);
+
 /**
  * Entry gifts: a user buys any catalog gift as a room-entry effect (paying the gift's coin price per piece).
  * The equipped one plays as a full-screen 3D showcase whenever they enter a room. Pieces are never used up by
@@ -13,16 +22,16 @@ export function registerEntryGifts(ctx: Row) {
   const owned = (u: Row): Record<string, number> => (u.entryGifts ??= {});
   const view = (u: Row) => {
     const list = owned(u); const equipped = u.equipped?.entryGift && list[u.equipped.entryGift] > 0 ? u.equipped.entryGift : null;
-    return { coins: u.coins, equipped, items: Object.entries(list).filter(([, n]) => n > 0).map(([giftId, quantity]) => ({ giftId, quantity, equipped: giftId === equipped, gift: effectiveGift(state, giftId) })).filter(i => i.gift) };
+    return { coins: u.coins, equipped, items: Object.entries(list).filter(([, n]) => n > 0).map(([giftId, quantity]) => ({ giftId, quantity, equipped: giftId === equipped, gift: entryItem(state, giftId) })).filter(i => i.gift) };
   };
   const wallet = (u: Row) => io.to('user:' + u.id).emit('wallet:updated', { coins: u.coins, diamonds: u.diamonds });
 
-  route('get', '/entry-gifts/shop', () => ({ gifts: effectiveGifts(state).filter(usable), pricing: 'test-coins' }));
+  route('get', '/entry-gifts/shop', () => ({ rides: RIDES, gifts: effectiveGifts(state).filter(usable), pricing: 'test-coins' }));
   route('get', '/me/entry-gifts', (_req: any, u: Row) => view(u));
 
   route('post', '/entry-gifts/buy', (req: any, u: Row) => {
     const b = z.object({ giftId: z.string(), quantity: z.number().int().min(1).max(999).default(1) }).parse(req.body ?? {});
-    const g = effectiveGift(state, b.giftId); if (!usable(g)) fail(404, 'NOT_FOUND', 'This entry gift is not available');
+    const g = entryItem(state, b.giftId); if (!g || (!g.ride && !usable(g))) fail(404, 'NOT_FOUND', 'This entry gift is not available');
     if ((u.level || 1) < (g!.minLevel || 1)) fail(403, 'LEVEL_REQUIRED', `Reach level ${g!.minLevel} to buy this entry gift`);
     const amount = g!.cost * b.quantity; if (u.coins < amount) fail(409, 'INSUFFICIENT_COINS', 'Not enough coins');
     u.coins -= amount; const list = owned(u); list[g!.id] = (list[g!.id] || 0) + b.quantity;
@@ -43,7 +52,7 @@ export function registerEntryGifts(ctx: Row) {
     const to = user(b.recipientId); if (to.id === u.id || blocked(u, to)) fail(400, 'INVALID_RECIPIENT', 'This person can’t receive entry gifts');
     if (b.roomId) { const r = room(b.roomId); member(r, u); member(r, to); }
     const mine = owned(u); if ((mine[b.giftId] || 0) < b.quantity) fail(409, 'NOT_ENOUGH', `You own only ${mine[b.giftId] || 0} of this entry gift`);
-    const g = effectiveGift(state, b.giftId) || fail(404, 'NOT_FOUND', 'Gift not found');
+    const g = entryItem(state, b.giftId) || fail(404, 'NOT_FOUND', 'Gift not found');
     mine[b.giftId] -= b.quantity; if (!mine[b.giftId]) { delete mine[b.giftId]; if (u.equipped?.entryGift === b.giftId) { const e = { ...u.equipped }; delete e.entryGift; u.equipped = e; } }
     const theirs = owned(to); theirs[b.giftId] = (theirs[b.giftId] || 0) + b.quantity;
     if (!to.equipped?.entryGift || !(theirs[to.equipped.entryGift] > 0)) to.equipped = { ...(to.equipped ?? {}), entryGift: b.giftId };

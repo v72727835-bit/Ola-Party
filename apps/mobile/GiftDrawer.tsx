@@ -9,6 +9,7 @@ import { giftPremiumArt } from './giftPremiumArt';
 import { LottieGift } from './src/gifts/LottieGift';
 import { preloadGiftFiles, useGiftFile } from './src/gifts/giftFiles';
 import { GifPicker, GifPlayer, giphyReady, giphySupported, type PickedGif } from './src/gifts/giphy';
+import { RideArtwork, isRide } from './src/gifts/RideShow';
 
 type Row = Record<string, any>;
 type Api = (path: string, method?: string, body?: Row) => Promise<any>;
@@ -17,7 +18,12 @@ const ALL = '__all__';
 /** Keeps catalog entries for lookups and starts downloading their animation files in the background. */
 export function rememberGifts(gifts: Row[]) { gifts.forEach(g => { known[g.id] = { ...known[g.id], ...g }; }); preloadGiftFiles(gifts); }
 export const giftMetadata = (id: string) => known[id];
-export function GiftArtwork({ id, size = 60, emoji, label, color, animated = true, prefer3d = false }: { id?: string; size?: number; emoji?: string; label?: string; color?: string; animated?: boolean; prefer3d?: boolean }) {
+export function GiftArtwork(props: { id?: string; size?: number; emoji?: string; label?: string; color?: string; animated?: boolean; prefer3d?: boolean }) {
+  // Royal Ride entrances are not gifts in the catalog: they have their own realistic ride picture.
+  if (isRide(props.id)) return <RideArtwork id={props.id!} size={props.size || 60} />;
+  return <CatalogArtwork {...props} />;
+}
+function CatalogArtwork({ id, size = 60, emoji, label, color, animated = true, prefer3d = false }: { id?: string; size?: number; emoji?: string; label?: string; color?: string; animated?: boolean; prefer3d?: boolean }) {
   const tint = ({ gold: '#EBC789', pink: '#EAA5B7', blue: '#92CDD9', purple: '#C4AFE7' }[color || 'gold']);
   const finish = giftFinishes[id || '']?.[color || ''];
   // Animation files come from the server and are cached on the phone; until one is ready the still image shows.
