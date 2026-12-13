@@ -126,3 +126,9 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | crystal-rose | Crystal Rose (Relationship), Figma AI |
 | cupid-arrow | Cupid Arrow (Classic), Figma AI |
 | cute-pet-girl | Cute Pet Girl (Classic), Figma AI |
+| deluxe-golden-box | Deluxe Golden Box (Surprise Gift), Figma AI |
+| demon | Demon (Filters), Figma AI |
+| diamond-frame | Diamond Frame (Ultra Star), Figma AI |
+| dreamy-unicorn | Dreamy Unicorn (Relationship), Figma AI |
+| fame-diamond | Fame Diamond (Fame), Figma AI |
+| floating-roses | Floating Roses (Relationship), Figma AI |

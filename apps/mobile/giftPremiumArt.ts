@@ -123,4 +123,10 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'crystal-rose': require('./assets/gifts-premium/crystal-rose.webp'),
   'cupid-arrow': require('./assets/gifts-premium/cupid-arrow.webp'),
   'cute-pet-girl': require('./assets/gifts-premium/cute-pet-girl.webp'),
+  'deluxe-golden-box': require('./assets/gifts-premium/deluxe-golden-box.webp'),
+  'demon': require('./assets/gifts-premium/demon.webp'),
+  'diamond-frame': require('./assets/gifts-premium/diamond-frame.webp'),
+  'dreamy-unicorn': require('./assets/gifts-premium/dreamy-unicorn.webp'),
+  'fame-diamond': require('./assets/gifts-premium/fame-diamond.webp'),
+  'floating-roses': require('./assets/gifts-premium/floating-roses.webp'),
 };

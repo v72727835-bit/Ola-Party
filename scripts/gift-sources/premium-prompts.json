@@ -121,51 +121,15 @@
   "crying-cat",
   "crystal-rose",
   "cupid-arrow",
-  "cute-pet-girl"
+  "cute-pet-girl",
+  "deluxe-golden-box",
+  "demon",
+  "diamond-frame",
+  "dreamy-unicorn",
+  "fame-diamond",
+  "floating-roses"
  ],
  "todo": [
-  {
-   "id": "deluxe-golden-box",
-   "name": "Deluxe Golden Box",
-   "category": "Surprise Gift",
-   "cost": 100,
-   "subject": "the gift \"Deluxe Golden Box\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "demon",
-   "name": "Demon",
-   "category": "Filters",
-   "cost": 100,
-   "subject": "the gift \"Demon\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "diamond-frame",
-   "name": "Diamond Frame",
-   "category": "Ultra Star",
-   "cost": 100,
-   "subject": "the gift \"Diamond Frame\" (ultra star gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "dreamy-unicorn",
-   "name": "Dreamy Unicorn",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Dreamy Unicorn\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "fame-diamond",
-   "name": "Fame Diamond",
-   "category": "Fame",
-   "cost": 100,
-   "subject": "the gift \"Fame Diamond\" (fame gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "floating-roses",
-   "name": "Floating Roses",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Floating Roses\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "flower-bicycle",
    "name": "Flower Bicycle",
