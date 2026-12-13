@@ -4,16 +4,10 @@
  "done": [
   "fantasy-wagon",
   "magic-lamp",
-  "golden-sky-palace"
+  "golden-sky-palace",
+  "fata-morgana"
  ],
  "todo": [
-  {
-   "id": "fata-morgana",
-   "name": "Fata Morgana",
-   "category": "Privilege",
-   "cost": 10000,
-   "subject": "a beautiful desert princess in flowing gold and purple silk with jewellery before a shimmering golden oasis palace mirage"
-  },
   {
    "id": "vip-night",
    "name": "VIP Night",
