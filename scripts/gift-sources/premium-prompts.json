@@ -98,58 +98,16 @@
   "kiss-with-me",
   "letter-balloon",
   "lone-wolf",
-  "love-balance"
+  "love-balance",
+  "love-heart",
+  "love-song",
+  "magic-kitten",
+  "pink-carriage",
+  "pink-watering",
+  "rare-chest",
+  "roses-bloom"
  ],
  "todo": [
-  {
-   "id": "love-heart",
-   "name": "Love Heart",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Love Heart\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-song",
-   "name": "Love Song",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Love Song\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-kitten",
-   "name": "Magic Kitten",
-   "category": "Classic",
-   "cost": 200,
-   "subject": "the gift \"Magic Kitten\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-carriage",
-   "name": "Pink Carriage",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Pink Carriage\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-watering",
-   "name": "Pink Watering",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Pink Watering\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rare-chest",
-   "name": "Rare Chest",
-   "category": "Surprise Gift",
-   "cost": 200,
-   "subject": "the gift \"Rare Chest\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "roses-bloom",
-   "name": "Roses Bloom",
-   "category": "Flying",
-   "cost": 200,
-   "subject": "the gift \"Roses Bloom\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "sleek-sports-car",
    "name": "Sleek Sports Car",

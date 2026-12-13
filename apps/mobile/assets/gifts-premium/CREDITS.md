@@ -103,3 +103,10 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | letter-balloon | Letter Balloon (Classic), Figma AI |
 | lone-wolf | Lone Wolf (Privilege), Figma AI |
 | love-balance | Love Balance (Relationship), Figma AI |
+| love-heart | Love Heart (Relationship), Figma AI |
+| love-song | Love Song (Relationship), Figma AI |
+| magic-kitten | Magic Kitten (Classic), Figma AI |
+| pink-carriage | Pink Carriage (Relationship), Figma AI |
+| pink-watering | Pink Watering (Relationship), Figma AI |
+| rare-chest | Rare Chest (Surprise Gift), Figma AI |
+| roses-bloom | Roses Bloom (Flying), Figma AI |

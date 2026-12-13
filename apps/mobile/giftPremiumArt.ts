@@ -100,4 +100,11 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'letter-balloon': require('./assets/gifts-premium/letter-balloon.webp'),
   'lone-wolf': require('./assets/gifts-premium/lone-wolf.webp'),
   'love-balance': require('./assets/gifts-premium/love-balance.webp'),
+  'love-heart': require('./assets/gifts-premium/love-heart.webp'),
+  'love-song': require('./assets/gifts-premium/love-song.webp'),
+  'magic-kitten': require('./assets/gifts-premium/magic-kitten.webp'),
+  'pink-carriage': require('./assets/gifts-premium/pink-carriage.webp'),
+  'pink-watering': require('./assets/gifts-premium/pink-watering.webp'),
+  'rare-chest': require('./assets/gifts-premium/rare-chest.webp'),
+  'roses-bloom': require('./assets/gifts-premium/roses-bloom.webp'),
 };
