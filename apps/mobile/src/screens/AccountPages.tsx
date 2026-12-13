@@ -48,8 +48,8 @@ export function renderSettings(ctx: AppCtx) {
 
 /** Gift Wall page for the person in wallUser (yourself when empty). */
 export function renderGiftWall(ctx: AppCtx) {
-  const { api, loadCatalog, navigate, page, setGiftFromDm, setRecipient, user, wallUser } = ctx;
+  const { api, back, insets, loadCatalog, navigate, page, setGiftFromDm, setRecipient, user, wallUser } = ctx;
   if (page !== 'gift-wall' || !user) return null;
   const id = wallUser || user.id;
-  return <GiftWallScreen key={id} api={api} userId={id} selfId={user.id} onRank={() => loadCatalog('leaderboard')} onSendGift={id === user.id ? undefined : () => { setRecipient(id); setGiftFromDm(false); navigate('gifts'); }} />;
+  return <GiftWallScreen key={id} api={api} userId={id} selfId={user.id} onBack={back} top={insets.top} bottom={insets.bottom} onRank={() => loadCatalog('leaderboard')} onSendGift={id === user.id ? undefined : () => { setRecipient(id); setGiftFromDm(false); navigate('gifts'); }} />;
 }

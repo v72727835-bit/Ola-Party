@@ -4,6 +4,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image as ExpoImage } from 'expo-image';
 import { giftAssets, giftFinishes } from './giftAssets';
+import { gift3dAssets } from './gift3dAssets';
+import { giftPremiumArt } from './giftPremiumArt';
 import { LottieGift } from './src/gifts/LottieGift';
 import { preloadGiftFiles, useGiftFile } from './src/gifts/giftFiles';
 import { GifPicker, GifPlayer, giphyReady, giphySupported, type PickedGif } from './src/gifts/giphy';
@@ -14,13 +16,15 @@ const known: Record<string, Row> = {};
 /** Keeps catalog entries for lookups and starts downloading their animation files in the background. */
 export function rememberGifts(gifts: Row[]) { gifts.forEach(g => { known[g.id] = { ...known[g.id], ...g }; }); preloadGiftFiles(gifts); }
 export const giftMetadata = (id: string) => known[id];
-export function GiftArtwork({ id, size = 60, emoji, label, color, animated = true }: { id?: string; size?: number; emoji?: string; label?: string; color?: string; animated?: boolean }) {
+export function GiftArtwork({ id, size = 60, emoji, label, color, animated = true, prefer3d = false }: { id?: string; size?: number; emoji?: string; label?: string; color?: string; animated?: boolean; prefer3d?: boolean }) {
   const tint = ({ gold: '#EBC789', pink: '#EAA5B7', blue: '#92CDD9', purple: '#C4AFE7' }[color || 'gold']);
   const finish = giftFinishes[id || '']?.[color || ''];
   // Animation files come from the server and are cached on the phone; until one is ready the still image shows.
-  const anim = animated && !finish ? known[id || '']?.anim : undefined;
+  // prefer3d (Gift Wall): show the realistic premium render, else the Fluent 3D still for gifts whose own art is a flat emoji.
+  const solid = prefer3d && !finish ? giftPremiumArt[id || ''] || gift3dAssets[id || ''] : undefined;
+  const anim = animated && !finish && !solid ? known[id || '']?.anim : undefined;
   const file = useGiftFile(anim);
-  const still = finish || giftAssets[id || ''] || giftAssets['floral-gift-box'];
+  const still = finish || solid || giftAssets[id || ''] || giftAssets['floral-gift-box'];
   return <View accessible={false} style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
     {file && anim?.type === 'lottie' ? <LottieGift id={id!} uri={file} size={size} fallback={still} />
       : <ExpoImage source={file && anim?.type === 'webp' ? { uri: file } : still as any} contentFit="contain" autoplay={animated} transition={120} recyclingKey={id} style={{ width: size, height: size }} />}
