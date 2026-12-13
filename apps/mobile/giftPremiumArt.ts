@@ -11,4 +11,9 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'vip-mount': require('./assets/gifts-premium/vip-mount.webp'),
   'accompany': require('./assets/gifts-premium/accompany.webp'),
   'confession-balloon': require('./assets/gifts-premium/confession-balloon.webp'),
+  'beach-house': require('./assets/gifts-premium/beach-house.webp'),
+  'skyfire-dragon': require('./assets/gifts-premium/skyfire-dragon.webp'),
+  'bronze-key': require('./assets/gifts-premium/bronze-key.webp'),
+  'crowning-king': require('./assets/gifts-premium/crowning-king.webp'),
+  'firework-cruise': require('./assets/gifts-premium/firework-cruise.webp'),
 };

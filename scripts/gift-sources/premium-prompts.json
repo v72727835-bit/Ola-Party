@@ -9,37 +9,14 @@
   "vip-night",
   "vip-mount",
   "accompany",
-  "confession-balloon"
+  "confession-balloon",
+  "beach-house",
+  "skyfire-dragon",
+  "bronze-key",
+  "crowning-king",
+  "firework-cruise"
  ],
  "todo": [
-  {
-   "id": "beach-house",
-   "name": "Beach House",
-   "category": "Privilege",
-   "cost": 5000,
-   "subject": "a luxury beach villa with palm trees and infinity pool on a small sandy island, a young couple relaxing on loungers"
-  },
-  {
-   "id": "skyfire-dragon",
-   "name": "Skyfire Dragon",
-   "category": "Privilege",
-   "cost": 5000,
-   "subject": "an armoured warrior king riding a huge fire-breathing red and gold dragon with spread wings"
-  },
-  {
-   "id": "bronze-key",
-   "name": "Bronze Key",
-   "category": "Surprise Gift",
-   "cost": 2000,
-   "subject": "the gift \"Bronze Key\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "crowning-king",
-   "name": "Crowning King",
-   "category": "Privilege",
-   "cost": 2000,
-   "subject": "the gift \"Crowning King\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "dreamcatcher",
    "name": "Dreamcatcher",
@@ -67,13 +44,6 @@
    "category": "Classic",
    "cost": 2000,
    "subject": "the gift \"Firework\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "firework-cruise",
-   "name": "Firework Cruise",
-   "category": "Activity",
-   "cost": 2000,
-   "subject": "a white and gold luxury yacht with colourful fireworks above it and a couple waving from the deck"
   },
   {
    "id": "gilded-lion",

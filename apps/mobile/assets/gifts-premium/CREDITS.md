@@ -1,6 +1,6 @@
 # Premium gift art
 
-Made for this app with AI image models (ElevenLabs Creative with ByteDance Seedream 5.5, and Canva AI image generation on the owner's Canva Pro account), not taken from any other app.
+Made for this app with AI image models (ElevenLabs Creative with ByteDance Seedream 5.5, Canva AI image generation on the owner's Canva account, and Figma AI image generation (Gemini 3.1 Flash Lite Image) on the owner's Figma account), not taken from any other app.
 Canva renders are exported at 768 px and cut out (Canva background remover or rembg) before being scaled down.
 Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-palace was removed with rembg (isnet-general-use).
 
@@ -14,3 +14,8 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | vip-mount | VIP Mount (Privilege), Canva AI |
 | accompany | Accompany (Relationship), Canva AI |
 | confession-balloon | Confession Balloon (Relationship), Canva AI |
+| beach-house | Beach House (Privilege), Canva AI |
+| skyfire-dragon | Skyfire Dragon (Privilege), Canva AI |
+| bronze-key | Bronze Key (Surprise Gift), Canva AI |
+| crowning-king | Crowning King (Privilege), Canva AI |
+| firework-cruise | Firework Cruise (Activity), Canva AI |
