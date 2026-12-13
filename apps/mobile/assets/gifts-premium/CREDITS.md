@@ -19,3 +19,13 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | bronze-key | Bronze Key (Surprise Gift), Canva AI |
 | crowning-king | Crowning King (Privilege), Canva AI |
 | firework-cruise | Firework Cruise (Activity), Canva AI |
+| dreamcatcher | Dreamcatcher (Relationship), Canva AI |
+| dynamic-heart | Dynamic Heart (Relationship), Canva AI |
+| firecracker | Firecracker (Filters), Canva AI |
+| firework | Firework (Classic), Canva AI |
+| gold-mask | Gold Mask (Privilege), Canva AI |
+| gilded-lion | Gilded Lion (Privilege), Canva AI |
+| golden-boot | Golden Boot (Classic), Canva AI |
+| golden-superior | Golden Superior (Activity), Canva AI |
+| heart-hands | Heart Hands (Relationship), Canva AI |
+| i-love-you | I Love You (Relationship), Canva AI |

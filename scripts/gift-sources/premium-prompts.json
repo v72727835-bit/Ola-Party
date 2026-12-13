@@ -14,79 +14,19 @@
   "skyfire-dragon",
   "bronze-key",
   "crowning-king",
-  "firework-cruise"
+  "firework-cruise",
+  "dreamcatcher",
+  "dynamic-heart",
+  "firecracker",
+  "firework",
+  "gold-mask",
+  "gilded-lion",
+  "golden-boot",
+  "golden-superior",
+  "heart-hands",
+  "i-love-you"
  ],
  "todo": [
-  {
-   "id": "dreamcatcher",
-   "name": "Dreamcatcher",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Dreamcatcher\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "dynamic-heart",
-   "name": "Dynamic Heart",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Dynamic Heart\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "firecracker",
-   "name": "Firecracker",
-   "category": "Filters",
-   "cost": 2000,
-   "subject": "the gift \"Firecracker\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "firework",
-   "name": "Firework",
-   "category": "Classic",
-   "cost": 2000,
-   "subject": "the gift \"Firework\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "gilded-lion",
-   "name": "Gilded Lion",
-   "category": "Privilege",
-   "cost": 2000,
-   "subject": "the gift \"Gilded Lion\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "gold-mask",
-   "name": "Gold Mask",
-   "category": "Privilege",
-   "cost": 2000,
-   "subject": "the gift \"Gold Mask\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "golden-boot",
-   "name": "Golden Boot",
-   "category": "Classic",
-   "cost": 2000,
-   "subject": "the gift \"Golden Boot\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "golden-superior",
-   "name": "Golden Superior",
-   "category": "Activity",
-   "cost": 2000,
-   "subject": "a majestic king with crown and golden robes seated on an ornate golden throne with red velvet and jewels"
-  },
-  {
-   "id": "heart-hands",
-   "name": "Heart Hands",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Heart Hands\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "i-love-you",
-   "name": "I Love You",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"I Love You\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "lolly-ice-pop",
    "name": "Lolly Ice Pop",
