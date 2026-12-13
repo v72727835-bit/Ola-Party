@@ -13,6 +13,7 @@ import EntryShow from '../gifts/EntryShow';
 import RoomMusic, { pickAndPlaySong } from '../components/RoomMusic';
 import { VOICES, voiceFxSupported } from '../../voiceFx';
 import { BigEmoji, EmojiGrid, SeatEmoji, packOnly } from '../components/EmojiPack';
+import { VideoTile } from '../components/VideoTile';
 import RoomTasks from '../../RoomTasks';
 import RoomProfile from '../../RoomProfile';
 import type { AppCtx } from '../state/context';
@@ -26,7 +27,7 @@ export function renderRoom(ctx: AppCtx) {
     seatedIds, sendMessage, setBags, setBattle, setDescription, setError, setGiftEvent, setInviting, setNotice,
     setPassword, setQueue, setRecipient, setRoom, setRoomProfile, setSeatInvite, setSeatMenu, setSheet,
     setShowRoomTasks, setText, setTitle, shareRoom, sheet, showRoomTasks, speakers, text, toggleFollow, toggleMic,
-    user, who, width
+    user, who, width, videoTracks, camOn, toggleCamera
   } = ctx;
   const seatView = (seat: Item) => { const p = seat.userId ? who(seat.userId) : null; const isHost = !!seat.userId && seat.userId === room?.ownerId; return <View key={seat.index} style={s.seatCell}>
     <Pressable ref={p ? registerGiftTarget(p.id) as any : undefined} collapsable={false} accessibilityLabel={`Seat ${seat.index + 1}${seat.locked ? ' locked' : ''}`} onLongPress={() => { setSeatMenu(seat); setInviting(false); }} onPress={() => { if (seat.userId) setRoomProfile(seat.userId); else { setSeatMenu(seat); setInviting(false); } }} style={[s.seatHit, sheet === 'gift' && { width: 56, height: 56 }]}>
@@ -36,6 +37,17 @@ export function renderRoom(ctx: AppCtx) {
     <Text style={s.seatName} numberOfLines={1}>{p ? firstName(p.name) : `No.${seat.index + 1}`}</Text>
     {sheet !== 'gift' && (p ? <View style={{ alignItems: 'center' }}><Level level={p.level || 1} /></View> : <View style={{ height: 18 }} />)}
   </View>; };
+  const isVideo = room?.mode === 'video';
+  const tileW = Math.floor((Math.min(width, 520) - 36) / 3);
+  const videoSeat = (seat: Item) => { const p = seat.userId ? who(seat.userId) : null; const track = p ? videoTracks?.[p.id] : null; const live = !!p && (room?.cams || []).includes(p.id); const h = sheet === 'gift' ? Math.round(tileW * .8) : Math.round(tileW * 1.25);
+    return <Pressable key={seat.index} ref={p ? registerGiftTarget(p.id) as any : undefined} collapsable={false} accessibilityLabel={p ? `${p.name}${live ? ' live on camera' : ''}` : `Video seat ${seat.index + 1}`} onLongPress={() => { setSeatMenu(seat); setInviting(false); }} onPress={() => { if (seat.userId) setRoomProfile(seat.userId); else { setSeatMenu(seat); setInviting(false); } }} style={[s.videoCell, { width: tileW, height: h }, speakers.includes(p?.id) && { borderColor: '#4BE3C1' }]}>
+      {track ? <VideoTile track={track} mirror={p?.id === user?.id} style={StyleSheet.absoluteFill as any} />
+        : p ? <View style={s.videoOff}><Photo uri={p.photo} name={p.name} size={Math.min(56, tileW * .45)} ring ringColors={frameColors(p.equipped) || ['#B794FF', '#FF5C9A']} />{live ? <Text style={s.videoHint}>{audioConnected ? 'Connecting…' : 'Live on camera'}</Text> : <Ionicons name="videocam-off" size={14} color="#FFFFFF99" />}</View>
+        : <View style={s.videoOff}>{seat.locked ? <Ionicons name="lock-closed" size={20} color="#FFFFFFB3" /> : <MaterialCommunityIcons name="plus" size={26} color="#FFFFFFB3" />}</View>}
+      {live && <View style={s.liveTag}><View style={s.liveDot} /><Text style={s.liveTagText}>LIVE</Text></View>}
+      {p && reactions[p.id] && <View style={s.videoEmoji}><SeatEmoji key={reactions[p.id].key} id={reactions[p.id].emoji} size={44} /></View>}
+      <View style={s.videoName}>{seat.userId === room?.ownerId && <MaterialCommunityIcons name="crown" size={12} color={c.gold} />}<Text style={s.videoNameText} numberOfLines={1}>{p ? firstName(p.name) : `No.${seat.index + 1}`}</Text>{seat.muted && <Ionicons name="mic-off" size={11} color="white" />}</View>
+    </Pressable>; };
   const roomMessages = messages.filter(m => m.roomId === room?.id);
   const firstAfterJoin = roomMessages.find(m => m.createdAt >= joinedAt.current.at);
   const roomTools: { t: string; i: Icon; col: [string, string]; fn: () => void }[] = room ? [
@@ -47,7 +59,7 @@ export function renderRoom(ctx: AppCtx) {
     { t: 'Lucky bag', i: 'cash', col: ['#FF6A00', '#E5484D'], fn: () => { setSheet(''); act(async () => { setBags(await api(`/rooms/${room.id}/lucky-bags`)); navigate('lucky'); }); } },
     { t: 'PK battle', i: 'flash', col: ['#FFB21C', '#FF2E74'], fn: () => { setSheet(''); act(async () => { setBattle(await api(`/rooms/${room.id}/pk`)); navigate('pk'); }); } },
     { t: audioConnected ? 'Leave audio' : 'Listen live', i: 'headset', col: ['#3D7BFF', '#6366F1'], fn: () => { setSheet(''); joinAudio(); } },
-    ...(room.ownerId === user?.id ? [{ t: room.locked ? 'Unlock room' : 'Lock room', i: (room.locked ? 'lock-open' : 'lock-closed') as Icon, col: ['#64748B', '#334155'] as [string, string], fn: () => { setSheet(''); act(async () => { await api(`/rooms/${room.id}`, 'PATCH', { locked: !room.locked }); setRoom(await api(`/rooms/${room.id}`)); }); } }, { t: 'Settings', i: 'settings' as Icon, col: ['#C026D3', '#8B3DFF'] as [string, string], fn: () => { setSheet(''); setTitle(room.title); setDescription(room.description || ''); setPassword(''); navigate('room-settings'); } }] : []),
+    ...(room.ownerId === user?.id ? [{ t: room.locked ? 'Unlock room' : 'Lock room', i: (room.locked ? 'lock-open' : 'lock-closed') as Icon, col: ['#64748B', '#334155'] as [string, string], fn: () => { setSheet(''); act(async () => { await api(`/rooms/${room.id}`, 'PATCH', { locked: !room.locked }); setRoom(await api(`/rooms/${room.id}`)); }); } }, { t: room.mode === 'video' ? 'Party mode' : 'Multi-Video', i: (room.mode === 'video' ? 'people' : 'videocam') as Icon, col: ['#FF2E74', '#FF6A00'] as [string, string], fn: () => { setSheet(''); act(async () => { setRoom(await api(`/rooms/${room.id}`, 'PATCH', { mode: room.mode === 'video' ? 'party' : 'video' })); }); } }, { t: 'Settings', i: 'settings' as Icon, col: ['#C026D3', '#8B3DFF'] as [string, string], fn: () => { setSheet(''); setTitle(room.title); setDescription(room.description || ''); setPassword(''); navigate('room-settings'); } }] : []),
     ...(isMod ? [{ t: 'Theme', i: 'color-palette' as Icon, col: ['#00B89C', '#8B3DFF'] as [string, string], fn: () => setSheet('theme') }] : []),
     { t: 'Share', i: 'share-social', col: ['#0EA5E9', '#3D7BFF'], fn: () => { setSheet(''); shareRoom(); } },
     { t: 'Leave room', i: 'exit', col: ['#E5484D', '#B4232A'], fn: () => { setSheet(''); leaveRoom(); } },
@@ -65,7 +77,8 @@ export function renderRoom(ctx: AppCtx) {
     </View>
     <View style={s.noticeStrip}><Ionicons name="megaphone-outline" size={15} color="#FFD36A" /><Text style={s.noticeStripText}>{room.notice || room.description || 'Welcome! Be kind and have fun.'}</Text></View>
     <RoomMusic room={room} api={api} canDj={room.ownerId === user?.id || (room.admins || []).includes(user?.id) || !!currentSeat} onError={m => setError(m)} />
-    <View style={[s.seatGrid, sheet === 'gift' && { paddingTop: 5, rowGap: 4 }]}>{(sheet === 'gift' ? (room.seats || []).slice(0, 8) : (room.seats || [])).map(seatView)}</View>
+    {isVideo ? <View><View style={s.videoGrid}>{(room.seats || []).slice(0, 6).map(videoSeat)}</View>{!audioConnected && (room.cams || []).length > 0 && sheet !== 'gift' && <Pressable accessibilityRole="button" accessibilityLabel="Watch live video" onPress={joinAudio} style={s.watchPill}><Ionicons name="play" size={14} color="white" /><Text style={s.watchPillText}>Watch live video</Text></Pressable>}</View>
+      : <View style={[s.seatGrid, sheet === 'gift' && { paddingTop: 5, rowGap: 4 }]}>{(sheet === 'gift' ? (room.seats || []).slice(0, 8) : (room.seats || [])).map(seatView)}</View>}
     <ScrollView ref={chatRef} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 10, gap: 8 }}>
       <View style={s.sysMsg}><Text style={s.sysMsgText}>Welcome to {room.title}. Respect everyone, no abuse or spam. Have fun!</Text></View>
       {roomMessages.map(m => { const joinLine = m === firstAfterJoin ? <View key="joined" style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View> : null; const line = m.kind === 'ludo-open' ? <LudoAnnouncement key={m.id} m={m} room={room} onJoin={() => openLudo(room)} /> : (() => { const p = m.fromId === user?.id ? user : (m.author?.photo !== undefined ? m.author : who(m.fromId)); return <View key={m.id} style={s.chatLine}><Pressable onPress={() => { if (m.fromId !== user?.id) openProfile(m.fromId); }}><Photo uri={p?.photo} name={p?.name} size={30} /></Pressable><View style={s.chatPill}><View style={s.row}><Level level={p?.level || 1} /><Text style={[s.chatName, (p?.vip || m.fromId === user?.id) && { color: '#FFD36A' }]}>{m.fromId === user?.id ? 'You' : p?.name}</Text>{p?.equipped?.badge && <MaterialCommunityIcons name="star-circle" size={15} color="#FFD54A" />}{(room.admins || []).includes(m.fromId) && <Text style={s.adminInline}>Admin</Text>}</View>{packOnly(m.text) ? <BigEmoji list={packOnly(m.text)!} size={44} /> : <Text style={s.chatText}>{m.text}</Text>}</View></View>; })(); return <React.Fragment key={m.id}>{joinLine}{line}</React.Fragment>; })}
@@ -75,6 +88,7 @@ export function renderRoom(ctx: AppCtx) {
       <View style={s.roomInput}><TextInput accessibilityLabel="Message" placeholder="Say hi..." placeholderTextColor="#FFFFFF80" value={text} onChangeText={setText} onSubmitEditing={sendMessage} style={s.roomInputText} />{!!text.trim() && <Pressable accessibilityLabel="Send message" onPress={sendMessage}><Ionicons name="send" size={20} color="#FF7AB0" /></Pressable>}</View>
       <Pressable accessibilityLabel="Emoji" style={s.roomIcon} onPress={() => setSheet(sheet === 'emoji' ? '' : 'emoji')}><Ionicons name="happy-outline" size={22} color="white" /></Pressable>
       <Pressable onLongPress={() => setSheet('voice')} delayLongPress={350} accessibilityLabel={micOn ? 'Mute microphone' : 'Microphone'} style={[s.roomIcon, micOn && { backgroundColor: c.teal }]} onPress={() => { if (!currentSeat) { setNotice('Tap an open seat to start speaking.'); return; } if (!audioConnected) { setNotice('Live voice isn’t set up on the server yet. Text chat is available.'); return; } toggleMic(); }}><Ionicons name={micOn ? 'mic' : 'mic-off'} size={22} color="white" /></Pressable>
+      {isVideo && <Pressable accessibilityLabel={camOn ? 'Turn camera off' : 'Go live on camera'} style={[s.roomIcon, camOn && { backgroundColor: '#FF2E74' }]} onPress={() => { if (!currentSeat) { setNotice('Tap an open video seat first, then turn on your camera.'); return; } toggleCamera(); }}><Ionicons name={camOn ? 'videocam' : 'videocam-off'} size={21} color="white" /></Pressable>}
       <Pressable accessibilityLabel="More" style={s.roomIcon} onPress={() => setSheet('more')}><Ionicons name="apps" size={21} color="white" /></Pressable>
       <Pressable accessibilityLabel="Send gift" onPress={openGifts}><LinearGradient colors={['#FFB21C', '#FF2E74']} style={s.giftFab}><MaterialCommunityIcons name="gift" size={24} color="white" /></LinearGradient></Pressable>
     </View>

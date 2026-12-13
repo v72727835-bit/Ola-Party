@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -34,11 +35,11 @@ export function renderPk(ctx: AppCtx) {
 
 export function renderCreateRoom(ctx: AppCtx) {
   const {
-    act, api, busy, description, formCategory, navigate, page, refresh, setDescription, setFormCategory,
+    act, api, busy, description, formCategory, navigate, page, refresh, setDescription, setFormCategory, roomMode, setRoomMode,
     setMessages, setRoom, setTitle, title
   } = ctx;
   if (!(page === 'create-room')) return null;
-  return <View style={s.form}><Text style={s.bodyMuted}>Pick a name and category for your room, then invite your friends.</Text><Field label="Room name" value={title} onChangeText={setTitle} placeholder="e.g. Sunday Night Adda" /><Field label="What's it about?" value={description} onChangeText={setDescription} multiline placeholder="Music, chit-chat, gaming..." /><Text style={s.label}>Category</Text><View style={s.wrap}>{['Chat', 'Chill', 'Music', 'Gaming', 'Friends'].map(cat => <Pressable key={cat} onPress={() => setFormCategory(cat)} style={[s.chip, formCategory === cat && s.chipOn]}><Text style={[s.chipText, formCategory === cat && { color: 'white' }]}>{cat}</Text></Pressable>)}</View><Button title="Start room" disabled={busy || !title.trim()} onPress={() => act(async () => { const r = await api('/rooms', 'POST', { title, description, category: formCategory }); await api(`/rooms/${r.id}/join`, 'POST', {}); setRoom(await api(`/rooms/${r.id}`)); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('room'); await refresh(); })} /></View>;
+  return <View style={s.form}><Text style={s.bodyMuted}>Pick a name and category for your room, then invite your friends.</Text><Text style={s.label}>Room type</Text><View style={s.wrap}>{([['party', 'Party (voice)', 'mic'], ['video', 'Multi-Video (camera)', 'videocam']] as const).map(([m, label, icon]) => <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: roomMode === m }} onPress={() => setRoomMode(m)} style={[s.chip, roomMode === m && s.chipOn, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}><Ionicons name={icon} size={15} color={roomMode === m ? 'white' : '#7047EB'} /><Text style={[s.chipText, roomMode === m && { color: 'white' }]}>{label}</Text></Pressable>)}</View><Field label="Room name" value={title} onChangeText={setTitle} placeholder="e.g. Sunday Night Adda" /><Field label="What's it about?" value={description} onChangeText={setDescription} multiline placeholder="Music, chit-chat, gaming..." /><Text style={s.label}>Category</Text><View style={s.wrap}>{['Chat', 'Chill', 'Music', 'Gaming', 'Friends'].map(cat => <Pressable key={cat} onPress={() => setFormCategory(cat)} style={[s.chip, formCategory === cat && s.chipOn]}><Text style={[s.chipText, formCategory === cat && { color: 'white' }]}>{cat}</Text></Pressable>)}</View><Button title="Start room" disabled={busy || !title.trim()} onPress={() => act(async () => { const r = await api('/rooms', 'POST', { title, description, category: formCategory, mode: roomMode }); await api(`/rooms/${r.id}/join`, 'POST', {}); setRoom(await api(`/rooms/${r.id}`)); setMessages(await api(`/rooms/${r.id}/messages`)); navigate('room'); await refresh(); })} /></View>;
 }
 
 export function renderQueue(ctx: AppCtx) {
