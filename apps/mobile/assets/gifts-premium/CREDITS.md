@@ -85,3 +85,15 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | pink-balloon | Pink Balloon (Relationship), Figma AI |
 | rocket | Rocket (Flying), Figma AI |
 | romantic-fire | Romantic Fire (Classic), Figma AI |
+| rose-wine | Rose Wine (Relationship), Figma AI |
+| sleepy-shiba-inu | Sleepy Shiba Inu (Filters), Figma AI |
+| sweet-lollipop | Sweet Lollipop (Relationship), Figma AI |
+| ultra-celebration | Ultra Celebration (Ultra Star), Figma AI |
+| angel | Angel (Filters), Figma AI |
+| barrel | Barrel (Classic), Figma AI |
+| basic-magic-box | Basic Magic Box (Surprise Gift), Figma AI |
+| become-a-couple | Become a Couple (Relationship), Figma AI |
+| color-bomb | Color Bomb (Relationship), Figma AI |
+| crown | Crown (Activity), Figma AI |
+| dessert-cart | Dessert Cart (Classic), Figma AI |
+| doughnut | Doughnut (Classic), Figma AI |

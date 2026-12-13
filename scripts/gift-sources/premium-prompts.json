@@ -80,93 +80,21 @@
   "phoenix",
   "pink-balloon",
   "rocket",
-  "romantic-fire"
+  "romantic-fire",
+  "rose-wine",
+  "sleepy-shiba-inu",
+  "sweet-lollipop",
+  "ultra-celebration",
+  "angel",
+  "barrel",
+  "basic-magic-box",
+  "become-a-couple",
+  "color-bomb",
+  "crown",
+  "dessert-cart",
+  "doughnut"
  ],
  "todo": [
-  {
-   "id": "rose-wine",
-   "name": "Rose Wine",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Rose Wine\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sleepy-shiba-inu",
-   "name": "Sleepy Shiba Inu",
-   "category": "Filters",
-   "cost": 500,
-   "subject": "the gift \"Sleepy Shiba Inu\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sweet-lollipop",
-   "name": "Sweet Lollipop",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Sweet Lollipop\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "ultra-celebration",
-   "name": "Ultra Celebration",
-   "category": "Ultra Star",
-   "cost": 500,
-   "subject": "the gift \"Ultra Celebration\" (ultra star gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "angel",
-   "name": "Angel",
-   "category": "Filters",
-   "cost": 200,
-   "subject": "the gift \"Angel\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "barrel",
-   "name": "Barrel",
-   "category": "Classic",
-   "cost": 200,
-   "subject": "the gift \"Barrel\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "basic-magic-box",
-   "name": "Basic Magic Box",
-   "category": "Surprise Gift",
-   "cost": 200,
-   "subject": "the gift \"Basic Magic Box\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "become-a-couple",
-   "name": "Become a Couple",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Become a Couple\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "color-bomb",
-   "name": "Color Bomb",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Color Bomb\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "crown",
-   "name": "Crown",
-   "category": "Activity",
-   "cost": 200,
-   "subject": "the gift \"Crown\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "dessert-cart",
-   "name": "Dessert Cart",
-   "category": "Classic",
-   "cost": 200,
-   "subject": "the gift \"Dessert Cart\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "doughnut",
-   "name": "Doughnut",
-   "category": "Classic",
-   "cost": 200,
-   "subject": "the gift \"Doughnut\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "fame-spotlight",
    "name": "Fame Spotlight",
