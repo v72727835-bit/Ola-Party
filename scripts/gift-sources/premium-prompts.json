@@ -73,51 +73,15 @@
   "happy-birthday",
   "heart-wings",
   "landmine",
-  "lollipop"
+  "lollipop",
+  "love-balloon",
+  "love-charger",
+  "music",
+  "phoenix",
+  "pink-balloon",
+  "rocket"
  ],
  "todo": [
-  {
-   "id": "love-balloon",
-   "name": "Love Balloon",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Love Balloon\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-charger",
-   "name": "Love Charger",
-   "category": "Classic",
-   "cost": 500,
-   "subject": "the gift \"Love Charger\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "music",
-   "name": "Music",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Music\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "phoenix",
-   "name": "Phoenix",
-   "category": "Privilege",
-   "cost": 500,
-   "subject": "the gift \"Phoenix\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-balloon",
-   "name": "Pink Balloon",
-   "category": "Relationship",
-   "cost": 500,
-   "subject": "the gift \"Pink Balloon\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rocket",
-   "name": "Rocket",
-   "category": "Flying",
-   "cost": 500,
-   "subject": "the gift \"Rocket\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "romantic-fire",
    "name": "Romantic Fire",
