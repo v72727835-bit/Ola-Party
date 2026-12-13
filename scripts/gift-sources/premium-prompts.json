@@ -105,79 +105,19 @@
   "pink-carriage",
   "pink-watering",
   "rare-chest",
-  "roses-bloom"
+  "roses-bloom",
+  "star-crown",
+  "starlight-portrait",
+  "wind-chime",
+  "wing-bottle",
+  "sleek-sports-car",
+  "sports-car",
+  "camping-light",
+  "candy-jar",
+  "castle",
+  "cloudtop-castle"
  ],
  "todo": [
-  {
-   "id": "sleek-sports-car",
-   "name": "Sleek Sports Car",
-   "category": "Privilege",
-   "cost": 200,
-   "subject": "the gift \"Sleek Sports Car\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sports-car",
-   "name": "Sports Car",
-   "category": "Classic",
-   "cost": 200,
-   "subject": "the gift \"Sports Car\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "star-crown",
-   "name": "Star Crown",
-   "category": "Activity",
-   "cost": 200,
-   "subject": "the gift \"Star Crown\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "starlight-portrait",
-   "name": "Starlight Portrait",
-   "category": "Ultra Star",
-   "cost": 200,
-   "subject": "the gift \"Starlight Portrait\" (ultra star gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "wind-chime",
-   "name": "Wind Chime",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Wind Chime\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "wing-bottle",
-   "name": "Wing Bottle",
-   "category": "Activity",
-   "cost": 200,
-   "subject": "the gift \"Wing Bottle\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "camping-light",
-   "name": "Camping Light",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Camping Light\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "candy-jar",
-   "name": "Candy Jar",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Candy Jar\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "castle",
-   "name": "Castle",
-   "category": "Classic",
-   "cost": 100,
-   "subject": "the gift \"Castle\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "cloudtop-castle",
-   "name": "Cloudtop Castle",
-   "category": "Privilege",
-   "cost": 100,
-   "subject": "the gift \"Cloudtop Castle\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "common-chest",
    "name": "Common Chest",

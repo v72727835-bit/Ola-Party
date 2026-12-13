@@ -110,3 +110,13 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | pink-watering | Pink Watering (Relationship), Figma AI |
 | rare-chest | Rare Chest (Surprise Gift), Figma AI |
 | roses-bloom | Roses Bloom (Flying), Figma AI |
+| star-crown | Star Crown (Activity), Figma AI |
+| starlight-portrait | Starlight Portrait (Ultra Star), Figma AI |
+| wind-chime | Wind Chime (Relationship), Figma AI |
+| wing-bottle | Wing Bottle (Activity), Figma AI |
+| sleek-sports-car | Sleek Sports Car (Privilege), Figma AI |
+| sports-car | Sports Car (Classic), Figma AI |
+| camping-light | Camping Light (Relationship), Figma AI |
+| candy-jar | Candy Jar (Relationship), Figma AI |
+| castle | Castle (Classic), Figma AI |
+| cloudtop-castle | Cloudtop Castle (Privilege), Figma AI |
