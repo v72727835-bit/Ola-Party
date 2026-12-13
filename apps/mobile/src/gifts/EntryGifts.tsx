@@ -1,5 +1,4 @@
-// Premium Gift and Entry Gift pages (opened from the Me tab).
-// Premium: every gift in the app in its realistic render. Entry: buy any of them as a room-entry effect that plays in 3D
+// Entry Gift page (opened from the Me tab): buy any gift as a room-entry effect that plays in 3D
 // whenever you enter a room; the pieces you own can be sent to someone from the gift panel inside a room (Entry tab).
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -14,8 +13,8 @@ type Api = (path: string, method?: string, body?: Row) => Promise<any>;
 const QTY = [1, 5, 10, 20, 50, 99];
 const gold = ['#F7E2A8', '#D9A845', '#9A6A1C'] as const;
 
-export default function PremiumGifts({ api, user, mode, top = 0, bottom = 0, onBack, onSwitch, onWallet, onUser }: {
-  api: Api; user: Row; mode: 'premium' | 'entry'; top?: number; bottom?: number; onBack: () => void; onSwitch: (m: 'premium' | 'entry') => void; onWallet: () => void; onUser: (u: Row) => void;
+export default function EntryGifts({ api, user, top = 0, bottom = 0, onBack, onWallet, onUser }: {
+  api: Api; user: Row; top?: number; bottom?: number; onBack: () => void; onWallet: () => void; onUser: (u: Row) => void;
 }) {
   const { width } = useWindowDimensions();
   const [gifts, setGifts] = useState<Row[]>([]); const [cats, setCats] = useState<string[]>([]); const [cat, setCat] = useState('All');
@@ -31,19 +30,17 @@ export default function PremiumGifts({ api, user, mode, top = 0, bottom = 0, onB
   const shown = useMemo(() => cat === 'All' ? gifts : gifts.filter(g => g.category === cat), [gifts, cat]);
   const cols = width >= 520 ? 4 : 3; const cell = Math.floor((Math.min(width, 560) - 28 - (cols - 1) * 10) / cols);
   const run = async (fn: () => Promise<void>) => { if (busy) return; setBusy(true); setError(''); try { await fn(); } catch (e: any) { setError(e.message); } finally { setBusy(false); } };
-  const buy = () => run(async () => { const g = picked!; const data = await api('/entry-gifts/buy', 'POST', { giftId: g.id, quantity: qty }); setMine(data); onUser({ ...user, coins: data.coins }); setPicked(null); setDone(`${qty} × ${g.name} added to your entry gifts.`); setTab('mine'); onSwitch('entry'); });
+  const buy = () => run(async () => { const g = picked!; const data = await api('/entry-gifts/buy', 'POST', { giftId: g.id, quantity: qty }); setMine(data); onUser({ ...user, coins: data.coins }); setPicked(null); setDone(`${qty} × ${g.name} added to your entry gifts.`); setTab('mine'); });
   const equip = (giftId: string | null) => run(async () => setMine(await api('/entry-gifts/equip', 'POST', { giftId })));
   const owned = (id: string) => mine?.items?.find((i: Row) => i.giftId === id)?.quantity || 0;
-  const entry = mode === 'entry';
 
   const header = <View style={{ paddingTop: top + 6 }}>
-    <View style={st.bar}><Pressable accessibilityLabel="Go back" onPress={onBack} style={st.back}><Ionicons name="chevron-back" size={26} color="#F6E7C8" /></Pressable><Text style={st.title}>{entry ? 'Entry Gift' : 'Premium Gift'}</Text><Pressable accessibilityLabel="Wallet" onPress={onWallet} style={st.coins}><MaterialCommunityIcons name="circle-multiple" size={15} color="#E7C27A" /><Text style={st.coinText}>{(user.coins || 0).toLocaleString()}</Text></Pressable></View>
-    <View style={st.switch}>{(['premium', 'entry'] as const).map(m => <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} onPress={() => onSwitch(m)} style={{ flex: 1 }}>{mode === m ? <LinearGradient colors={gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={st.switchOn}><Text style={st.switchOnText}>{m === 'premium' ? 'Premium Gift' : 'Entry Gift'}</Text></LinearGradient> : <View style={st.switchOff}><Text style={st.switchOffText}>{m === 'premium' ? 'Premium Gift' : 'Entry Gift'}</Text></View>}</Pressable>)}</View>
-    {entry && <View style={[st.switch, { marginTop: 8 }]}>{(['shop', 'mine'] as const).map(t => <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => setTab(t)} style={[st.subTab, tab === t && st.subTabOn]}><Text style={[st.subTabText, tab === t && { color: '#F6E0B0' }]}>{t === 'shop' ? 'Buy entry gifts' : `My entry gifts${mine?.items?.length ? ' · ' + mine.items.length : ''}`}</Text></Pressable>)}</View>}
-    {entry && tab === 'shop' && <Text style={st.note}>Buy a gift and it plays in 3D every time you enter a room. Buy more pieces to send them to friends from the gift panel in a room.</Text>}
+    <View style={st.bar}><Pressable accessibilityLabel="Go back" onPress={onBack} style={st.back}><Ionicons name="chevron-back" size={26} color="#F6E7C8" /></Pressable><Text style={st.title}>Entry Gift</Text><Pressable accessibilityLabel="Wallet" onPress={onWallet} style={st.coins}><MaterialCommunityIcons name="circle-multiple" size={15} color="#E7C27A" /><Text style={st.coinText}>{(user.coins || 0).toLocaleString()}</Text></Pressable></View>
+    <View style={[st.switch, { marginTop: 8 }]}>{(['shop', 'mine'] as const).map(t => <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => setTab(t)} style={[st.subTab, tab === t && st.subTabOn]}><Text style={[st.subTabText, tab === t && { color: '#F6E0B0' }]}>{t === 'shop' ? 'Buy entry gifts' : `My entry gifts${mine?.items?.length ? ' · ' + mine.items.length : ''}`}</Text></Pressable>)}</View>
+    {tab === 'shop' && <Text style={st.note}>Buy a gift and it plays in 3D every time you enter a room. Buy more pieces to send them to friends from the gift panel in a room.</Text>}
     {!!done && <View style={st.done}><Ionicons name="checkmark-circle" size={15} color="#A9DDB4" /><Text style={st.doneText}>{done}</Text></View>}
     {!!error && <Text style={st.error}>{error}</Text>}
-    {(!entry || tab === 'shop') && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingVertical: 10 }}>{cats.map(c => <Pressable key={c} accessibilityRole="tab" accessibilityState={{ selected: cat === c }} onPress={() => setCat(c)} style={[st.chip, cat === c && st.chipOn]}><Text style={[st.chipText, cat === c && { color: '#2E2210' }]}>{c}</Text></Pressable>)}</ScrollView>}
+    {tab === 'shop' && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingVertical: 10 }}>{cats.map(c => <Pressable key={c} accessibilityRole="tab" accessibilityState={{ selected: cat === c }} onPress={() => setCat(c)} style={[st.chip, cat === c && st.chipOn]}><Text style={[st.chipText, cat === c && { color: '#2E2210' }]}>{c}</Text></Pressable>)}</ScrollView>}
   </View>;
 
   const card = ({ item: g }: { item: Row }) => { const n = owned(g.id); return <Pressable accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.cost} coins`} onPress={() => { setPicked(g); setQty(1); setDone(''); }} style={({ pressed }) => [st.card, { width: cell }, pressed && { transform: [{ scale: .97 }] }]}>
@@ -69,7 +66,7 @@ export default function PremiumGifts({ api, user, mode, top = 0, bottom = 0, onB
     <GiftWallBackdrop />
     {header}
     {!gifts.length && !error ? <ActivityIndicator color="#E7C27A" style={{ marginTop: 40 }} />
-      : entry && tab === 'mine' ? myList
+      : tab === 'mine' ? myList
       : <FlatList key={cols} data={shown} numColumns={cols} keyExtractor={g => g.id} renderItem={card} columnWrapperStyle={{ gap: 10 }} contentContainerStyle={{ paddingHorizontal: 14, gap: 10, paddingBottom: bottom + 30 }} initialNumToRender={18} windowSize={7} />}
 
     <Modal transparent visible={!!picked && !preview} animationType="fade" onRequestClose={() => setPicked(null)}>
@@ -104,10 +101,6 @@ const st = StyleSheet.create({
   coins: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#00000055', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6, borderWidth: .5, borderColor: '#E7C27A55' },
   coinText: { color: '#F6E2B6', fontWeight: '700', fontSize: 13 },
   switch: { flexDirection: 'row', gap: 8, marginHorizontal: 14, marginTop: 4 },
-  switchOn: { borderRadius: 14, paddingVertical: 11, alignItems: 'center' },
-  switchOnText: { color: '#2E2210', fontWeight: '800', fontSize: 15 },
-  switchOff: { borderRadius: 14, paddingVertical: 11, alignItems: 'center', borderWidth: 1, borderColor: '#E7C27A66', backgroundColor: '#00000040' },
-  switchOffText: { color: '#E9D3A6', fontWeight: '700', fontSize: 15 },
   subTab: { flex: 1, paddingVertical: 8, alignItems: 'center', borderBottomWidth: 2, borderColor: 'transparent' },
   subTabOn: { borderColor: '#E7C27A' },
   subTabText: { color: '#B9A483', fontWeight: '700', fontSize: 13.5 },
