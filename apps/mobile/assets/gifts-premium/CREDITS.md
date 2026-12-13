@@ -120,3 +120,9 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | candy-jar | Candy Jar (Relationship), Figma AI |
 | castle | Castle (Classic), Figma AI |
 | cloudtop-castle | Cloudtop Castle (Privilege), Figma AI |
+| common-chest | Common Chest (Surprise Gift), Figma AI |
+| confession-letter | Confession Letter (Relationship), Figma AI |
+| crying-cat | Crying Cat (Filters), Figma AI |
+| crystal-rose | Crystal Rose (Relationship), Figma AI |
+| cupid-arrow | Cupid Arrow (Classic), Figma AI |
+| cute-pet-girl | Cute Pet Girl (Classic), Figma AI |

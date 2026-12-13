@@ -115,51 +115,15 @@
   "camping-light",
   "candy-jar",
   "castle",
-  "cloudtop-castle"
+  "cloudtop-castle",
+  "common-chest",
+  "confession-letter",
+  "crying-cat",
+  "crystal-rose",
+  "cupid-arrow",
+  "cute-pet-girl"
  ],
  "todo": [
-  {
-   "id": "common-chest",
-   "name": "Common Chest",
-   "category": "Surprise Gift",
-   "cost": 100,
-   "subject": "the gift \"Common Chest\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "confession-letter",
-   "name": "Confession Letter",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Confession Letter\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "crying-cat",
-   "name": "Crying Cat",
-   "category": "Filters",
-   "cost": 100,
-   "subject": "the gift \"Crying Cat\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "crystal-rose",
-   "name": "Crystal Rose",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Crystal Rose\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "cupid-arrow",
-   "name": "Cupid Arrow",
-   "category": "Classic",
-   "cost": 100,
-   "subject": "the gift \"Cupid Arrow\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "cute-pet-girl",
-   "name": "Cute Pet Girl",
-   "category": "Classic",
-   "cost": 100,
-   "subject": "the gift \"Cute Pet Girl\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "deluxe-golden-box",
    "name": "Deluxe Golden Box",

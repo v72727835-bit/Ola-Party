@@ -117,4 +117,10 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'candy-jar': require('./assets/gifts-premium/candy-jar.webp'),
   'castle': require('./assets/gifts-premium/castle.webp'),
   'cloudtop-castle': require('./assets/gifts-premium/cloudtop-castle.webp'),
+  'common-chest': require('./assets/gifts-premium/common-chest.webp'),
+  'confession-letter': require('./assets/gifts-premium/confession-letter.webp'),
+  'crying-cat': require('./assets/gifts-premium/crying-cat.webp'),
+  'crystal-rose': require('./assets/gifts-premium/crystal-rose.webp'),
+  'cupid-arrow': require('./assets/gifts-premium/cupid-arrow.webp'),
+  'cute-pet-girl': require('./assets/gifts-premium/cute-pet-girl.webp'),
 };
