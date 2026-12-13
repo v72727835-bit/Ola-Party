@@ -8,7 +8,8 @@
   "fata-morgana",
   "vip-night",
   "vip-mount",
-  "accompany"
+  "accompany",
+  "confession-balloon"
  ],
  "todo": [
   {
@@ -31,13 +32,6 @@
    "category": "Surprise Gift",
    "cost": 2000,
    "subject": "the gift \"Bronze Key\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "confession-balloon",
-   "name": "Confession Balloon",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Confession Balloon\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
   },
   {
    "id": "crowning-king",

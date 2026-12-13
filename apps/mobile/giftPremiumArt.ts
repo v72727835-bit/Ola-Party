@@ -10,4 +10,5 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'vip-night': require('./assets/gifts-premium/vip-night.webp'),
   'vip-mount': require('./assets/gifts-premium/vip-mount.webp'),
   'accompany': require('./assets/gifts-premium/accompany.webp'),
+  'confession-balloon': require('./assets/gifts-premium/confession-balloon.webp'),
 };

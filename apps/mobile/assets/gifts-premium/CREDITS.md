@@ -13,3 +13,4 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | vip-night | VIP Night (Privilege), Canva AI |
 | vip-mount | VIP Mount (Privilege), Canva AI |
 | accompany | Accompany (Relationship), Canva AI |
+| confession-balloon | Confession Balloon (Relationship), Canva AI |
