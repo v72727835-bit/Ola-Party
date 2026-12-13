@@ -17,6 +17,7 @@ import { registerUno } from './uno.js';
 import { effectiveGift, effectiveGifts, giftConfig } from './gifts.js';
 import { registerGiftFeatures } from './gift-features.js';
 import { registerEntryGifts, entryGiftOf } from './entry-gifts.js';
+import { registerMedia, mediaUploadParser, ownedMedia } from './media.js';
 import { registerGiftFiles, diskGiftFileStore, giftUploadParser, type GiftFileStore } from './gift-files.js';
 import { registerAccount, settingsOf, notifyCategory } from './account.js';
 import { ensureTestAccounts, topUpTester } from './test-accounts.js';
@@ -55,7 +56,7 @@ export function createApp(options:CreateAppOptions={}) {
  const save=options.persist?()=>options.persist!(state):()=>{mkdirSync(dirname(file),{recursive:true});writeFileSync(file+'.tmp',JSON.stringify(state));renameSync(file+'.tmp',file);}; save();
  const app=express(); const http=createServer(app); const io=new Server(http,{cors:{origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}});
  app.use('/api/me/photo',express.json({limit:'800kb'}));
- app.use('/api/admin/gifts/:id/effect',giftUploadParser);
+ app.use('/api/admin/gifts/:id/effect',giftUploadParser);app.post('/api/media',mediaUploadParser);
  app.use(helmet(),cors({origin:process.env.CLIENT_ORIGIN?.split(',') || ['http://localhost:8081','http://localhost:19006','http://localhost:5173','http://localhost:5174','http://127.0.0.1:8081','http://127.0.0.1:5173','http://127.0.0.1:5174']}),express.json({limit:'64kb'}));
  app.use('/api',rateLimit({windowMs:60000,limit:240,standardHeaders:'draft-8',legacyHeaders:false}));
  const authenticate=(token:string)=>{const s=state.sessions.find(x=>x.hash===tokenHash(token)&&x.expiresAt>Date.now());return s&&state.users.find(x=>x.id===s.userId&&!x.disabled);};
@@ -129,7 +130,7 @@ export function createApp(options:CreateAppOptions={}) {
  const postView=(p:Row)=>({...p,author:publicUser(user(p.authorId)),commentCount:state.comments.filter(c=>c.postId===p.id).length});
  const post=(id:string)=>state.posts.find(p=>p.id===id)||fail(404,'NOT_FOUND','Post not found');
  route('get','/posts',(_,u)=>state.posts.filter(p=>!blocked(u,user(p.authorId))).slice(-100).reverse().map(postView));
- route('post','/posts',(req,u)=>{const b=z.object({text:textSchema,image:z.url().max(2000).optional()}).parse(req.body);const p={id:uid(),authorId:u.id,...b,likes:[],createdAt:now(),demo:false};state.posts.push(p);save();return postView(p);});
+ route('post','/posts',(req,u)=>{const b=z.object({text:z.string().trim().max(1000).default(''),image:z.url().max(2000).optional(),media:z.array(z.string().max(60)).max(6).default([])}).parse(req.body);const media=b.media.map(id=>ownedMedia(state,u,id)||fail(400,'BAD_MEDIA','Upload the file first')).map((m:Row)=>({id:m.id,kind:m.kind,url:`/api/media/${m.id}`}));if(media.some((m:Row)=>m.kind==='audio'))fail(400,'BAD_MEDIA','Posts take photos and videos');if(media.filter((m:Row)=>m.kind==='video').length>1)fail(400,'BAD_MEDIA','One video per post');if(!b.text&&!media.length)fail(400,'EMPTY_POST','Write something or add a photo');const p={id:uid(),authorId:u.id,text:b.text,image:b.image,media,likes:[],createdAt:now(),demo:false};state.posts.push(p);save();return postView(p);});
  for(const method of ['post','delete'] as const)route(method,'/posts/:id/like',(req,u)=>{const p=post(req.params.id as string);if(blocked(u,user(p.authorId)))fail(403,'BLOCKED','Post unavailable');p.likes=p.likes.filter((id:string)=>id!==u.id);if(method==='post')p.likes.push(u.id);save();return postView(p);});
  route('get','/posts/:id/comments',(req,u)=>{const p=post(req.params.id as string);if(blocked(u,user(p.authorId)))fail(403,'BLOCKED','Post unavailable');return state.comments.filter(c=>c.postId===p.id&&!blocked(u,user(c.authorId))).map(c=>({...c,author:publicUser(user(c.authorId))}));});
  route('post','/posts/:id/comments',(req,u)=>{const p=post(req.params.id as string);if(blocked(u,user(p.authorId)))fail(403,'BLOCKED','Post unavailable');const {text}=z.object({text:textSchema}).parse(req.body);const c={id:uid(),postId:p.id,authorId:u.id,text,createdAt:now()};state.comments.push(c);notify(p.authorId,'comment',u.id,u.name+' commented: '+text.slice(0,60));save();return {...c,author:publicUser(u)};});
@@ -155,7 +156,7 @@ export function createApp(options:CreateAppOptions={}) {
  registerExtras({app,route,state,save,uid,now,fail,room,member,owner,mod,io,gameView,publicUser,user,cleanRoom,emitRoom,addXp,notify,blocked});
  registerAccount({route,state,save,uid,now,fail,login,hashCode:sha,hashPassword,demo,io,privateUser});
  const giftCtx:Row={app,route,state,save,uid,now,fail,admin,audit,files:options.giftFiles||diskGiftFileStore(resolve(dirname(file),'gift-files'))};
- registerGiftFiles(giftCtx);
+ registerGiftFiles(giftCtx);registerMedia(giftCtx);
  registerGiftFeatures({route,state,save,uid,now,fail,user,publicUser,room,member,mod,notify,io,emitRoom,demo,admin,audit});
 registerEntryGifts({route,state,save,uid,now,fail,user,publicUser,room,member,notify,io,blocked});
  registerUno({route,state,save,uid,now,fail,room,member,io,gameView});

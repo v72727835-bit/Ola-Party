@@ -48,25 +48,33 @@ export function Dice({ value, rolling, size = 64, skin }: { value?: number | nul
 }
 
 /**
- * A classic Ludo pin: round head on a tapered body, darker rim, white collar in the head and a gloss highlight,
- * standing on a soft floor shadow. Skins put their icon in the collar.
+ * A Ludo piece shaped like a little doll: a round face (eyes with a shine, rosy cheeks, a smile) under a cap of hair
+ * in the player's colour, on a rounded body in the player's colour, standing on a soft floor shadow.
+ * Skins put their icon on the chest.
  */
 export function Pawn({ color, size, skin, dim = false }: { color: string; size: number; skin?: string; dim?: boolean }) {
   const tl = tokenLook(skin); const base = LUDO[color] || '#888';
-  const rim = shade(base, -.38); const D = size * .74; const b = Math.max(1.2, size * .07); const d = D - b * 2;
-  const tipY = size * .97; const triW = D * .9; const triTop = D * .5; const left = (size - D) / 2;
-  const tri = (w: number, top: number, h: number, col: string) => <View style={{ position: 'absolute', top, left: (size - w) / 2, width: 0, height: 0, borderLeftWidth: w / 2, borderRightWidth: w / 2, borderTopWidth: h, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: col }} />;
-  const collar = d * .56;
+  const rim = shade(base, -.38); const hair = shade(base, -.22);
+  const H = size * .58; const hx = (size - H) / 2; const hy = size * .02; // head
+  const bw = size * .74; const bh = size * .46; const bx = (size - bw) / 2; const by = size * .5; // body
+  const eye = Math.max(1.6, H * .13); const ln = Math.max(1, size * .035);
   return <View style={{ width: size, height: size, opacity: dim ? .45 : 1 }}>
-    <View style={{ position: 'absolute', left: size * .26, right: size * .26, bottom: -size * .03, height: size * .13, borderRadius: size, backgroundColor: 'rgba(30,20,12,.22)' }} />
-    {tri(triW, triTop, tipY - triTop, rim)}
-    <View style={{ position: 'absolute', top: 0, left, width: D, height: D, borderRadius: D / 2, backgroundColor: rim }} />
-    {tri(triW - b * 2.6, triTop, tipY - triTop - b * 2.2, base)}
-    <View style={{ position: 'absolute', top: b, left: left + b, width: d, height: d, borderRadius: d / 2, backgroundColor: base, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <View style={{ width: collar, height: collar, borderRadius: collar / 2, backgroundColor: tl.icon ? tl.ring : '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderBottomWidth: Math.max(1, collar * .1), borderBottomColor: 'rgba(0,0,0,.12)' }}>
-        {tl.icon ? <MaterialCommunityIcons name={tl.icon} size={collar * .72} color={base} /> : <View style={{ width: collar * .42, height: collar * .42, borderRadius: collar, backgroundColor: shade(base, .1) }} />}
+    <View style={{ position: 'absolute', left: size * .2, right: size * .2, bottom: -size * .03, height: size * .12, borderRadius: size, backgroundColor: 'rgba(30,20,12,.24)' }} />
+    <View style={{ position: 'absolute', left: bx, top: by, width: bw, height: bh, borderTopLeftRadius: bw * .5, borderTopRightRadius: bw * .5, borderBottomLeftRadius: bw * .22, borderBottomRightRadius: bw * .22, backgroundColor: rim }} />
+    <View style={{ position: 'absolute', left: bx + ln, top: by + ln, width: bw - ln * 2, height: bh - ln * 2.6, borderTopLeftRadius: bw * .5, borderTopRightRadius: bw * .5, borderBottomLeftRadius: bw * .2, borderBottomRightRadius: bw * .2, backgroundColor: base, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: bh * .1, overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', top: bh * .1, left: bw * .14, width: bw * .22, height: bh * .4, borderRadius: bw, backgroundColor: 'rgba(255,255,255,.28)', transform: [{ rotate: '18deg' }] }} />
+      {tl.icon ? <View style={{ width: bh * .5, height: bh * .5, borderRadius: bh, backgroundColor: tl.ring, alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={tl.icon} size={bh * .36} color={base} /></View>
+        : <View style={{ width: bh * .22, height: bh * .22, borderRadius: bh, backgroundColor: '#FFFFFFCC' }} />}
+    </View>
+    <View style={{ position: 'absolute', left: hx, top: hy, width: H, height: H, borderRadius: H / 2, backgroundColor: rim }} />
+    <View style={{ position: 'absolute', left: hx + ln, top: hy + ln, width: H - ln * 2, height: H - ln * 2, borderRadius: H, backgroundColor: '#FFDCC2', overflow: 'hidden', alignItems: 'center' }}>
+      <View style={{ position: 'absolute', top: -H * .3, left: -H * .1, right: -H * .1, height: H * .62, borderBottomLeftRadius: H * .5, borderBottomRightRadius: H * .5, backgroundColor: hair }} />
+      <View style={{ position: 'absolute', top: H * .08, left: H * .2, width: H * .26, height: H * .1, borderRadius: H, backgroundColor: 'rgba(255,255,255,.35)', transform: [{ rotate: '-20deg' }] }} />
+      <View style={{ position: 'absolute', top: H * .44, flexDirection: 'row', gap: H * .2 }}>
+        {[0, 1].map(i => <View key={i} style={{ width: eye, height: eye * 1.15, borderRadius: eye, backgroundColor: '#2B1B12' }}><View style={{ position: 'absolute', top: eye * .15, left: eye * .2, width: eye * .38, height: eye * .38, borderRadius: eye, backgroundColor: 'white' }} /></View>)}
       </View>
-      <View style={{ position: 'absolute', top: d * .07, left: d * .16, width: d * .36, height: d * .2, borderRadius: d, backgroundColor: 'rgba(255,255,255,.5)', transform: [{ rotate: '-28deg' }] }} />
+      <View style={{ position: 'absolute', top: H * .6, flexDirection: 'row', gap: H * .42 }}>{[0, 1].map(i => <View key={i} style={{ width: H * .14, height: H * .08, borderRadius: H, backgroundColor: '#FF8FA0AA' }} />)}</View>
+      <View style={{ position: 'absolute', top: H * .6, width: H * .2, height: H * .1, borderBottomLeftRadius: H * .12, borderBottomRightRadius: H * .12, borderWidth: Math.max(1, ln * .8), borderTopWidth: 0, borderColor: '#9B3B2E' }} />
     </View>
   </View>;
 }

@@ -7,6 +7,7 @@ import { Button, Coin, Diamond, Empty, Level, Photo, Tabs } from '../components/
 import { ago, shortId } from '../utils';
 import { c } from '../theme';
 import type { AppCtx } from '../state/context';
+import { PostMedia } from '../components/PostMedia';
 
 export function renderMe(ctx: AppCtx) {
   const {
@@ -31,7 +32,7 @@ export function renderMe(ctx: AppCtx) {
       <View style={{ marginTop: 18, marginBottom: 6 }}><Tabs items={['About me', 'Honor', 'Posts']} value={meTab} onChange={setMeTab} /></View>
       {meTab === 'About me' ? <View style={{ gap: 14, paddingVertical: 8 }}><Text style={s.body}>{user?.bio || 'Introduce yourself in a few words.'}</Text>{aboutRows(user)}<Button title="Edit details" soft onPress={openEdit} /><Button title="Daily rewards" soft onPress={() => loadCatalog('tasks')} /></View>
         : meTab === 'Honor' ? honorGrid
-        : <>{myPosts.map(p => <View key={p.id} style={s.post}><Text style={s.tiny}>{ago(p.createdAt)}</Text><Text style={[s.body, { marginTop: 6 }]}>{p.text}</Text></View>)}{!myPosts.length && <Empty title="No posts yet" note="Share your first post from the Explore tab." />}</>}
+        : <>{myPosts.map(p => <View key={p.id} style={s.post}><Text style={s.tiny}>{ago(p.createdAt)}</Text>{!!p.text && <Text style={[s.body, { marginTop: 6 }]}>{p.text}</Text>}<View style={{ marginTop: 8 }}><PostMedia media={p.media || []} /></View><Text style={s.tiny}>♥ {p.likes?.length || 0}</Text></View>)}{!myPosts.length && <Empty title="No posts yet" note="Share your first moment from Explore → Moments." />}</>}
     </View>
   </>;
 }
