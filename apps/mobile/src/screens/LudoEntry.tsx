@@ -64,6 +64,11 @@ export function renderGameHome(ctx: AppCtx) {
         <View style={{ transform: [{ rotate: '-10deg' }] }}><Dice value={6} size={74} /></View>
       </LinearGradient>
     </Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Quick match with new people" disabled={busy} onPress={() => ctx.act(async () => { ctx.setLudoMe(await ctx.api('/ludo/me')); ctx.navigate('ludo-match'); })} style={({ pressed }) => [st.quick, pressed && { opacity: .9 }]}>
+      <View style={st.quickIcon}><MaterialCommunityIcons name="account-search" size={24} color="white" /></View>
+      <View style={{ flex: 1, gap: 2 }}><Text style={st.quickTitle}>Quick match</Text><Text style={st.quickNote}>Get seated with new people. Free or for coins.</Text></View>
+      <Ionicons name="chevron-forward" size={20} color={c.faint} />
+    </Pressable>
     <View style={st.statRow}>
       <View style={st.stat}><Text style={st.statNum}>{tables.length}</Text><Text style={st.statLabel}>Ludo tables</Text></View>
       <View style={st.stat}><Text style={st.statNum}>{waiting}</Text><Text style={st.statLabel}>Seats open</Text></View>
@@ -140,6 +145,10 @@ const st = StyleSheet.create({
   heroSub: { color: '#D7F3EA', fontSize: 13, lineHeight: 18 },
   heroBtn: { marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: '#F2B705', paddingHorizontal: 16, paddingVertical: 9, borderRadius: 99 },
   heroBtnText: { color: '#0E2E36', fontWeight: '900' },
+  quick: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'white', borderRadius: 18, padding: 14, borderWidth: 1, borderColor: c.line },
+  quickIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#145A4A', alignItems: 'center', justifyContent: 'center' },
+  quickTitle: { fontSize: 16, fontWeight: '900', color: c.ink },
+  quickNote: { fontSize: 13, color: c.faint },
   statRow: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, backgroundColor: 'white', borderRadius: 16, paddingVertical: 12, alignItems: 'center', borderWidth: 1, borderColor: c.line },
   statNum: { fontSize: 20, fontWeight: '900', color: c.ink },
