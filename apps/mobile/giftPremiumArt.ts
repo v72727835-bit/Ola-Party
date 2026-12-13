@@ -81,4 +81,5 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'phoenix': require('./assets/gifts-premium/phoenix.webp'),
   'pink-balloon': require('./assets/gifts-premium/pink-balloon.webp'),
   'rocket': require('./assets/gifts-premium/rocket.webp'),
+  'romantic-fire': require('./assets/gifts-premium/romantic-fire.webp'),
 };

@@ -79,16 +79,10 @@
   "music",
   "phoenix",
   "pink-balloon",
-  "rocket"
+  "rocket",
+  "romantic-fire"
  ],
  "todo": [
-  {
-   "id": "romantic-fire",
-   "name": "Romantic Fire",
-   "category": "Classic",
-   "cost": 500,
-   "subject": "the gift \"Romantic Fire\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "rose-wine",
    "name": "Rose Wine",

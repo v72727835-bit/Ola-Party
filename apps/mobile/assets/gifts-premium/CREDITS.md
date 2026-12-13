@@ -84,3 +84,4 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | phoenix | Phoenix (Privilege), Figma AI |
 | pink-balloon | Pink Balloon (Relationship), Figma AI |
 | rocket | Rocket (Flying), Figma AI |
+| romantic-fire | Romantic Fire (Classic), Figma AI |
