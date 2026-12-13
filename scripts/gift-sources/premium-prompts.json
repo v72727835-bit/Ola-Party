@@ -212,78 +212,17 @@
   "magic-wheel",
   "marry-me",
   "neon-groove",
-  "photograph"
+  "photograph",
+  "romantic-album",
+  "romantic-bloom",
+  "rose",
+  "silver-key",
+  "snowflake",
+  "stellar-ring-box",
+  "sweet-home",
+  "tea-time",
+  "unicorn",
+  "valentine-ring"
  ],
- "todo": [
-  {
-   "id": "romantic-album",
-   "name": "Romantic Album",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Romantic Album\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "romantic-bloom",
-   "name": "Romantic Bloom",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Romantic Bloom\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rose",
-   "name": "Rose",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Rose\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "silver-key",
-   "name": "Silver Key",
-   "category": "Surprise Gift",
-   "cost": 10,
-   "subject": "the gift \"Silver Key\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "snowflake",
-   "name": "Snowflake",
-   "category": "Flying",
-   "cost": 10,
-   "subject": "the gift \"Snowflake\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "stellar-ring-box",
-   "name": "Stellar Ring Box",
-   "category": "Surprise Gift",
-   "cost": 10,
-   "subject": "the gift \"Stellar Ring Box\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sweet-home",
-   "name": "Sweet Home",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Sweet Home\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "tea-time",
-   "name": "Tea Time",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Tea Time\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "unicorn",
-   "name": "Unicorn",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Unicorn\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "valentine-ring",
-   "name": "Valentine Ring",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Valentine Ring\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  }
- ]
+ "todo": []
 }

@@ -217,3 +217,13 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | marry-me | Marry Me (Classic), Figma AI |
 | neon-groove | Neon Groove (Classic), Figma AI |
 | photograph | Photograph (Relationship), Figma AI |
+| romantic-album | Romantic Album (Relationship), Figma AI |
+| romantic-bloom | Romantic Bloom (Relationship), Figma AI |
+| rose | Rose (Classic), Figma AI |
+| silver-key | Silver Key (Surprise Gift), Figma AI |
+| snowflake | Snowflake (Flying), Figma AI |
+| stellar-ring-box | Stellar Ring Box (Surprise Gift), Figma AI |
+| sweet-home | Sweet Home (Relationship), Figma AI |
+| tea-time | Tea Time (Classic), Figma AI |
+| unicorn | Unicorn (Relationship), Figma AI |
+| valentine-ring | Valentine Ring (Relationship), Figma AI |
