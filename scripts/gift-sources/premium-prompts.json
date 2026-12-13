@@ -188,93 +188,21 @@
   "romantic-mask",
   "rose-cake",
   "ship-of-friends",
-  "star-frame"
+  "star-frame",
+  "starlit-ring",
+  "the-holy-grail",
+  "vip-ticket",
+  "wings-of-heart",
+  "airy-kiss",
+  "chandelier",
+  "colors-of-india",
+  "custom-fame-gift",
+  "custom-royal-frame",
+  "elf-magic-book",
+  "flower-envelope",
+  "flying-cupid-arrow"
  ],
  "todo": [
-  {
-   "id": "starlit-ring",
-   "name": "Starlit Ring",
-   "category": "Surprise Gift",
-   "cost": 20,
-   "subject": "the gift \"Starlit Ring\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "the-holy-grail",
-   "name": "The Holy Grail",
-   "category": "Activity",
-   "cost": 20,
-   "subject": "the gift \"The Holy Grail\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "vip-ticket",
-   "name": "VIP Ticket",
-   "category": "Classic",
-   "cost": 20,
-   "subject": "the gift \"VIP Ticket\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "wings-of-heart",
-   "name": "Wings of Heart",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Wings of Heart\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "airy-kiss",
-   "name": "Airy Kiss",
-   "category": "Filters",
-   "cost": 10,
-   "subject": "the gift \"Airy Kiss\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "chandelier",
-   "name": "Chandelier",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Chandelier\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "colors-of-india",
-   "name": "Colors of India",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Colors of India\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "custom-fame-gift",
-   "name": "Custom Fame Gift",
-   "category": "Fame",
-   "cost": 10,
-   "subject": "the gift \"Custom Fame Gift\" (fame gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "custom-royal-frame",
-   "name": "Custom Royal Frame",
-   "category": "Ultra Star",
-   "cost": 10,
-   "subject": "the gift \"Custom Royal Frame\" (ultra star gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "elf-magic-book",
-   "name": "Elf Magic Book",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Elf Magic Book\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "flower-envelope",
-   "name": "Flower Envelope",
-   "category": "Activity",
-   "cost": 10,
-   "subject": "the gift \"Flower Envelope\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "flying-cupid-arrow",
-   "name": "Flying Cupid Arrow",
-   "category": "Flying",
-   "cost": 10,
-   "subject": "the gift \"Flying Cupid Arrow\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "golden-pinnacle",
    "name": "Golden Pinnacle",

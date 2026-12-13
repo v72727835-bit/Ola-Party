@@ -193,3 +193,15 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | rose-cake | Rose Cake (Relationship), Figma AI |
 | ship-of-friends | Ship of Friends (Relationship), Figma AI |
 | star-frame | Star Frame (Ultra Star), Figma AI |
+| starlit-ring | Starlit Ring (Surprise Gift), Figma AI |
+| the-holy-grail | The Holy Grail (Activity), Figma AI |
+| vip-ticket | VIP Ticket (Classic), Figma AI |
+| wings-of-heart | Wings of Heart (Relationship), Figma AI |
+| airy-kiss | Airy Kiss (Filters), Figma AI |
+| chandelier | Chandelier (Classic), Figma AI |
+| colors-of-india | Colors of India (Classic), Figma AI |
+| custom-fame-gift | Custom Fame Gift (Fame), Figma AI |
+| custom-royal-frame | Custom Royal Frame (Ultra Star), Figma AI |
+| elf-magic-book | Elf Magic Book (Classic), Figma AI |
+| flower-envelope | Flower Envelope (Activity), Figma AI |
+| flying-cupid-arrow | Flying Cupid Arrow (Flying), Figma AI |
