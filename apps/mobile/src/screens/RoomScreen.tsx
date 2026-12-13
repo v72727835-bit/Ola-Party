@@ -10,6 +10,7 @@ import { THEMES, c, frameColors } from '../theme';
 import { firstName, shortId } from '../utils';
 import GiftDrawer from '../../GiftDrawer';
 import EntryShow from '../gifts/EntryShow';
+import RoomMusic, { pickAndPlaySong } from '../components/RoomMusic';
 import { BigEmoji, EmojiGrid, SeatEmoji, packOnly } from '../components/EmojiPack';
 import RoomTasks from '../../RoomTasks';
 import RoomProfile from '../../RoomProfile';
@@ -18,7 +19,7 @@ import { LudoAnnouncement, renderRoomLudo } from './LudoEntry';
 
 export function renderRoom(ctx: AppCtx) {
   const {
-    act, api, reactions, audioConnected, banner, bannerX, burst, chatRef, currentSeat, entryShow, setEntryShow, entryX, error, following,
+    act, api, token, reactions, audioConnected, banner, bannerX, burst, chatRef, currentSeat, entryShow, setEntryShow, entryX, error, following,
     insets, inviting, isMod, openLudo, joinAudio, joinedAt, leaveRoom, loadCatalog, messages, micOn, navigate, notice,
     openGifts, openProfile, openWallet, recipient, refresh, room, roomProfile, seatAction, seatInvite, seatMenu,
     seatedIds, sendMessage, setBags, setBattle, setDescription, setError, setGiftEvent, setInviting, setNotice,
@@ -38,6 +39,7 @@ export function renderRoom(ctx: AppCtx) {
   const firstAfterJoin = roomMessages.find(m => m.createdAt >= joinedAt.current.at);
   const roomTools: { t: string; i: Icon; col: [string, string]; fn: () => void }[] = room ? [
     { t: 'Star Tasks', i: 'star', col: ['#FFB21C', '#FF6A00'], fn: () => { setSheet(''); setShowRoomTasks(true); } },
+    { t: 'Music', i: 'musical-notes', col: ['#FF2E74', '#8B3DFF'], fn: () => { setSheet(''); if (!(room.ownerId === user?.id || (room.admins || []).includes(user?.id) || currentSeat)) { setNotice('Take a seat to play a song for the room.'); return; } act(async () => { const m = await pickAndPlaySong(api, token, room.id); if (m) setNotice(`Playing ${m.name}`); }); } },
     { t: 'Games', i: 'game-controller', col: ['#8B3DFF', '#3D7BFF'], fn: () => { setSheet(''); loadCatalog('games'); } },
     { t: 'Mic queue', i: 'hand-left', col: ['#00B89C', '#0EA5E9'], fn: () => { setSheet(''); act(async () => { setQueue(await api(`/rooms/${room.id}/queue`)); navigate('queue'); }); } },
     { t: 'Lucky bag', i: 'cash', col: ['#FF6A00', '#E5484D'], fn: () => { setSheet(''); act(async () => { setBags(await api(`/rooms/${room.id}/lucky-bags`)); navigate('lucky'); }); } },
@@ -60,6 +62,7 @@ export function renderRoom(ctx: AppCtx) {
       <Pressable accessibilityLabel="Leave room" style={s.topIcon} onPress={leaveRoom}><Ionicons name="power" size={20} color="white" /></Pressable>
     </View>
     <View style={s.noticeStrip}><Ionicons name="megaphone-outline" size={15} color="#FFD36A" /><Text style={s.noticeStripText}>{room.notice || room.description || 'Welcome! Be kind and have fun.'}</Text></View>
+    <RoomMusic room={room} api={api} canDj={room.ownerId === user?.id || (room.admins || []).includes(user?.id) || !!currentSeat} onError={m => setError(m)} />
     <View style={[s.seatGrid, sheet === 'gift' && { paddingTop: 5, rowGap: 4 }]}>{(sheet === 'gift' ? (room.seats || []).slice(0, 8) : (room.seats || [])).map(seatView)}</View>
     <ScrollView ref={chatRef} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 10, gap: 8 }}>
       <View style={s.sysMsg}><Text style={s.sysMsgText}>Welcome to {room.title}. Respect everyone, no abuse or spam. Have fun!</Text></View>
