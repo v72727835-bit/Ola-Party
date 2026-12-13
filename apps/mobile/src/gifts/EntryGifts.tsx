@@ -7,6 +7,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { GiftArtwork, rememberGifts } from '../../GiftDrawer';
 import GiftWallBackdrop from './GiftWallBackdrop';
 import EntryShow from './EntryShow';
+import { isRide } from './RideShow';
 
 type Row = Record<string, any>;
 type Api = (path: string, method?: string, body?: Row) => Promise<any>;
@@ -23,7 +24,7 @@ export default function EntryGifts({ api, user, top = 0, bottom = 0, onBack, onW
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [done, setDone] = useState(''); const [preview, setPreview] = useState<Row | null>(null);
   const load = async () => {
     setError('');
-    try { const [catalog, owned] = await Promise.all([api('/gifts/catalog'), api('/me/entry-gifts')]); const list = catalog.gifts.filter((g: Row) => g.category !== 'Parcel' && !g.giphy); rememberGifts(list); setGifts(list); setCats(['All', ...catalog.categories.filter((c: string) => c !== 'Parcel')]); setMine(owned); }
+    try { const [catalog, owned, shop] = await Promise.all([api('/gifts/catalog'), api('/me/entry-gifts'), api('/entry-gifts/shop').catch(() => ({ rides: [] }))]); const list = catalog.gifts.filter((g: Row) => g.category !== 'Parcel' && !g.giphy); rememberGifts(list); const rides = (shop.rides || []).filter((r: Row) => isRide(r.id)); setGifts([...rides, ...list]); setCats(['All', ...(rides.length ? ['Royal Ride'] : []), ...catalog.categories.filter((c: string) => c !== 'Parcel')]); setMine(owned); }
     catch (e: any) { setError(e.message); }
   };
   useEffect(() => { load(); }, []);
@@ -37,7 +38,7 @@ export default function EntryGifts({ api, user, top = 0, bottom = 0, onBack, onW
   const header = <View style={{ paddingTop: top + 6 }}>
     <View style={st.bar}><Pressable accessibilityLabel="Go back" onPress={onBack} style={st.back}><Ionicons name="chevron-back" size={26} color="#F6E7C8" /></Pressable><Text style={st.title}>Entry Gift</Text><Pressable accessibilityLabel="Wallet" onPress={onWallet} style={st.coins}><MaterialCommunityIcons name="circle-multiple" size={15} color="#E7C27A" /><Text style={st.coinText}>{(user.coins || 0).toLocaleString()}</Text></Pressable></View>
     <View style={[st.switch, { marginTop: 8 }]}>{(['shop', 'mine'] as const).map(t => <Pressable key={t} accessibilityRole="tab" accessibilityState={{ selected: tab === t }} onPress={() => setTab(t)} style={[st.subTab, tab === t && st.subTabOn]}><Text style={[st.subTabText, tab === t && { color: '#F6E0B0' }]}>{t === 'shop' ? 'Buy entry gifts' : `My entry gifts${mine?.items?.length ? ' · ' + mine.items.length : ''}`}</Text></Pressable>)}</View>
-    {tab === 'shop' && <Text style={st.note}>Buy a gift and it plays in 3D every time you enter a room. Buy more pieces to send them to friends from the gift panel in a room.</Text>}
+    {tab === 'shop' && <Text style={st.note}>New: Royal Rides — arrive on a flying Rath, a fire Dragon or a Black Gold Supercar. Or buy any gift and it plays in 3D every time you enter a room. Buy more pieces to send them to friends from the gift panel in a room.</Text>}
     {!!done && <View style={st.done}><Ionicons name="checkmark-circle" size={15} color="#A9DDB4" /><Text style={st.doneText}>{done}</Text></View>}
     {!!error && <Text style={st.error}>{error}</Text>}
     {tab === 'shop' && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 14, paddingVertical: 10 }}>{cats.map(c => <Pressable key={c} accessibilityRole="tab" accessibilityState={{ selected: cat === c }} onPress={() => setCat(c)} style={[st.chip, cat === c && st.chipOn]}><Text style={[st.chipText, cat === c && { color: '#2E2210' }]}>{c}</Text></Pressable>)}</ScrollView>}
@@ -46,6 +47,7 @@ export default function EntryGifts({ api, user, top = 0, bottom = 0, onBack, onW
   const card = ({ item: g }: { item: Row }) => { const n = owned(g.id); return <Pressable accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.cost} coins`} onPress={() => { setPicked(g); setQty(1); setDone(''); }} style={({ pressed }) => [st.card, { width: cell }, pressed && { transform: [{ scale: .97 }] }]}>
     <LinearGradient colors={['#3A2614', '#1C120A']} style={StyleSheet.absoluteFill} />
     {n > 0 && <View style={st.ownBadge}><Text style={st.ownText}>×{n}</Text></View>}
+    {g.ride && <View style={st.rideTag}><Text style={st.rideTagText}>ROYAL RIDE</Text></View>}
     <GiftArtwork id={g.id} size={cell - 22} prefer3d animated={false} />
     <Text numberOfLines={1} style={st.name}>{g.name}</Text>
     <View style={st.price}><MaterialCommunityIcons name="circle-multiple" size={11} color="#E7C27A" /><Text style={st.priceText}>{g.cost.toLocaleString()}</Text></View>
@@ -74,7 +76,7 @@ export default function EntryGifts({ api, user, top = 0, bottom = 0, onBack, onW
         <LinearGradient colors={['#3B2712', '#170E06']} style={[StyleSheet.absoluteFill, { borderRadius: 22 }]} />
         <Pressable accessibilityLabel="Close" onPress={() => setPicked(null)} style={st.close}><Ionicons name="close" size={20} color="#D9C39A" /></Pressable>
         {picked && <>
-          <View style={st.stage}><LinearGradient colors={['#F6D98A55', '#00000000']} style={st.halo} /><GiftArtwork id={picked.id} size={170} prefer3d /></View>
+          <View style={st.stage}><LinearGradient colors={['#F6D98A55', '#00000000']} style={st.halo} /><GiftArtwork id={picked.id} size={isRide(picked.id) ? 250 : 170} prefer3d /></View>
           <Text style={st.sheetTitle}>{picked.name}</Text>
           <Text style={st.rowSub}>{picked.category} · {picked.cost.toLocaleString()} coins each{owned(picked.id) ? ` · You own ×${owned(picked.id)}` : ''}</Text>
           <Text style={[st.fieldLabel, { marginTop: 14 }]}>HOW MANY ENTRY GIFTS?</Text>
@@ -95,6 +97,8 @@ export default function EntryGifts({ api, user, top = 0, bottom = 0, onBack, onW
 }
 
 const st = StyleSheet.create({
+  rideTag: { position: 'absolute', left: 6, top: 6, zIndex: 2, backgroundColor: '#E2B04F', borderRadius: 6, paddingHorizontal: 5, paddingVertical: 2 },
+  rideTagText: { color: '#2E2210', fontSize: 8, fontWeight: '900', letterSpacing: .5 },
   bar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, height: 48 },
   back: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, textAlign: 'center', color: '#F6E7C8', fontSize: 19, fontWeight: '800', letterSpacing: .3 },
