@@ -11,3 +11,4 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | golden-sky-palace | White and pink palace with a prince and princess, floating on clouds |
 | fata-morgana | Desert princess in gold and purple silk before a golden oasis palace mirage |
 | vip-night | VIP Night (Privilege), Canva AI |
+| vip-mount | VIP Mount (Privilege), Canva AI |

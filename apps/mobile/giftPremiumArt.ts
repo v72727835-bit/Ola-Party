@@ -8,4 +8,5 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'golden-sky-palace': require('./assets/gifts-premium/golden-sky-palace.webp'),
   'fata-morgana': require('./assets/gifts-premium/fata-morgana.webp'),
   'vip-night': require('./assets/gifts-premium/vip-night.webp'),
+  'vip-mount': require('./assets/gifts-premium/vip-mount.webp'),
 };

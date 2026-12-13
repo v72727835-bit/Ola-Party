@@ -6,7 +6,8 @@
   "magic-lamp",
   "golden-sky-palace",
   "fata-morgana",
-  "vip-night"
+  "vip-night",
+  "vip-mount"
  ],
  "todo": [
   {
@@ -22,13 +23,6 @@
    "category": "Privilege",
    "cost": 5000,
    "subject": "an armoured warrior king riding a huge fire-breathing red and gold dragon with spread wings"
-  },
-  {
-   "id": "vip-mount",
-   "name": "VIP Mount",
-   "category": "Privilege",
-   "cost": 5000,
-   "subject": "a royal prince in golden armour and red cape riding a rearing white horse with a jewelled golden saddle"
   },
   {
    "id": "accompany",
