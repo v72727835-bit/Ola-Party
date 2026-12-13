@@ -94,4 +94,10 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'crown': require('./assets/gifts-premium/crown.webp'),
   'dessert-cart': require('./assets/gifts-premium/dessert-cart.webp'),
   'doughnut': require('./assets/gifts-premium/doughnut.webp'),
+  'fame-spotlight': require('./assets/gifts-premium/fame-spotlight.webp'),
+  'flower-crown': require('./assets/gifts-premium/flower-crown.webp'),
+  'kiss-with-me': require('./assets/gifts-premium/kiss-with-me.webp'),
+  'letter-balloon': require('./assets/gifts-premium/letter-balloon.webp'),
+  'lone-wolf': require('./assets/gifts-premium/lone-wolf.webp'),
+  'love-balance': require('./assets/gifts-premium/love-balance.webp'),
 };

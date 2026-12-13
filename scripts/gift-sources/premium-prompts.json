@@ -92,51 +92,15 @@
   "color-bomb",
   "crown",
   "dessert-cart",
-  "doughnut"
+  "doughnut",
+  "fame-spotlight",
+  "flower-crown",
+  "kiss-with-me",
+  "letter-balloon",
+  "lone-wolf",
+  "love-balance"
  ],
  "todo": [
-  {
-   "id": "fame-spotlight",
-   "name": "Fame Spotlight",
-   "category": "Fame",
-   "cost": 200,
-   "subject": "the gift \"Fame Spotlight\" (fame gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "flower-crown",
-   "name": "Flower Crown",
-   "category": "Privilege",
-   "cost": 200,
-   "subject": "the gift \"Flower Crown\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "kiss-with-me",
-   "name": "Kiss With Me",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Kiss With Me\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "letter-balloon",
-   "name": "Letter Balloon",
-   "category": "Classic",
-   "cost": 200,
-   "subject": "the gift \"Letter Balloon\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "lone-wolf",
-   "name": "Lone Wolf",
-   "category": "Privilege",
-   "cost": 200,
-   "subject": "the gift \"Lone Wolf\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-balance",
-   "name": "Love Balance",
-   "category": "Relationship",
-   "cost": 200,
-   "subject": "the gift \"Love Balance\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "love-heart",
    "name": "Love Heart",

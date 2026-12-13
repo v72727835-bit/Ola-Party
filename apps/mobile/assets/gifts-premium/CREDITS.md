@@ -97,3 +97,9 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | crown | Crown (Activity), Figma AI |
 | dessert-cart | Dessert Cart (Classic), Figma AI |
 | doughnut | Doughnut (Classic), Figma AI |
+| fame-spotlight | Fame Spotlight (Fame), Figma AI |
+| flower-crown | Flower Crown (Privilege), Figma AI |
+| kiss-with-me | Kiss With Me (Relationship), Figma AI |
+| letter-balloon | Letter Balloon (Classic), Figma AI |
+| lone-wolf | Lone Wolf (Privilege), Figma AI |
+| love-balance | Love Balance (Relationship), Figma AI |
