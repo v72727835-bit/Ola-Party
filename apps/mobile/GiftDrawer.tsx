@@ -13,6 +13,7 @@ import { GifPicker, GifPlayer, giphyReady, giphySupported, type PickedGif } from
 type Row = Record<string, any>;
 type Api = (path: string, method?: string, body?: Row) => Promise<any>;
 const known: Record<string, Row> = {};
+const ALL = '__all__';
 /** Keeps catalog entries for lookups and starts downloading their animation files in the background. */
 export function rememberGifts(gifts: Row[]) { gifts.forEach(g => { known[g.id] = { ...known[g.id], ...g }; }); preloadGiftFiles(gifts); }
 export const giftMetadata = (id: string) => known[id];
@@ -36,7 +37,8 @@ function Action({ title, onPress, disabled = false, compact = false }: { title: 
   return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [s.action, compact && { paddingHorizontal: 11 }, disabled && { opacity: .35 }, pressed && { opacity: .85, transform: [{ scale: .98 }] }]}><Text style={{ fontSize: 13, fontWeight: '700', color: '#302317' }}>{title}</Text></Pressable>;
 }
 
-export default function GiftDrawer({ api, user, members, initialRecipient, roomId, bottom, onClose, onSent, onWallet }: {
+export default function GiftDrawer({ api, user, members, seatedIds, initialRecipient, roomId, bottom, onClose, onSent, onWallet }: {
+  seatedIds?: string[];
   api: Api; user: Row; members: Row[]; initialRecipient?: string; roomId?: string; bottom: number;
   onClose: () => void; onSent: (transaction: Row) => void; onWallet: () => void;
 }) {
@@ -46,7 +48,7 @@ export default function GiftDrawer({ api, user, members, initialRecipient, roomI
   const [catalog, setCatalog] = useState<Row | null>(null); const [category, setCategory] = useState('Activity');
   const [selected, setSelected] = useState<Row | null>(null); const [recipient, setRecipient] = useState(initialRecipient || members[0]?.id || '');
   const [quantity, setQuantity] = useState(1); const [quantityOpen, setQuantityOpen] = useState(false); const [sort, setSort] = useState('Default'); const [search, setSearch] = useState('');
-  const [inventory, setInventory] = useState<Row[]>([]); const [customs, setCustoms] = useState<Row[]>([]); const [loading, setLoading] = useState(true);
+  const [inventory, setInventory] = useState<Row[]>([]); const [entryGifts, setEntryGifts] = useState<Row[]>([]); const [customs, setCustoms] = useState<Row[]>([]); const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [info, setInfo] = useState('');
   const [overlay, setOverlay] = useState<'' | 'broadcast' | 'recharge' | 'custom'>(''); const [recharge, setRecharge] = useState<Row | null>(null);
   const [label, setLabel] = useState(''); const [message, setMessage] = useState(''); const [color, setColor] = useState('gold'); const [agreed, setAgreed] = useState(false);
@@ -56,22 +58,34 @@ export default function GiftDrawer({ api, user, members, initialRecipient, roomI
   const categoryScroll = useRef<ScrollView>(null);
   const categoryOffsets = useRef<Record<string, number>>({});
   useEffect(() => { categoryScroll.current?.scrollTo({ x: Math.max(0, (categoryOffsets.current[category] || 0) - 18), animated: false }); }, [category, width]);
-  const load = async () => { setLoading(true); setError(''); try { const [data, owned, saved] = await Promise.all([api('/gifts/catalog'), api('/me/gift-inventory'), api('/me/custom-gifts')]); rememberGifts(data.gifts); setCatalog(data); setInventory(owned); setCustoms(saved); } catch (e: any) { setError(e.message); } finally { setLoading(false); } };
+  const load = async () => { setLoading(true); setError(''); try { const [data, owned, saved, entry] = await Promise.all([api('/gifts/catalog'), api('/me/gift-inventory'), api('/me/custom-gifts'), api('/me/entry-gifts').catch(() => ({ items: [] }))]); rememberGifts(data.gifts); setCatalog(data); setInventory(owned); setCustoms(saved); setEntryGifts(entry.items || []); } catch (e: any) { setError(e.message); } finally { setLoading(false); } };
   useEffect(() => { load(); AsyncStorage.getItem('gift-broadcast-intro-v1').then(v => { if (!v) setOverlay('broadcast'); }).catch(() => {}); }, []);
-  useEffect(() => { if (!members.some(m => m.id === recipient)) setRecipient(members[0]?.id || ''); }, [members.map(m => m.id).join(), recipient]);
+  useEffect(() => { if (recipient !== ALL && !members.some(m => m.id === recipient)) setRecipient(members[0]?.id || ''); }, [members.map(m => m.id).join(), recipient]);
   const run = async (fn: () => Promise<void>) => { if (lock.current) return; lock.current = true; setBusy(true); setError(''); setInfo(''); try { await fn(); } catch (e: any) { setError(e.message); } finally { lock.current = false; setBusy(false); } };
   const openRecharge = () => { setOverlay('recharge'); setRecharge(null); run(async () => setRecharge(await api('/wallet/recharge'))); };
   const chooseCategory = (next: string) => { setCategory(next); setSelected(null); setQuantity(1); setQuantityOpen(false); setSearch(''); setError(''); setInfo(''); };
   const gifOn = !!catalog?.gif?.enabled && giphySupported && giphyReady();
-  const categories: string[] = [...(gifOn ? ['GIF'] : []), ...(catalog?.categories || ['Activity', 'Classic', 'Flying', 'Surprise Gift', 'Relationship', 'Ultra Star', 'Fame', 'Privilege', 'Filters', 'Parcel'])];
-  const owned = selected?.inventoryId ? inventory.find(i => i.id === selected.inventoryId) : null;
-  const total = selected ? (owned ? 0 : selected.cost * quantity) : 0;
+  const categories: string[] = [...(gifOn ? ['GIF'] : []), ...(catalog?.categories || ['Activity', 'Classic', 'Flying', 'Surprise Gift', 'Relationship', 'Ultra Star', 'Fame', 'Privilege', 'Filters', 'Parcel']), 'Entry'];
+  const owned = selected?.inventoryId ? inventory.find(i => i.id === selected.inventoryId) : selected?.entryCount ? { quantity: selected.entryCount } : null;
+  const allMode = recipient === ALL;
+  const onMic = members.filter(m => seatedIds?.includes(m.id));
+  const everyone = onMic.length ? onMic : members;
+  const targets = recipient === ALL ? everyone.map(m => m.id) : recipient ? [recipient] : [];
+  const total = selected ? (owned ? 0 : selected.cost * quantity * targets.length) : 0;
   const custom = customs.find(g => g.giftId === selected?.id);
-  let items: Row[] = category === 'GIF' ? [] : category === 'Parcel' ? inventory.filter(i => !i.expired && i.quantity > 0 && i.gift).map(i => ({ ...i.gift, inventoryId: i.id, count: i.quantity, expiresAt: i.free ? undefined : i.expiresAt, free: !!i.free })) : (catalog?.gifts || []).filter((g: Row) => g.category === category);
+  let items: Row[] = category === 'GIF' ? [] : category === 'Entry' ? entryGifts.filter(i => i.gift && i.quantity > 0).map(i => ({ ...i.gift, entryCount: i.quantity, minLevel: 1 })) : category === 'Parcel' ? inventory.filter(i => !i.expired && i.quantity > 0 && i.gift).map(i => ({ ...i.gift, inventoryId: i.id, count: i.quantity, expiresAt: i.free ? undefined : i.expiresAt, free: !!i.free })) : (catalog?.gifts || []).filter((g: Row) => g.category === category);
   items = items.filter(g => g.name.toLowerCase().includes(search.toLowerCase()));
   if (sort !== 'Default') items = [...items].sort((a, b) => sort === 'Price ↑' ? a.cost - b.cost : b.cost - a.cost);
   const send = () => run(async () => {
     if (!selected || !recipient) return;
+    if (selected.entryCount) { const data = await api('/entry-gifts/transfer', 'POST', { recipientId: recipient, giftId: selected.id, quantity, ...(roomId ? { roomId } : {}) }); setEntryGifts(data.items || []); setSelected(null); setQuantity(1); setInfo(`Sent ${quantity} × ${selected.name} entry gift to ${members.find(m => m.id === recipient)?.name || 'them'}.`); return; }
+    if (recipient === ALL) {
+      if (owned) { setError('Parcel and entry gifts go to one person at a time.'); return; }
+      if (total > user.coins) { setOverlay('recharge'); setRecharge(null); setRecharge(await api('/wallet/recharge')); return; }
+      const batch = `gift-all-${Date.now()}-${Math.random().toString(36).slice(2)}`; let sent = 0;
+      for (const id of targets) { const data = await api('/gifts/send', 'POST', { recipientId: id, giftId: selected.id, quantity, ...(roomId ? { roomId } : {}), ...(selected.giphy ? { giphy: selected.giphy } : {}), idempotencyKey: `${batch}-${id}`.slice(0, 100) }); onSent(data.transaction); sent++; }
+      setInfo(`Sent ${quantity} × ${selected.name} to ${sent} people.`); startCombo(); return;
+    }
     if (!owned && total > user.coins) { setOverlay('recharge'); setRecharge(null); setRecharge(await api('/wallet/recharge')); return; }
     const payload = { recipientId: recipient, giftId: selected.id, quantity, ...(roomId ? { roomId } : {}), ...(owned ? { inventoryId: owned.id } : {}), ...(selected.giphy ? { giphy: selected.giphy } : {}) };
     const serialized = JSON.stringify(payload);
@@ -95,10 +109,11 @@ export default function GiftDrawer({ api, user, members, initialRecipient, roomI
   return <View style={[s.drawer, { height: Math.min(height * .65, 620), paddingBottom: Math.max(bottom, 8) }]}>
     <View style={s.handle} />
     <View style={s.top}>
-      <View style={{ gap: 3 }}><Text style={s.heading}>Make their day.</Text><Text style={s.subtle}>{currentRecipient ? `A gift for ${currentRecipient.name.split(' ')[0]}` : 'Choose someone to send a gift to'}</Text></View>
+      <View style={{ gap: 3 }}><Text style={s.heading}>Make their day.</Text><Text style={s.subtle}>{recipient === ALL ? `A gift for everyone${onMic.length ? ' on mic' : ''} · ${everyone.length} people` : currentRecipient ? `A gift for ${currentRecipient.name.split(' ')[0]}` : 'Choose someone to send a gift to'}</Text></View>
       <Pressable accessibilityRole="button" accessibilityLabel="Close gifts" onPress={onClose} style={s.close}><Ionicons name="close" size={19} color="#B5AFBD" /></Pressable>
     </View>
     <ScrollView horizontal style={{ flexGrow: 0, maxHeight: 45 }} contentContainerStyle={s.recipientRow} showsHorizontalScrollIndicator={false}>
+      {everyone.length > 1 && <Pressable accessibilityRole="button" accessibilityLabel="Send to everyone" accessibilityState={{ selected: recipient === ALL }} onPress={() => setRecipient(ALL)} style={[s.recipient, recipient === ALL && s.activeChip]}><View style={s.initial}><Ionicons name="people" size={11} color="#E5D9C9" /></View><Text style={[s.recipientText, recipient === ALL && { color: '#F3E6D2' }]}>{onMic.length ? 'All on mic' : 'All'} ({everyone.length})</Text>{recipient === ALL && <Ionicons name="checkmark-circle" size={14} color="#E2BD87" />}</Pressable>}
       {members.map(m => { const on = recipient === m.id; return <Pressable accessibilityRole="button" accessibilityLabel={`Send to ${m.name}`} accessibilityState={{ selected: on }} key={m.id} onPress={() => setRecipient(m.id)} style={[s.recipient, on && s.activeChip]}>
         {m.photo ? <Image source={{ uri: m.photo.startsWith('/') ? avatarHost + m.photo : m.photo }} style={s.avatar} /> : <View style={s.initial}><Text style={{ fontSize: 10, color: '#E5D9C9' }}>{m.name?.slice(0, 1)}</Text></View>}
         <Text numberOfLines={1} style={[s.recipientText, on && { color: '#F3E6D2' }]}>{m.name}</Text>{on && <Ionicons name="checkmark-circle" size={14} color="#E2BD87" />}
@@ -113,24 +128,25 @@ export default function GiftDrawer({ api, user, members, initialRecipient, roomI
     {category === 'Privilege' && <View style={s.promo}><MaterialCommunityIcons name="crown-outline" size={17} color="#DEC08E" /><Text style={s.promoText}>The Privilege collection · Unlocks at level 41</Text></View>}
     {category === 'Surprise Gift' && <View style={s.promo}><Ionicons name="diamond-outline" size={15} color="#DEC08E" /><Text style={s.promoText}>Little treasures. Fixed prices, always.</Text></View>}
     {category === 'Filters' && <View style={s.promo}><Ionicons name="sparkles-outline" size={15} color="#DEC08E" /><Text style={s.promoText}>A little extra sparkle for the room.</Text></View>}
+    {category === 'Entry' && <View style={s.promo}><MaterialCommunityIcons name="door-open" size={15} color="#DEC08E" /><Text style={s.promoText}>Your 3D entry gifts. Send as many as you own.</Text></View>}
     {category === 'Parcel' && <View style={s.promo}><Ionicons name="cube-outline" size={15} color="#DEC08E" /><Text style={s.promoText}>Your gifts, ready to share. Check the expiry below.</Text></View>}
     {category === 'GIF' && !loading ? <GifPicker query={gifQuery} kind={gifKind} onPick={pickGif} style={{ flex: 1, marginHorizontal: 8 }} /> : loading ? <View style={s.center}><ActivityIndicator color="#E2BD87" /><Text style={s.subtle}>Finding something lovely…</Text></View> : !catalog ? <View style={s.center}><Text style={s.white}>We couldn’t load the gifts.</Text><Action title="Try again" onPress={load} /></View> : <ScrollView key={category + sort} showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={s.grid}>
       {items.map(g => {
         const locked = (user.level || 1) < g.minLevel;
         const saved = customs.find(x => x.giftId === g.id);
         const on = selected?.id === g.id && selected?.inventoryId === g.inventoryId;
-        return <Pressable accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.cost} coins${locked ? ', locked' : ''}`} accessibilityState={{ selected: on }} key={g.inventoryId || g.id} onPress={() => { setSelected(g); setQuantity(1); setError(''); setInfo(''); }} style={({ pressed }) => [s.card, on && s.selected, pressed && { backgroundColor: '#FFFFFF08' }]}>
+        return <Pressable accessibilityRole="button" accessibilityLabel={`${g.name}, ${g.cost} coins${locked ? ', locked' : ''}`} accessibilityState={{ selected: on }} key={g.inventoryId || (g.entryCount ? 'entry-' + g.id : g.id)} onPress={() => { setSelected(g); setQuantity(1); setError(''); setInfo(''); }} style={({ pressed }) => [s.card, on && s.selected, pressed && { backgroundColor: '#FFFFFF08' }]}>
           {on ? <View style={s.check}><Ionicons name="checkmark" size={10} color="#2E241B" /></View> : g.free ? <Text style={[s.badge, { color: '#9FD9B0' }]}>FREE</Text> : !!g.badge && <Text style={[s.badge, g.badge === 'VIP' && { color: '#D6B67E' }]}>{g.badge}</Text>}
-          <View style={{ opacity: locked ? .64 : 1 }}><GiftArtwork id={g.id} size={artSize} color={saved?.color} animated={on} /></View>
+          <View style={{ opacity: locked ? .64 : 1 }}><GiftArtwork id={g.id} size={artSize} color={saved?.color} animated={on} prefer3d={!!g.entryCount} /></View>
           <Text style={[s.giftName, on && { color: '#F1D5B1' }]} numberOfLines={2}>{saved?.label || g.name}</Text>
-          <View style={s.priceRow}>{locked ? <Ionicons name="lock-closed" size={10} color="#B8A895" /> : !g.inventoryId && <MaterialCommunityIcons name="circle-multiple" size={10} color="#D5B581" />}<Text style={s.price}>{locked ? 'Level ' + g.minLevel : g.inventoryId ? 'Owned ×' + g.count : g.cost.toLocaleString()}</Text></View>
+          <View style={s.priceRow}>{locked ? <Ionicons name="lock-closed" size={10} color="#B8A895" /> : !g.inventoryId && <MaterialCommunityIcons name="circle-multiple" size={10} color="#D5B581" />}<Text style={s.price}>{locked ? 'Level ' + g.minLevel : g.inventoryId ? 'Owned ×' + g.count : g.entryCount ? 'Owned ×' + g.entryCount : g.cost.toLocaleString()}</Text></View>
           {!!g.expiresAt && <Text style={s.expiry}>{Math.max(0, Math.ceil((Date.parse(g.expiresAt) - Date.now()) / 86400000))} days left</Text>}
         </Pressable>;
       })}
-      {!items.length && <View style={[s.center, { width: '100%', padding: 24 }]}><Ionicons name={category === 'Parcel' ? 'cube-outline' : 'search-outline'} size={28} color="#807684" /><Text style={s.white}>{category === 'Parcel' ? 'Your parcel is empty' : 'No gifts found'}</Text><Text style={s.subtle}>{category === 'Parcel' ? 'Saved gifts will appear here.' : 'Try a different name.'}</Text>{category === 'Parcel' && user.demo && <Action title="Try a sample parcel" disabled={busy} onPress={() => run(async () => setInventory(await api('/me/gift-inventory/demo', 'POST', {})))} />}</View>}
+      {!items.length && <View style={[s.center, { width: '100%', padding: 24 }]}><Ionicons name={category === 'Parcel' ? 'cube-outline' : category === 'Entry' ? 'enter-outline' : 'search-outline'} size={28} color="#807684" /><Text style={s.white}>{category === 'Parcel' ? 'Your parcel is empty' : category === 'Entry' ? 'No entry gifts yet' : 'No gifts found'}</Text><Text style={s.subtle}>{category === 'Parcel' ? 'Saved gifts will appear here.' : category === 'Entry' ? 'Buy them on Me → Entry Gift.' : 'Try a different name.'}</Text>{category === 'Parcel' && user.demo && <Action title="Try a sample parcel" disabled={busy} onPress={() => run(async () => setInventory(await api('/me/gift-inventory/demo', 'POST', {})))} />}</View>}
     </ScrollView>}
     {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}{!!info && <View style={s.successRow}><Ionicons name="checkmark-circle" size={14} color="#A7CBB0" /><Text style={s.success}>{info}</Text></View>}
-    {selected && <View style={s.selectionSummary}>{selected.giphy ? <GifPlayer id={selected.giphy.id} style={{ width: 34, height: 34 }} /> : <GiftArtwork id={selected.id} size={34} color={custom?.color} />}<View style={{ flex: 1, gap: 2 }}><Text numberOfLines={1} style={s.summaryTitle}>{displayName}</Text><Text numberOfLines={1} style={s.subtle}>{owned ? 'From your parcel' : `${quantity} gift${quantity > 1 ? 's' : ''} · ${total.toLocaleString()} test coins`}</Text></View>{(user.level || 1) < selected.minLevel && <Text style={s.subtle}>Level {selected.minLevel}</Text>}</View>}
+    {selected && <View style={s.selectionSummary}>{selected.giphy ? <GifPlayer id={selected.giphy.id} style={{ width: 34, height: 34 }} /> : <GiftArtwork id={selected.id} size={34} color={custom?.color} />}<View style={{ flex: 1, gap: 2 }}><Text numberOfLines={1} style={s.summaryTitle}>{displayName}</Text><Text numberOfLines={1} style={s.subtle}>{selected.entryCount ? `${quantity} entry gift${quantity > 1 ? 's' : ''} · you own ${selected.entryCount}` : owned ? 'From your parcel' : `${quantity} gift${quantity > 1 ? 's' : ''}${allMode ? ` × ${targets.length} people` : ''} · ${total.toLocaleString()} test coins`}</Text></View>{(user.level || 1) < selected.minLevel && <Text style={s.subtle}>Level {selected.minLevel}</Text>}</View>}
     <View style={[s.footer, width < 360 && { paddingHorizontal: 14, gap: 6 }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Buy diamonds" onPress={openRecharge} style={s.wallet}><View style={s.walletAmount}><MaterialCommunityIcons name="circle-multiple" size={16} color="#DABD8B" /><Text style={s.balance}>{(user.coins || 0).toLocaleString()}</Text><Ionicons name="add-circle-outline" size={15} color="#948997" /></View><Text style={s.walletCaption}>TEST COINS</Text></Pressable>
       <View style={{ flex: 1 }} />

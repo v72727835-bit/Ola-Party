@@ -23,15 +23,16 @@ export function useAppState() {
   const [q, setQ] = useState(''); const [category, setCategory] = useState('All'); const [notice, setNotice] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [loading, setLoading] = useState(false);
   const [connected, setConnected] = useState(false); const [retry, setRetry] = useState(0); const socket = useRef<Socket | null>(null);
    const [bags, setBags] = useState<Item[]>([]); const [bagTotal, setBagTotal] = useState('100'); const [bagCount, setBagCount] = useState('5'); const [queue, setQueue] = useState<Item[]>([]); const [password, setPassword] = useState(''); const [name, setName] = useState('');
-  const [text, setText] = useState(''); const [title, setTitle] = useState(''); const [description, setDescription] = useState(''); const [formCategory, setFormCategory] = useState('Chill');
+  const [text, setText] = useState(''); const [title, setTitle] = useState(''); const [description, setDescription] = useState(''); const [formCategory, setFormCategory] = useState('Chill'); const [roomMode, setRoomMode] = useState<'party' | 'video'>('party');
   const [giftFromDm, setGiftFromDm] = useState(false); const [wallUser, setWallUser] = useState(''); const [recipient, setRecipient] = useState(''); const [profile, setProfile] = useState<Item | null>(null); const [comments, setComments] = useState<Item[]>([]); const [post, setPost] = useState<Item | null>(null);
-  const audioRef = useRef<AudioConnection | null>(null); const [audioConnected, setAudioConnected] = useState(false); const [micOn, setMicOn] = useState(false);
+  const audioRef = useRef<AudioConnection | null>(null); const [audioConnected, setAudioConnected] = useState(false); const [micOn, setMicOn] = useState(false); const [videoTracks, setVideoTracks] = useState<Record<string, any>>({}); const [camOn, setCamOnState] = useState(false); const camRef = useRef<{ on: boolean; roomId?: string }>({ on: false });
+  const setCamOn = (on: boolean, roomId?: string) => { if (!on && camRef.current.on && camRef.current.roomId) api(`/rooms/${camRef.current.roomId}/camera`, 'POST', { on: false }).catch(() => {}); camRef.current = { on, roomId }; setCamOnState(on); };
   const [game, setGame] = useState<Item | null>(null); const [battle, setBattle] = useState<Item | null>(null);
-  const [pendingRoom, setPendingRoom] = useState<Item | null>(null); const [giftEvent, setGiftEvent] = useState<Item | null>(null); const [entrance, setEntrance] = useState<Item | null>(null); const [notifs, setNotifs] = useState<Item[]>([]); const [notifUnread, setNotifUnread] = useState(0);
+  const [pendingRoom, setPendingRoom] = useState<Item | null>(null); const [giftEvent, setGiftEvent] = useState<Item | null>(null); const [entrance, setEntrance] = useState<Item | null>(null); const entryShown = useRef(''); const [dmEmoji, setDmEmoji] = useState(false); const [postMedia, setPostMedia] = useState<Item[]>([]); const [voiceFx, setVoiceFx] = useState('original'); const [reactions, setReactions] = useState<Record<string, { emoji: string; key: string }>>({}); const [notifs, setNotifs] = useState<Item[]>([]); const [notifUnread, setNotifUnread] = useState(0);
   const activeChat = useRef<{ page: string; roomId?: string; peerId?: string; userId?: string }>({ page: '' });
 
   activeChat.current = { page, roomId: room?.id, peerId: dm?.id, userId: user?.id };
-  const stopAudio = async () => { const audio = audioRef.current; audioRef.current = null; setAudioConnected(false); setMicOn(false); if (audio) await audio.disconnect(); };
+  const stopAudio = async () => { const audio = audioRef.current; audioRef.current = null; setAudioConnected(false); setMicOn(false); setCamOn(false); setVideoTracks({}); if (audio) await audio.disconnect(); };
 
   const api = useCallback(async (path: string, method = 'GET', body?: Item, auth = token) => {
     const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(), 15000);
@@ -41,6 +42,7 @@ export function useAppState() {
   }, [token]);
   const act = async (fn: () => Promise<void>) => { if (busy) return; setBusy(true); setError(''); try { await fn(); } catch (e: any) { setError(e.message); } finally { setBusy(false); } };
   const refresh = useCallback(async () => { if (!token) return; setLoading(true); setError(''); try { const results = await Promise.allSettled([api('/rooms'), api('/posts'), api('/me'), api('/conversations')]); const [r, p, me, c] = results; if (r.status === 'fulfilled') setRooms(r.value); if (p.status === 'fulfilled') setPosts(p.value); if (me.status === 'fulfilled') setUser(me.value); if (c.status === 'fulfilled') setConversations(c.value); const failed = results.find(x => x.status === 'rejected') as PromiseRejectedResult | undefined; if (failed) setError(failed.reason?.message || 'Some content didn’t load. Tap Refresh to try again.'); } catch (e: any) { setError(e.message); } finally { setLoading(false); } }, [api, token]);
+  useEffect(() => { AsyncStorage.getItem('voice-fx').then(v => { if (v) setVoiceFx(v); }).catch(() => {}); }, []);
   useEffect(() => { AsyncStorage.getItem('melo-session').then(v => { if (v) { try { const data = JSON.parse(v); setToken(data.token); setUser(data.user); } catch {} } }).finally(() => setHydrated(true)); }, []);
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { if (token) api('/gifts').then(rememberGifts).catch(() => {}); }, [token]);
@@ -52,7 +54,7 @@ export function useAppState() {
     client.on('wallet:updated', (w: Item) => { setUser(prev => prev ? { ...prev, ...w } : prev); setWallet(prev => prev ? { ...prev, ...w } : prev); });
     client.on('room:seat-invite', setSeatInvite); client.on('gift:broadcast', (t: Item) => showBroadcast(t));
     client.on('gift:sent', (t: Item) => { showGift(t); setGiftEvent({ ...t, key: `${t.id}-${Date.now()}` }); }); client.on('room:queue', (q: Item[]) => setQueue(q)); client.on('room:lucky-bag', () => setNotice('A lucky bag just dropped. Grab your share!'));
-    client.on('game:updated', (g: Item) => setGame(prev => prev?.id === g.id ? g : prev)); client.on('notification', (n: Item) => { setNotifUnread(x => x + 1); if (n.type !== 'visit') setNotice(n.text); }); client.on('room:entrance', (e: Item) => setEntrance({ ...e, key: `${e.user?.id}-${Date.now()}` }));
+    client.on('game:updated', (g: Item) => setGame(prev => prev?.id === g.id ? g : prev)); client.on('notification', (n: Item) => { setNotifUnread(x => x + 1); if (n.type !== 'visit') setNotice(n.text); }); client.on('room:reaction', (e: Item) => { setReactions(prev => ({ ...prev, [e.userId]: { emoji: e.emoji, key: e.key } })); setTimeout(() => setReactions(prev => prev[e.userId]?.key === e.key ? (({ [e.userId]: _, ...rest }) => rest)(prev) : prev), 3000); }); client.on('room:entry-gift-sent', (e: Item) => setNotice(`${e.from?.name} sent ${e.to?.name} ${e.quantity > 1 ? e.quantity + ' × ' : ''}${e.giftName} entry gift`)); client.on('room:entrance', (e: Item) => setEntrance({ ...e, key: `${e.user?.id}-${Date.now()}` }));
     client.on('pk:updated', () => setNotice('The PK battle score changed.'));
     return () => { client.disconnect(); socket.current = null; };
   }, [token, retry]);
@@ -89,7 +91,14 @@ export function useAppState() {
   const sendMessage = () => act(async () => { if (!text.trim()) return; const m = await api(page === 'dm' ? `/users/${dm!.id}/messages` : `/rooms/${room!.id}/messages`, 'POST', { text }); setMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m]); setText(''); });
   const seatAction = (index: number, action: string) => act(async () => { await api(`/rooms/${room!.id}/seats/${index}`, 'POST', { action }); setRoom(await api(`/rooms/${room!.id}`)); });
   const openProfile = (id: string) => act(async () => { setProfile(await api(`/users/${id}`)); setDescription(''); navigate('user'); });
-  const joinAudio = () => act(async () => { if (audioConnected) { await stopAudio(); return; } const credentials = await api(`/rooms/${room!.id}/rtc-token`, 'POST', {}); audioRef.current = await connectAudio(credentials.url, credentials.token, () => { audioRef.current = null; setAudioConnected(false); setMicOn(false); }); setAudioConnected(true); setNotice('Audio connected. Your mic is off.'); });
+  const joinAudio = () => act(async () => { if (audioConnected) { await stopAudio(); return; } const credentials = await api(`/rooms/${room!.id}/rtc-token`, 'POST', {}); audioRef.current = await connectAudio(credentials.url, credentials.token, () => { audioRef.current = null; setAudioConnected(false); setMicOn(false); setCamOn(false); setVideoTracks({}); }, setVideoTracks); setAudioConnected(true); audioRef.current?.setVoice(voiceFx).catch(() => {}); setNotice('Audio connected. Your mic is off.'); });
+  const toggleCamera = () => act(async () => {
+    if (!currentSeat) throw new Error('Take a seat first to go live on camera.');
+    if (camOn) { await audioRef.current?.setCamera(false).catch(() => {}); setCamOn(false); return; }
+    if (!audioRef.current) { const credentials = await api(`/rooms/${room!.id}/rtc-token`, 'POST', {}); audioRef.current = await connectAudio(credentials.url, credentials.token, () => { audioRef.current = null; setAudioConnected(false); setMicOn(false); setCamOn(false); setVideoTracks({}); }, setVideoTracks); setAudioConnected(true); audioRef.current?.setVoice(voiceFx).catch(() => {}); }
+    await audioRef.current!.setCamera(true); await api(`/rooms/${room!.id}/camera`, 'POST', { on: true }); setCamOn(true, room!.id); setNotice('You are live on camera.');
+  });
+  const chooseVoice = (fx: string) => act(async () => { setVoiceFx(fx); AsyncStorage.setItem('voice-fx', fx).catch(() => {}); await audioRef.current?.setVoice(fx); });
   const toggleMic = () => act(async () => { if (!currentSeat || currentSeat.muted) throw new Error('Take an open seat first. If the host has muted your seat, you can’t speak.'); if (!audioRef.current) throw new Error('Connect to live audio first.'); await audioRef.current.setMicrophone(!micOn); setMicOn(!micOn); });
   const goHome = () => { navigate(''); setDm(null); };
   const featureButtons: { name: string; note: string; key: string; icon: MIcon; colors: [string, string] }[] = [{ name: 'Rankings', note: 'Top gifters', key: 'leaderboard', icon: 'crown', colors: ['#FFB21C', '#FF6A00'] }, { name: 'Events', note: 'This week', key: 'events', icon: 'calendar-star', colors: ['#FF2E74', '#C026D3'] }, { name: 'Families', note: 'Find your gang', key: 'families', icon: 'account-group', colors: ['#8B3DFF', '#3D7BFF'] }, { name: 'Rewards', note: 'Free coins', key: 'tasks', icon: 'gift', colors: ['#00B89C', '#0EA5E9'] }];
@@ -103,8 +112,8 @@ export function useAppState() {
   const scrollRef = useRef<ScrollView>(null);
   const chatRef = useRef<ScrollView>(null);
   useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [page, tab]);
-  const [homeTab, setHomeTab] = useState('Live'); const [exploreTab, setExploreTab] = useState('Square'); const [meTab, setMeTab] = useState('About me');
-  const [people, setPeople] = useState<Item[]>([]); const [sheet, setSheet] = useState<'' | 'gift' | 'more' | 'theme'>('');
+  const [homeTab, setHomeTab] = useState('Live'); const [exploreTab, setExploreTab] = useState('Moments'); const [meTab, setMeTab] = useState('About me');
+  const [people, setPeople] = useState<Item[]>([]); const [sheet, setSheet] = useState<'' | 'gift' | 'more' | 'theme' | 'members' | 'emoji' | 'voice'>('');
   const [showRoomTasks, setShowRoomTasks] = useState(false);
   const [roomProfile, setRoomProfile] = useState<string | null>(null); const [seatMenu, setSeatMenu] = useState<Item | null>(null); const [inviting, setInviting] = useState(false); const [seatInvite, setSeatInvite] = useState<Item | null>(null);
   const [honor, setHonor] = useState<Item[]>([]); const [visitors, setVisitors] = useState<Item[]>([]); const [peopleQ, setPeopleQ] = useState(''); const [found, setFound] = useState<Item[]>([]); const [burst, setBurst] = useState<Item | null>(null); const [pickColor, setPickColor] = useState<string | null>(null); const [unoHand, setUnoHand] = useState<Item>({ cards: [], playable: [] });
@@ -137,7 +146,7 @@ export function useAppState() {
   useEffect(() => { if (!peopleQ.trim()) { setFound([]); return; } const t = setTimeout(() => api('/people/search?q=' + encodeURIComponent(peopleQ.trim())).then(setFound).catch(() => {}), 350); return () => clearTimeout(t); }, [peopleQ]);
   useEffect(() => { if (page !== 'game' || game?.type !== 'uno' || game.status === 'waiting' || !game.playerIds?.includes(user?.id)) return; api(`/games/${game.id}/uno-hand`).then(setUnoHand).catch(() => {}); }, [page, game?.id, game?.turn, game?.top?.id, game?.phase, JSON.stringify(game?.counts || {})]);
   useEffect(() => { if (banner) setBurst({ ...banner, key: 'b' + banner.key }); }, [banner?.key]);
-  useEffect(() => { if (!entrance || entrance.roomId !== room?.id || entrance.user?.id === user?.id) return; setEntryShow(entrance); entryX.setValue(-520); Animated.sequence([Animated.timing(entryX, { toValue: 0, duration: 500, easing: Easing.out(Easing.back(1.1)), useNativeDriver: Platform.OS !== 'web' }), Animated.delay(2400), Animated.timing(entryX, { toValue: 520, duration: 400, useNativeDriver: Platform.OS !== 'web' })]).start(() => setEntryShow(x => x?.key === entrance.key ? null : x)); }, [entrance?.key]);
+  useEffect(() => { if (!entrance || entrance.roomId !== room?.id || (entrance.user?.id === user?.id && !entrance.entryGift) || entryShown.current === entrance.key) return; entryShown.current = entrance.key; setEntryShow(entrance); if (entrance.entryGift) return; entryX.setValue(-520); Animated.sequence([Animated.timing(entryX, { toValue: 0, duration: 500, easing: Easing.out(Easing.back(1.1)), useNativeDriver: Platform.OS !== 'web' }), Animated.delay(2400), Animated.timing(entryX, { toValue: 520, duration: 400, useNativeDriver: Platform.OS !== 'web' })]).start(() => setEntryShow(x => x?.key === entrance.key ? null : x)); }, [entrance?.key, room?.id]);
   useEffect(() => { if (!banner) return; bannerX.setValue(500); Animated.sequence([Animated.timing(bannerX, { toValue: 0, duration: 450, easing: Easing.out(Easing.back(1.2)), useNativeDriver: Platform.OS !== 'web' }), Animated.delay(2600), Animated.timing(bannerX, { toValue: -520, duration: 400, useNativeDriver: Platform.OS !== 'web' })]).start(() => setBanner(x => x?.key === banner.key ? null : x)); }, [banner?.key]);
   useEffect(() => { if (page === 'room') setTimeout(() => chatRef.current?.scrollToEnd({ animated: true }), 150); }, [messages.length, page]);
   useEffect(() => { const t = setInterval(() => setSlide(x => (x + 1) % 3), 4500); return () => clearInterval(t); }, []);
@@ -148,10 +157,10 @@ export function useAppState() {
     setConversations, wallet, setWallet, q, setQ, category, setCategory, notice, setNotice, error, setError, busy,
     setBusy, loading, setLoading, connected, setConnected, retry, setRetry, socket, bags, setBags, bagTotal,
     setBagTotal, bagCount, setBagCount, queue, setQueue, password, setPassword, name, setName, text, setText,
-    title, setTitle, description, setDescription, formCategory, setFormCategory, giftFromDm, setGiftFromDm,
-    wallUser, setWallUser, recipient, setRecipient, profile, setProfile, comments, setComments, post, setPost, audioRef, audioConnected,
+    title, setTitle, description, setDescription, formCategory, setFormCategory, roomMode, setRoomMode, giftFromDm, setGiftFromDm,
+    wallUser, setWallUser, recipient, setRecipient, profile, setProfile, comments, setComments, post, setPost, audioRef, audioConnected, videoTracks, camOn, toggleCamera,
     setAudioConnected, micOn, setMicOn, game, setGame, battle, setBattle, pendingRoom, setPendingRoom, giftEvent,
-    setGiftEvent, entrance, setEntrance, notifs, setNotifs, notifUnread, setNotifUnread, activeChat, stopAudio,
+    setGiftEvent, entrance, setEntrance, reactions, dmEmoji, setDmEmoji, postMedia, setPostMedia, voiceFx, chooseVoice, notifs, setNotifs, notifUnread, setNotifUnread, activeChat, stopAudio,
     api, act, refresh, currentSeat, navigate, loadCatalog, openWallet, enterRoom, leaveRoom, openDm, sendMessage,
     openLudo, quickLudo, ludoConfirm, setLudoConfirm, forceLeaveRoom, leaveLudoSeat, showLudoGuide, dismissLudoGuide,
     seatAction, openProfile, joinAudio, toggleMic, goHome, featureButtons, filteredRooms, back, scrollRef, chatRef,

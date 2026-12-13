@@ -4,7 +4,7 @@ import type { AppCtx } from '../state/context';
 import { renderJoinLocked, renderRoomSettings, renderPk, renderCreateRoom, renderQueue, renderLucky } from './RoomPages';
 import { renderGameLounge, renderLudoGame, renderUnoGame, renderOtherGame } from './GamePages';
 import { renderDm, renderComments, renderNotifications, renderVisitors, renderStrangers } from './ChatPages';
-import { renderWallet, renderGifts, renderGiftWall, renderVip, renderSettings } from './AccountPages';
+import { renderWallet, renderGifts, renderGiftWall, renderPremiumGifts, renderVip, renderSettings } from './AccountPages';
 import { renderFamilies, renderEvents, renderTasks, renderLeaderboard, renderStore } from './CatalogPages';
 import { renderLudoSetup, renderLudoProps, renderLeaveGameDialog } from './LudoCoinPages';
 import { renderLudoMatch } from './LudoMatch';
@@ -31,6 +31,7 @@ export function renderDetail(ctx: AppCtx) {
   if (page === 'wallet') detail = renderWallet(ctx);
   if (page === 'gifts') detail = renderGifts(ctx);
   if (page === 'gift-wall') detail = renderGiftWall(ctx);
+  if (page === 'premium-gifts' || page === 'entry-gifts') detail = renderPremiumGifts(ctx);
   if (page === 'families') detail = renderFamilies(ctx);
   if (page === 'events') detail = renderEvents(ctx);
   if (page === 'tasks') detail = renderTasks(ctx);

@@ -38,7 +38,8 @@
           "cameraPermission": "Party App needs the camera so you can take a profile picture."
         }
       ],
-      "@giphy/react-native-sdk"
+      "@giphy/react-native-sdk",
+      "expo-video"
     ],
     "extra": {
       "eas": {
