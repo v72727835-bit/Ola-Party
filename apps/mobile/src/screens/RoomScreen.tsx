@@ -9,6 +9,7 @@ import { registerGiftTarget, showGift } from '../gifts/giftBus';
 import { THEMES, c, frameColors } from '../theme';
 import { firstName, shortId } from '../utils';
 import GiftDrawer from '../../GiftDrawer';
+import EntryShow from '../gifts/EntryShow';
 import RoomTasks from '../../RoomTasks';
 import RoomProfile from '../../RoomProfile';
 import type { AppCtx } from '../state/context';
@@ -16,7 +17,7 @@ import { LudoAnnouncement, renderRoomLudo } from './LudoEntry';
 
 export function renderRoom(ctx: AppCtx) {
   const {
-    act, api, audioConnected, banner, bannerX, burst, chatRef, currentSeat, entryShow, entryX, error, following,
+    act, api, audioConnected, banner, bannerX, burst, chatRef, currentSeat, entryShow, setEntryShow, entryX, error, following,
     insets, inviting, isMod, openLudo, joinAudio, joinedAt, leaveRoom, loadCatalog, messages, micOn, navigate, notice,
     openGifts, openProfile, openWallet, recipient, refresh, room, roomProfile, seatAction, seatInvite, seatMenu,
     seatedIds, sendMessage, setBags, setBattle, setDescription, setError, setGiftEvent, setInviting, setNotice,
@@ -76,7 +77,8 @@ export function renderRoom(ctx: AppCtx) {
     {sheet !== '' && <Pressable style={s.scrim} onPress={() => setSheet('')} />}
     {sheet === 'more' && <View style={[s.sheet, { paddingBottom: insets.bottom + 18 }]}><View style={s.grabber} /><Text style={s.sheetTitle}>Room tools</Text><View style={s.toolGrid}>{roomTools.map(x => <Pressable key={x.t} style={s.toolItem} onPress={x.fn}><LinearGradient colors={x.col} style={s.toolIcon}><Ionicons name={x.i} size={24} color="white" /></LinearGradient><Text style={s.toolLabel}>{x.t}</Text></Pressable>)}</View></View>}
     {sheet === 'theme' && <View style={[s.sheet, { paddingBottom: insets.bottom + 18 }]}><View style={s.grabber} /><Text style={s.sheetTitle}>Room theme</Text><View style={s.toolGrid}>{Object.entries(THEMES).map(([k, t]) => <Pressable key={k} style={s.toolItem} onPress={() => { setSheet(''); act(async () => { setRoom(await api(`/rooms/${room.id}/theme`, 'POST', { theme: k })); }); }}><LinearGradient colors={t.colors} style={[s.themeSwatch, (room.theme || 'galaxy') === k && { borderColor: 'white' }]} /><Text style={s.toolLabel}>{t.name}</Text></Pressable>)}</View></View>}
-    {entryShow && <Animated.View pointerEvents="none" style={[s.entryWrap, { transform: [{ translateX: entryX }] }]}><LinearGradient colors={entryShow.entrance === 'entrance-rocket' ? ['#3D7BFF', '#8B3DFF'] : entryShow.entrance === 'entrance-confetti' ? ['#FF9F1C', '#FF2E74'] : ['#FFFFFF33', '#FFFFFF14']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.entryInner}><Photo uri={entryShow.user?.photo} name={entryShow.user?.name} size={34} /><Text style={s.entryText} numberOfLines={1}>{entryShow.user?.name} joined the room</Text>{entryShow.entrance && <MaterialCommunityIcons name={entryShow.entrance === 'entrance-rocket' ? 'rocket-launch' : 'party-popper'} size={22} color="white" />}</LinearGradient></Animated.View>}
+    {entryShow?.entryGift && <EntryShow key={entryShow.key} event={entryShow} onDone={() => setEntryShow((x: any) => x?.key === entryShow.key ? null : x)} />}
+    {entryShow && !entryShow.entryGift && <Animated.View pointerEvents="none" style={[s.entryWrap, { transform: [{ translateX: entryX }] }]}><LinearGradient colors={entryShow.entrance === 'entrance-rocket' ? ['#3D7BFF', '#8B3DFF'] : entryShow.entrance === 'entrance-confetti' ? ['#FF9F1C', '#FF2E74'] : ['#FFFFFF33', '#FFFFFF14']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.entryInner}><Photo uri={entryShow.user?.photo} name={entryShow.user?.name} size={34} /><Text style={s.entryText} numberOfLines={1}>{entryShow.user?.name} joined the room</Text>{entryShow.entrance && <MaterialCommunityIcons name={entryShow.entrance === 'entrance-rocket' ? 'rocket-launch' : 'party-popper'} size={22} color="white" />}</LinearGradient></Animated.View>}
     {sheet === 'gift' && <GiftDrawer api={api} user={user!} roomId={room.id} initialRecipient={recipient} members={(room.members || []).filter((id: string) => id !== user?.id).map(who)} bottom={insets.bottom} onClose={() => setSheet('')} onWallet={openWallet} onSent={t => { showGift(t); setGiftEvent({ ...t, key: t.id + Date.now() }); refresh(); }} />}
     {showRoomTasks && <RoomTasks api={api} roomId={room.id} onClose={() => setShowRoomTasks(false)} onInvite={shareRoom} onRefresh={refresh} />}
     {roomProfile && <RoomProfile id={roomProfile} api={api} selfId={user!.id} hostId={room.ownerId} followed={following.includes(roomProfile)} bottom={insets.bottom} onClose={() => setRoomProfile(null)} onFollow={() => toggleFollow(roomProfile)} onGift={() => { setRecipient(roomProfile); setRoomProfile(null); setSheet('gift'); }} onFullProfile={() => { const id = roomProfile; setRoomProfile(null); openProfile(id); }} onGiftWall={() => { const id = roomProfile; setRoomProfile(null); ctx.setWallUser(id); ctx.navigate('gift-wall'); }} onLeave={() => { setRoomProfile(null); if (currentSeat) seatAction(currentSeat.index, 'leave'); }} onMic={() => { setRoomProfile(null); toggleMic(); }} />}
