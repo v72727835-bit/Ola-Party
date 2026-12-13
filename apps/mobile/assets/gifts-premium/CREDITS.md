@@ -205,3 +205,15 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | elf-magic-book | Elf Magic Book (Classic), Figma AI |
 | flower-envelope | Flower Envelope (Activity), Figma AI |
 | flying-cupid-arrow | Flying Cupid Arrow (Flying), Figma AI |
+| golden-pinnacle | Golden Pinnacle (Activity), Figma AI |
+| heart-of-beach | Heart of Beach (Relationship), Figma AI |
+| heart-to-heart | Heart to Heart (Relationship), Figma AI |
+| keyboard-cat | Keyboard Cat (Filters), Figma AI |
+| love-bouquet | Love Bouquet (Relationship), Figma AI |
+| love-umbrella | Love Umbrella (Relationship), Figma AI |
+| magic-blue-crystal | Magic Blue Crystal (Surprise Gift), Figma AI |
+| magic-cube | Magic Cube (Classic), Figma AI |
+| magic-wheel | Magic Wheel (Activity), Figma AI |
+| marry-me | Marry Me (Classic), Figma AI |
+| neon-groove | Neon Groove (Classic), Figma AI |
+| photograph | Photograph (Relationship), Figma AI |

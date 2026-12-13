@@ -200,93 +200,21 @@
   "custom-royal-frame",
   "elf-magic-book",
   "flower-envelope",
-  "flying-cupid-arrow"
+  "flying-cupid-arrow",
+  "golden-pinnacle",
+  "heart-of-beach",
+  "heart-to-heart",
+  "keyboard-cat",
+  "love-bouquet",
+  "love-umbrella",
+  "magic-blue-crystal",
+  "magic-cube",
+  "magic-wheel",
+  "marry-me",
+  "neon-groove",
+  "photograph"
  ],
  "todo": [
-  {
-   "id": "golden-pinnacle",
-   "name": "Golden Pinnacle",
-   "category": "Activity",
-   "cost": 10,
-   "subject": "the gift \"Golden Pinnacle\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "heart-of-beach",
-   "name": "Heart of Beach",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Heart of Beach\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "heart-to-heart",
-   "name": "Heart to Heart",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Heart to Heart\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "keyboard-cat",
-   "name": "Keyboard Cat",
-   "category": "Filters",
-   "cost": 10,
-   "subject": "the gift \"Keyboard Cat\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-bouquet",
-   "name": "Love Bouquet",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Love Bouquet\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-umbrella",
-   "name": "Love Umbrella",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Love Umbrella\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-blue-crystal",
-   "name": "Magic Blue Crystal",
-   "category": "Surprise Gift",
-   "cost": 10,
-   "subject": "the gift \"Magic Blue Crystal\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-cube",
-   "name": "Magic Cube",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Magic Cube\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-wheel",
-   "name": "Magic Wheel",
-   "category": "Activity",
-   "cost": 10,
-   "subject": "the gift \"Magic Wheel\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "marry-me",
-   "name": "Marry Me",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Marry Me\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "neon-groove",
-   "name": "Neon Groove",
-   "category": "Classic",
-   "cost": 10,
-   "subject": "the gift \"Neon Groove\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "photograph",
-   "name": "Photograph",
-   "category": "Relationship",
-   "cost": 10,
-   "subject": "the gift \"Photograph\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "romantic-album",
    "name": "Romantic Album",
