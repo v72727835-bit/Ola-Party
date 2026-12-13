@@ -1,5 +1,5 @@
 import Constants from 'expo-constants';
-export type AudioConnection = { disconnect: () => Promise<void>; setMicrophone: (enabled: boolean) => Promise<void> };
+export type AudioConnection = { disconnect: () => Promise<void>; setMicrophone: (enabled: boolean) => Promise<void>; setVoice: (fx: string) => Promise<void> };
 let registered = false;
 export async function connectAudio(url: string, token: string, onDisconnected: () => void): Promise<AudioConnection> {
   if (Constants.executionEnvironment === 'storeClient') throw new Error('Live audio needs the Party App development build; Expo Go does not include WebRTC. Run an Android/iOS development build or use the web preview.');
@@ -16,5 +16,6 @@ export async function connectAudio(url: string, token: string, onDisconnected: (
   return {
     disconnect: async () => { await room.disconnect(); await cleanup(); },
     setMicrophone: async enabled => { await room.localParticipant.setMicrophoneEnabled(enabled); },
+    setVoice: async () => {},
   };
 }
