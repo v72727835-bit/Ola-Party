@@ -176,93 +176,21 @@
   "fantasy-castle",
   "go-to-the-stars",
   "gold-key",
-  "magic-carpet"
+  "magic-carpet",
+  "magic-golden-crystal",
+  "motor-boat",
+  "paper-plane-bouquet",
+  "pink-birds",
+  "pink-ice-cream",
+  "musical-beats",
+  "pink-wedding",
+  "romantic-gift-planet",
+  "romantic-mask",
+  "rose-cake",
+  "ship-of-friends",
+  "star-frame"
  ],
  "todo": [
-  {
-   "id": "magic-golden-crystal",
-   "name": "Magic Golden Crystal",
-   "category": "Surprise Gift",
-   "cost": 20,
-   "subject": "the gift \"Magic Golden Crystal\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "motor-boat",
-   "name": "Motor Boat",
-   "category": "Classic",
-   "cost": 20,
-   "subject": "the gift \"Motor Boat\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "musical-beats",
-   "name": "Musical Beats",
-   "category": "Flying",
-   "cost": 20,
-   "subject": "the gift \"Musical Beats\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "paper-plane-bouquet",
-   "name": "Paper Plane Bouquet",
-   "category": "Activity",
-   "cost": 20,
-   "subject": "the gift \"Paper Plane Bouquet\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-birds",
-   "name": "Pink Birds",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Pink Birds\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-ice-cream",
-   "name": "Pink Ice Cream",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Pink Ice Cream\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-wedding",
-   "name": "Pink Wedding",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Pink Wedding\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "romantic-gift-planet",
-   "name": "Romantic Gift Planet",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Romantic Gift Planet\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "romantic-mask",
-   "name": "Romantic Mask",
-   "category": "Classic",
-   "cost": 20,
-   "subject": "the gift \"Romantic Mask\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rose-cake",
-   "name": "Rose Cake",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Rose Cake\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "ship-of-friends",
-   "name": "Ship of Friends",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Ship of Friends\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "star-frame",
-   "name": "Star Frame",
-   "category": "Ultra Star",
-   "cost": 20,
-   "subject": "the gift \"Star Frame\" (ultra star gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "starlit-ring",
    "name": "Starlit Ring",

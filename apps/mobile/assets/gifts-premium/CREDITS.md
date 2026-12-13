@@ -181,3 +181,15 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | go-to-the-stars | Go to the Stars (Relationship), Figma AI |
 | gold-key | Gold Key (Surprise Gift), Figma AI |
 | magic-carpet | Magic Carpet (Classic), Figma AI |
+| magic-golden-crystal | Magic Golden Crystal (Surprise Gift), Figma AI |
+| motor-boat | Motor Boat (Classic), Figma AI |
+| paper-plane-bouquet | Paper Plane Bouquet (Activity), Figma AI |
+| pink-birds | Pink Birds (Relationship), Figma AI |
+| pink-ice-cream | Pink Ice Cream (Relationship), Figma AI |
+| musical-beats | Musical Beats (Flying), Figma AI |
+| pink-wedding | Pink Wedding (Relationship), Figma AI |
+| romantic-gift-planet | Romantic Gift Planet (Relationship), Figma AI |
+| romantic-mask | Romantic Mask (Classic), Figma AI |
+| rose-cake | Rose Cake (Relationship), Figma AI |
+| ship-of-friends | Ship of Friends (Relationship), Figma AI |
+| star-frame | Star Frame (Ultra Star), Figma AI |
