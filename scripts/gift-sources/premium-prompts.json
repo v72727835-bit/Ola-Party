@@ -152,128 +152,26 @@
   "go-to-the-future",
   "golden-signature",
   "heart",
-  "heart-lunch-box"
+  "heart-lunch-box",
+  "heart-planet",
+  "love-pigeon",
+  "magic-gift-box",
+  "magic-purple-crystal",
+  "magical-fairy",
+  "necklace",
+  "normal-golden-box",
+  "ocean-of-love",
+  "rain-fan-cat",
+  "romantic-opening",
+  "romantic-rose",
+  "rose-music-box",
+  "sofa",
+  "super-sports-car",
+  "big-mouth-cat",
+  "birthday-filter",
+  "bubble-camera"
  ],
  "todo": [
-  {
-   "id": "heart-planet",
-   "name": "Heart Planet",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Heart Planet\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-pigeon",
-   "name": "Love Pigeon",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Love Pigeon\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-gift-box",
-   "name": "Magic Gift Box",
-   "category": "Activity",
-   "cost": 50,
-   "subject": "the gift \"Magic Gift Box\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-purple-crystal",
-   "name": "Magic Purple Crystal",
-   "category": "Surprise Gift",
-   "cost": 50,
-   "subject": "the gift \"Magic Purple Crystal\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magical-fairy",
-   "name": "Magical Fairy",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Magical Fairy\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "necklace",
-   "name": "Necklace",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Necklace\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "normal-golden-box",
-   "name": "Normal Golden Box",
-   "category": "Surprise Gift",
-   "cost": 50,
-   "subject": "the gift \"Normal Golden Box\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "ocean-of-love",
-   "name": "Ocean of Love",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Ocean of Love\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rain-fan-cat",
-   "name": "Rain Fan Cat",
-   "category": "Filters",
-   "cost": 50,
-   "subject": "the gift \"Rain Fan Cat\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "romantic-opening",
-   "name": "Romantic Opening",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Romantic Opening\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "romantic-rose",
-   "name": "Romantic Rose",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Romantic Rose\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rose-music-box",
-   "name": "Rose Music Box",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Rose Music Box\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sofa",
-   "name": "Sofa",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Sofa\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "super-sports-car",
-   "name": "Super Sports Car",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Super Sports Car\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "big-mouth-cat",
-   "name": "Big Mouth Cat",
-   "category": "Filters",
-   "cost": 20,
-   "subject": "the gift \"Big Mouth Cat\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "birthday-filter",
-   "name": "Birthday Filter",
-   "category": "Filters",
-   "cost": 20,
-   "subject": "the gift \"Birthday Filter\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "bubble-camera",
-   "name": "Bubble Camera",
-   "category": "Classic",
-   "cost": 20,
-   "subject": "the gift \"Bubble Camera\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "carousel-love",
    "name": "Carousel Love",

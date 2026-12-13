@@ -157,3 +157,20 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | golden-signature | Golden Signature (Ultra Star), Figma AI |
 | heart | Heart (Classic), Figma AI |
 | heart-lunch-box | Heart Lunch Box (Relationship), Figma AI |
+| heart-planet | Heart Planet (Relationship), Figma AI |
+| love-pigeon | Love Pigeon (Relationship), Figma AI |
+| magic-gift-box | Magic Gift Box (Activity), Figma AI |
+| magic-purple-crystal | Magic Purple Crystal (Surprise Gift), Figma AI |
+| magical-fairy | Magical Fairy (Relationship), Figma AI |
+| necklace | Necklace (Classic), Figma AI |
+| normal-golden-box | Normal Golden Box (Surprise Gift), Figma AI |
+| ocean-of-love | Ocean of Love (Relationship), Figma AI |
+| rain-fan-cat | Rain Fan Cat (Filters), Figma AI |
+| romantic-opening | Romantic Opening (Relationship), Figma AI |
+| romantic-rose | Romantic Rose (Relationship), Figma AI |
+| rose-music-box | Rose Music Box (Relationship), Figma AI |
+| sofa | Sofa (Classic), Figma AI |
+| super-sports-car | Super Sports Car (Classic), Figma AI |
+| big-mouth-cat | Big Mouth Cat (Filters), Figma AI |
+| birthday-filter | Birthday Filter (Filters), Figma AI |
+| bubble-camera | Bubble Camera (Classic), Figma AI |
