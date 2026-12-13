@@ -55,3 +55,9 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | pink-crown | Pink Crown (Relationship), Figma AI |
 | pink-sword | Pink Sword (Relationship), Figma AI |
 | red-lips | Red Lips (Classic), Figma AI |
+| small-house | Small House (Classic), Figma AI |
+| sound-of-love | Sound of Love (Relationship), Figma AI |
+| warrior-holy-shield | Warrior Holy Shield (Privilege), Figma AI |
+| wedding-bells | Wedding Bells (Relationship), Figma AI |
+| vip-light-board | VIP Light Board (Privilege), Figma AI |
+| wing-of-defender | Wing of Defender (Classic), Figma AI |

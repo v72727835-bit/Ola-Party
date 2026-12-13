@@ -50,51 +50,15 @@
   "peacock",
   "pink-crown",
   "pink-sword",
-  "red-lips"
+  "red-lips",
+  "small-house",
+  "sound-of-love",
+  "warrior-holy-shield",
+  "wedding-bells",
+  "vip-light-board",
+  "wing-of-defender"
  ],
  "todo": [
-  {
-   "id": "small-house",
-   "name": "Small House",
-   "category": "Classic",
-   "cost": 1000,
-   "subject": "the gift \"Small House\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sound-of-love",
-   "name": "Sound of Love",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Sound of Love\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "vip-light-board",
-   "name": "VIP Light Board",
-   "category": "Privilege",
-   "cost": 1000,
-   "subject": "the gift \"VIP Light Board\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "warrior-holy-shield",
-   "name": "Warrior Holy Shield",
-   "category": "Privilege",
-   "cost": 1000,
-   "subject": "the gift \"Warrior Holy Shield\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "wedding-bells",
-   "name": "Wedding Bells",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Wedding Bells\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "wing-of-defender",
-   "name": "Wing of Defender",
-   "category": "Classic",
-   "cost": 1000,
-   "subject": "the gift \"Wing of Defender\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "woodland-champion",
    "name": "Woodland Champion",

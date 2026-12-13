@@ -52,4 +52,10 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'pink-crown': require('./assets/gifts-premium/pink-crown.webp'),
   'pink-sword': require('./assets/gifts-premium/pink-sword.webp'),
   'red-lips': require('./assets/gifts-premium/red-lips.webp'),
+  'small-house': require('./assets/gifts-premium/small-house.webp'),
+  'sound-of-love': require('./assets/gifts-premium/sound-of-love.webp'),
+  'warrior-holy-shield': require('./assets/gifts-premium/warrior-holy-shield.webp'),
+  'wedding-bells': require('./assets/gifts-premium/wedding-bells.webp'),
+  'vip-light-board': require('./assets/gifts-premium/vip-light-board.webp'),
+  'wing-of-defender': require('./assets/gifts-premium/wing-of-defender.webp'),
 };
