@@ -7,7 +7,9 @@
   "golden-sky-palace",
   "fata-morgana",
   "vip-night",
-  "vip-mount"
+  "vip-mount",
+  "accompany",
+  "confession-balloon"
  ],
  "todo": [
   {
@@ -25,25 +27,11 @@
    "subject": "an armoured warrior king riding a huge fire-breathing red and gold dragon with spread wings"
   },
   {
-   "id": "accompany",
-   "name": "Accompany",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Accompany\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
    "id": "bronze-key",
    "name": "Bronze Key",
    "category": "Surprise Gift",
    "cost": 2000,
    "subject": "the gift \"Bronze Key\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "confession-balloon",
-   "name": "Confession Balloon",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Confession Balloon\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
   },
   {
    "id": "crowning-king",
