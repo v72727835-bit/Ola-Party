@@ -5,16 +5,10 @@
   "fantasy-wagon",
   "magic-lamp",
   "golden-sky-palace",
-  "fata-morgana"
+  "fata-morgana",
+  "vip-night"
  ],
  "todo": [
-  {
-   "id": "vip-night",
-   "name": "VIP Night",
-   "category": "Privilege",
-   "cost": 10000,
-   "subject": "an elegant couple in black tuxedo and sparkling red evening gown dancing on a golden VIP stage under a crystal chandelier"
-  },
   {
    "id": "beach-house",
    "name": "Beach House",
