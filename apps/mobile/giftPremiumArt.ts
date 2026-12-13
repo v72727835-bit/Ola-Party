@@ -147,4 +147,11 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'champion-frame': require('./assets/gifts-premium/champion-frame.webp'),
   'crystal-ball': require('./assets/gifts-premium/crystal-ball.webp'),
   'crystal-key': require('./assets/gifts-premium/crystal-key.webp'),
+  'floral-gift-box': require('./assets/gifts-premium/floral-gift-box.webp'),
+  'flowers-for-you': require('./assets/gifts-premium/flowers-for-you.webp'),
+  'flying': require('./assets/gifts-premium/flying.webp'),
+  'go-to-the-future': require('./assets/gifts-premium/go-to-the-future.webp'),
+  'golden-signature': require('./assets/gifts-premium/golden-signature.webp'),
+  'heart': require('./assets/gifts-premium/heart.webp'),
+  'heart-lunch-box': require('./assets/gifts-premium/heart-lunch-box.webp'),
 };

@@ -150,3 +150,10 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | champion-frame | Champion Frame (Fame), Figma AI |
 | crystal-ball | Crystal Ball (Relationship), Figma AI |
 | crystal-key | Crystal Key (Surprise Gift), Figma AI |
+| floral-gift-box | Floral Gift Box (Activity), Figma AI |
+| flowers-for-you | Flowers for You (Filters), Figma AI |
+| flying | Flying (Flying), Figma AI |
+| go-to-the-future | Go to the Future (Relationship), Figma AI |
+| golden-signature | Golden Signature (Ultra Star), Figma AI |
+| heart | Heart (Classic), Figma AI |
+| heart-lunch-box | Heart Lunch Box (Relationship), Figma AI |

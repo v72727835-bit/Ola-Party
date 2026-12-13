@@ -145,58 +145,16 @@
   "carousel",
   "champion-frame",
   "crystal-ball",
-  "crystal-key"
+  "crystal-key",
+  "floral-gift-box",
+  "flowers-for-you",
+  "flying",
+  "go-to-the-future",
+  "golden-signature",
+  "heart",
+  "heart-lunch-box"
  ],
  "todo": [
-  {
-   "id": "floral-gift-box",
-   "name": "Floral Gift Box",
-   "category": "Activity",
-   "cost": 50,
-   "subject": "the gift \"Floral Gift Box\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "flowers-for-you",
-   "name": "Flowers for You",
-   "category": "Filters",
-   "cost": 50,
-   "subject": "the gift \"Flowers for You\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "flying",
-   "name": "Flying",
-   "category": "Flying",
-   "cost": 50,
-   "subject": "the gift \"Flying\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "go-to-the-future",
-   "name": "Go to the Future",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Go to the Future\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "golden-signature",
-   "name": "Golden Signature",
-   "category": "Ultra Star",
-   "cost": 50,
-   "subject": "the gift \"Golden Signature\" (ultra star gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "heart",
-   "name": "Heart",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Heart\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "heart-lunch-box",
-   "name": "Heart Lunch Box",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Heart Lunch Box\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "heart-planet",
    "name": "Heart Planet",
