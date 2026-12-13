@@ -27,7 +27,7 @@ export function useAppState() {
   const [giftFromDm, setGiftFromDm] = useState(false); const [wallUser, setWallUser] = useState(''); const [recipient, setRecipient] = useState(''); const [profile, setProfile] = useState<Item | null>(null); const [comments, setComments] = useState<Item[]>([]); const [post, setPost] = useState<Item | null>(null);
   const audioRef = useRef<AudioConnection | null>(null); const [audioConnected, setAudioConnected] = useState(false); const [micOn, setMicOn] = useState(false);
   const [game, setGame] = useState<Item | null>(null); const [battle, setBattle] = useState<Item | null>(null);
-  const [pendingRoom, setPendingRoom] = useState<Item | null>(null); const [giftEvent, setGiftEvent] = useState<Item | null>(null); const [entrance, setEntrance] = useState<Item | null>(null); const entryShown = useRef(''); const [notifs, setNotifs] = useState<Item[]>([]); const [notifUnread, setNotifUnread] = useState(0);
+  const [pendingRoom, setPendingRoom] = useState<Item | null>(null); const [giftEvent, setGiftEvent] = useState<Item | null>(null); const [entrance, setEntrance] = useState<Item | null>(null); const entryShown = useRef(''); const [dmEmoji, setDmEmoji] = useState(false); const [reactions, setReactions] = useState<Record<string, { emoji: string; key: string }>>({}); const [notifs, setNotifs] = useState<Item[]>([]); const [notifUnread, setNotifUnread] = useState(0);
   const activeChat = useRef<{ page: string; roomId?: string; peerId?: string; userId?: string }>({ page: '' });
 
   activeChat.current = { page, roomId: room?.id, peerId: dm?.id, userId: user?.id };
@@ -52,7 +52,7 @@ export function useAppState() {
     client.on('wallet:updated', (w: Item) => { setUser(prev => prev ? { ...prev, ...w } : prev); setWallet(prev => prev ? { ...prev, ...w } : prev); });
     client.on('room:seat-invite', setSeatInvite); client.on('gift:broadcast', (t: Item) => showBroadcast(t));
     client.on('gift:sent', (t: Item) => { showGift(t); setGiftEvent({ ...t, key: `${t.id}-${Date.now()}` }); }); client.on('room:queue', (q: Item[]) => setQueue(q)); client.on('room:lucky-bag', () => setNotice('A lucky bag just dropped. Grab your share!'));
-    client.on('game:updated', (g: Item) => setGame(prev => prev?.id === g.id ? g : prev)); client.on('notification', (n: Item) => { setNotifUnread(x => x + 1); if (n.type !== 'visit') setNotice(n.text); }); client.on('room:entry-gift-sent', (e: Item) => setNotice(`${e.from?.name} sent ${e.to?.name} ${e.quantity > 1 ? e.quantity + ' × ' : ''}${e.giftName} entry gift`)); client.on('room:entrance', (e: Item) => setEntrance({ ...e, key: `${e.user?.id}-${Date.now()}` }));
+    client.on('game:updated', (g: Item) => setGame(prev => prev?.id === g.id ? g : prev)); client.on('notification', (n: Item) => { setNotifUnread(x => x + 1); if (n.type !== 'visit') setNotice(n.text); }); client.on('room:reaction', (e: Item) => { setReactions(prev => ({ ...prev, [e.userId]: { emoji: e.emoji, key: e.key } })); setTimeout(() => setReactions(prev => prev[e.userId]?.key === e.key ? (({ [e.userId]: _, ...rest }) => rest)(prev) : prev), 3000); }); client.on('room:entry-gift-sent', (e: Item) => setNotice(`${e.from?.name} sent ${e.to?.name} ${e.quantity > 1 ? e.quantity + ' × ' : ''}${e.giftName} entry gift`)); client.on('room:entrance', (e: Item) => setEntrance({ ...e, key: `${e.user?.id}-${Date.now()}` }));
     client.on('pk:updated', () => setNotice('The PK battle score changed.'));
     return () => { client.disconnect(); socket.current = null; };
   }, [token, retry]);
@@ -104,7 +104,7 @@ export function useAppState() {
   const chatRef = useRef<ScrollView>(null);
   useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [page, tab]);
   const [homeTab, setHomeTab] = useState('Live'); const [exploreTab, setExploreTab] = useState('Square'); const [meTab, setMeTab] = useState('About me');
-  const [people, setPeople] = useState<Item[]>([]); const [sheet, setSheet] = useState<'' | 'gift' | 'more' | 'theme' | 'members'>('');
+  const [people, setPeople] = useState<Item[]>([]); const [sheet, setSheet] = useState<'' | 'gift' | 'more' | 'theme' | 'members' | 'emoji'>('');
   const [showRoomTasks, setShowRoomTasks] = useState(false);
   const [roomProfile, setRoomProfile] = useState<string | null>(null); const [seatMenu, setSeatMenu] = useState<Item | null>(null); const [inviting, setInviting] = useState(false); const [seatInvite, setSeatInvite] = useState<Item | null>(null);
   const [honor, setHonor] = useState<Item[]>([]); const [visitors, setVisitors] = useState<Item[]>([]); const [peopleQ, setPeopleQ] = useState(''); const [found, setFound] = useState<Item[]>([]); const [burst, setBurst] = useState<Item | null>(null); const [pickColor, setPickColor] = useState<string | null>(null); const [unoHand, setUnoHand] = useState<Item>({ cards: [], playable: [] });
@@ -151,7 +151,7 @@ export function useAppState() {
     title, setTitle, description, setDescription, formCategory, setFormCategory, giftFromDm, setGiftFromDm,
     wallUser, setWallUser, recipient, setRecipient, profile, setProfile, comments, setComments, post, setPost, audioRef, audioConnected,
     setAudioConnected, micOn, setMicOn, game, setGame, battle, setBattle, pendingRoom, setPendingRoom, giftEvent,
-    setGiftEvent, entrance, setEntrance, notifs, setNotifs, notifUnread, setNotifUnread, activeChat, stopAudio,
+    setGiftEvent, entrance, setEntrance, reactions, dmEmoji, setDmEmoji, notifs, setNotifs, notifUnread, setNotifUnread, activeChat, stopAudio,
     api, act, refresh, currentSeat, navigate, loadCatalog, openWallet, enterRoom, leaveRoom, openDm, sendMessage,
     openLudo, quickLudo, ludoConfirm, setLudoConfirm, forceLeaveRoom, leaveLudoSeat, showLudoGuide, dismissLudoGuide,
     seatAction, openProfile, joinAudio, toggleMic, goHome, featureButtons, filteredRooms, back, scrollRef, chatRef,
