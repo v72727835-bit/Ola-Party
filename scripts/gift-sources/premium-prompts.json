@@ -127,135 +127,27 @@
   "diamond-frame",
   "dreamy-unicorn",
   "fame-diamond",
-  "floating-roses"
+  "floating-roses",
+  "flower-bicycle",
+  "king-scepter",
+  "kiss",
+  "kiss-kiss",
+  "magic-bottle",
+  "luxury-carriage",
+  "party-carnival",
+  "pink-diary",
+  "pink-lock",
+  "pink-love-lock",
+  "scepter",
+  "sweet-swan",
+  "big-eye-cat",
+  "bounty-time",
+  "carousel",
+  "champion-frame",
+  "crystal-ball",
+  "crystal-key"
  ],
  "todo": [
-  {
-   "id": "flower-bicycle",
-   "name": "Flower Bicycle",
-   "category": "Activity",
-   "cost": 100,
-   "subject": "the gift \"Flower Bicycle\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "king-scepter",
-   "name": "King Scepter",
-   "category": "Privilege",
-   "cost": 100,
-   "subject": "the gift \"King Scepter\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "kiss",
-   "name": "Kiss",
-   "category": "Classic",
-   "cost": 100,
-   "subject": "the gift \"Kiss\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "kiss-kiss",
-   "name": "Kiss Kiss",
-   "category": "Flying",
-   "cost": 100,
-   "subject": "the gift \"Kiss Kiss\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "luxury-carriage",
-   "name": "Luxury Carriage",
-   "category": "Privilege",
-   "cost": 100,
-   "subject": "the gift \"Luxury Carriage\" (privilege gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-bottle",
-   "name": "Magic Bottle",
-   "category": "Activity",
-   "cost": 100,
-   "subject": "the gift \"Magic Bottle\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "party-carnival",
-   "name": "Party Carnival",
-   "category": "Classic",
-   "cost": 100,
-   "subject": "the gift \"Party Carnival\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-diary",
-   "name": "Pink Diary",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Pink Diary\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-lock",
-   "name": "Pink Lock",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Pink Lock\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-love-lock",
-   "name": "Pink Love Lock",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Pink Love Lock\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "scepter",
-   "name": "Scepter",
-   "category": "Classic",
-   "cost": 100,
-   "subject": "the gift \"Scepter\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "sweet-swan",
-   "name": "Sweet Swan",
-   "category": "Relationship",
-   "cost": 100,
-   "subject": "the gift \"Sweet Swan\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "big-eye-cat",
-   "name": "Big Eye Cat",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Big Eye Cat\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "bounty-time",
-   "name": "Bounty Time",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Bounty Time\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "carousel",
-   "name": "Carousel",
-   "category": "Classic",
-   "cost": 50,
-   "subject": "the gift \"Carousel\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "champion-frame",
-   "name": "Champion Frame",
-   "category": "Fame",
-   "cost": 50,
-   "subject": "the gift \"Champion Frame\" (fame gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "crystal-ball",
-   "name": "Crystal Ball",
-   "category": "Relationship",
-   "cost": 50,
-   "subject": "the gift \"Crystal Ball\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "crystal-key",
-   "name": "Crystal Key",
-   "category": "Surprise Gift",
-   "cost": 50,
-   "subject": "the gift \"Crystal Key\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "floral-gift-box",
    "name": "Floral Gift Box",

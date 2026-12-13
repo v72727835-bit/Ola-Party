@@ -132,3 +132,21 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | dreamy-unicorn | Dreamy Unicorn (Relationship), Figma AI |
 | fame-diamond | Fame Diamond (Fame), Figma AI |
 | floating-roses | Floating Roses (Relationship), Figma AI |
+| flower-bicycle | Flower Bicycle (Activity), Figma AI |
+| king-scepter | King Scepter (Privilege), Figma AI |
+| kiss | Kiss (Classic), Figma AI |
+| kiss-kiss | Kiss Kiss (Flying), Figma AI |
+| magic-bottle | Magic Bottle (Activity), Figma AI |
+| luxury-carriage | Luxury Carriage (Privilege), Figma AI |
+| party-carnival | Party Carnival (Classic), Figma AI |
+| pink-diary | Pink Diary (Relationship), Figma AI |
+| pink-lock | Pink Lock (Relationship), Figma AI |
+| pink-love-lock | Pink Love Lock (Relationship), Figma AI |
+| scepter | Scepter (Classic), Figma AI |
+| sweet-swan | Sweet Swan (Relationship), Figma AI |
+| big-eye-cat | Big Eye Cat (Classic), Figma AI |
+| bounty-time | Bounty Time (Classic), Figma AI |
+| carousel | Carousel (Classic), Figma AI |
+| champion-frame | Champion Frame (Fame), Figma AI |
+| crystal-ball | Crystal Ball (Relationship), Figma AI |
+| crystal-key | Crystal Key (Surprise Gift), Figma AI |
