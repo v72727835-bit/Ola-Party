@@ -70,8 +70,10 @@ export default function GiftEffects({ who, selfId }: { who: (id: string) => Row 
     }, COMBO_MS);
     // 2. The gift flies to the person's seat or avatar (when they are on screen).
     if (!reduceMotion && !raw.giphy) {
+      // A quantity sends that many gifts: one tap, and they keep flying one after another (up to 30 so a ×999 stays watchable).
+      const reps = Math.min(e.quantity, 30);
       Promise.all([measureGiftTarget(to.id || raw.recipientId), measureGiftTarget(from.id || raw.fromId)]).then(([target, source]) => {
-        setFlights(prev => [...prev.slice(-5), { ...e, target, source }]);
+        for (let i = 0; i < reps; i++) setTimeout(() => setFlights(prev => [...prev.slice(-5), { ...e, uid: `${e.uid}-${i}`, target, source }]), i * 380);
       });
     }
     // 3. Big gifts and GIF gifts get the whole screen, one at a time.
