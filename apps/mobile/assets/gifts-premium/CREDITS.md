@@ -38,3 +38,20 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | rowing-ceremony | Rowing Ceremony (Relationship), Canva AI |
 | stage | Stage (Classic), Canva AI |
 | swan | Swan (Flying), Canva AI |
+| cloud-divine | Cloud Divine (Activity), Canva AI |
+| enchantress | Enchantress (Surprise Gift), Canva AI |
+| favorite-hug | Favorite Hug (Classic), Canva AI |
+| garden | Garden (Classic), Canva AI |
+| heartbeat-test | Heartbeat Test (Relationship), Canva AI |
+| legendary-chest | Legendary Chest (Surprise Gift), Canva AI |
+| life-music | Life Music (Relationship), Canva AI |
+| love-of-flames | Love of Flames (Relationship), Canva AI |
+| love-wedding | Love Wedding (Relationship), Canva AI |
+| moon-bell | Moon Bell (Activity), Canva AI |
+| morocco | Morocco (Filters), Canva AI |
+| orange-juice | Orange Juice (Classic), Canva AI |
+| passionate-rose | Passionate Rose (Relationship), Figma AI |
+| peacock | Peacock (Flying), Figma AI |
+| pink-crown | Pink Crown (Relationship), Figma AI |
+| pink-sword | Pink Sword (Relationship), Figma AI |
+| red-lips | Red Lips (Classic), Figma AI |

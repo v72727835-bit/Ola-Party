@@ -33,128 +33,26 @@
   "magic-green-crystal",
   "rowing-ceremony",
   "stage",
-  "swan"
+  "swan",
+  "cloud-divine",
+  "enchantress",
+  "favorite-hug",
+  "garden",
+  "heartbeat-test",
+  "legendary-chest",
+  "life-music",
+  "love-of-flames",
+  "love-wedding",
+  "moon-bell",
+  "morocco",
+  "orange-juice",
+  "passionate-rose",
+  "peacock",
+  "pink-crown",
+  "pink-sword",
+  "red-lips"
  ],
  "todo": [
-  {
-   "id": "cloud-divine",
-   "name": "Cloud Divine",
-   "category": "Activity",
-   "cost": 1000,
-   "subject": "the gift \"Cloud Divine\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "enchantress",
-   "name": "Enchantress",
-   "category": "Surprise Gift",
-   "cost": 1000,
-   "subject": "the gift \"Enchantress\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "favorite-hug",
-   "name": "Favorite Hug",
-   "category": "Classic",
-   "cost": 1000,
-   "subject": "the gift \"Favorite Hug\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "garden",
-   "name": "Garden",
-   "category": "Classic",
-   "cost": 1000,
-   "subject": "the gift \"Garden\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "heartbeat-test",
-   "name": "Heartbeat Test",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Heartbeat Test\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "legendary-chest",
-   "name": "Legendary Chest",
-   "category": "Surprise Gift",
-   "cost": 1000,
-   "subject": "the gift \"Legendary Chest\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "life-music",
-   "name": "Life Music",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Life Music\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-of-flames",
-   "name": "Love of Flames",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Love of Flames\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-wedding",
-   "name": "Love Wedding",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Love Wedding\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "moon-bell",
-   "name": "Moon Bell",
-   "category": "Activity",
-   "cost": 1000,
-   "subject": "the gift \"Moon Bell\" (activity gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "morocco",
-   "name": "Morocco",
-   "category": "Filters",
-   "cost": 1000,
-   "subject": "the gift \"Morocco\" (filters gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "orange-juice",
-   "name": "Orange Juice",
-   "category": "Classic",
-   "cost": 1000,
-   "subject": "the gift \"Orange Juice\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "passionate-rose",
-   "name": "Passionate Rose",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Passionate Rose\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "peacock",
-   "name": "Peacock",
-   "category": "Flying",
-   "cost": 1000,
-   "subject": "the gift \"Peacock\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-crown",
-   "name": "Pink Crown",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Pink Crown\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "pink-sword",
-   "name": "Pink Sword",
-   "category": "Relationship",
-   "cost": 1000,
-   "subject": "the gift \"Pink Sword\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "red-lips",
-   "name": "Red Lips",
-   "category": "Classic",
-   "cost": 1000,
-   "subject": "the gift \"Red Lips\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "small-house",
    "name": "Small House",
