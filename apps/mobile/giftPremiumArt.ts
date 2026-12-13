@@ -171,4 +171,11 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'big-mouth-cat': require('./assets/gifts-premium/big-mouth-cat.webp'),
   'birthday-filter': require('./assets/gifts-premium/birthday-filter.webp'),
   'bubble-camera': require('./assets/gifts-premium/bubble-camera.webp'),
+  'carousel-love': require('./assets/gifts-premium/carousel-love.webp'),
+  'diy-gift': require('./assets/gifts-premium/diy-gift.webp'),
+  'fame-portrait': require('./assets/gifts-premium/fame-portrait.webp'),
+  'fantasy-castle': require('./assets/gifts-premium/fantasy-castle.webp'),
+  'go-to-the-stars': require('./assets/gifts-premium/go-to-the-stars.webp'),
+  'gold-key': require('./assets/gifts-premium/gold-key.webp'),
+  'magic-carpet': require('./assets/gifts-premium/magic-carpet.webp'),
 };

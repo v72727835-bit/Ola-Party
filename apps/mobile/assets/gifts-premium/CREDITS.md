@@ -174,3 +174,10 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | big-mouth-cat | Big Mouth Cat (Filters), Figma AI |
 | birthday-filter | Birthday Filter (Filters), Figma AI |
 | bubble-camera | Bubble Camera (Classic), Figma AI |
+| carousel-love | Carousel Love (Relationship), Figma AI |
+| diy-gift | DIY Gift (Relationship), Figma AI |
+| fame-portrait | Fame Portrait (Fame), Figma AI |
+| fantasy-castle | Fantasy Castle (Classic), Figma AI |
+| go-to-the-stars | Go to the Stars (Relationship), Figma AI |
+| gold-key | Gold Key (Surprise Gift), Figma AI |
+| magic-carpet | Magic Carpet (Classic), Figma AI |

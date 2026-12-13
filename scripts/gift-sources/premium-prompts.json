@@ -169,58 +169,16 @@
   "super-sports-car",
   "big-mouth-cat",
   "birthday-filter",
-  "bubble-camera"
+  "bubble-camera",
+  "carousel-love",
+  "diy-gift",
+  "fame-portrait",
+  "fantasy-castle",
+  "go-to-the-stars",
+  "gold-key",
+  "magic-carpet"
  ],
  "todo": [
-  {
-   "id": "carousel-love",
-   "name": "Carousel Love",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Carousel Love\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "diy-gift",
-   "name": "DIY Gift",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"DIY Gift\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "fame-portrait",
-   "name": "Fame Portrait",
-   "category": "Fame",
-   "cost": 20,
-   "subject": "the gift \"Fame Portrait\" (fame gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "fantasy-castle",
-   "name": "Fantasy Castle",
-   "category": "Classic",
-   "cost": 20,
-   "subject": "the gift \"Fantasy Castle\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "go-to-the-stars",
-   "name": "Go to the Stars",
-   "category": "Relationship",
-   "cost": 20,
-   "subject": "the gift \"Go to the Stars\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "gold-key",
-   "name": "Gold Key",
-   "category": "Surprise Gift",
-   "cost": 20,
-   "subject": "the gift \"Gold Key\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-carpet",
-   "name": "Magic Carpet",
-   "category": "Classic",
-   "cost": 20,
-   "subject": "the gift \"Magic Carpet\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "magic-golden-crystal",
    "name": "Magic Golden Crystal",
