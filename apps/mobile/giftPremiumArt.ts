@@ -26,4 +26,13 @@ export const giftPremiumArt: Record<string, ImageSourcePropType> = {
   'golden-superior': require('./assets/gifts-premium/golden-superior.webp'),
   'heart-hands': require('./assets/gifts-premium/heart-hands.webp'),
   'i-love-you': require('./assets/gifts-premium/i-love-you.webp'),
+  'lolly-ice-pop': require('./assets/gifts-premium/lolly-ice-pop.webp'),
+  'love-castle': require('./assets/gifts-premium/love-castle.webp'),
+  'love-cotton-candy': require('./assets/gifts-premium/love-cotton-candy.webp'),
+  'love-rhythm': require('./assets/gifts-premium/love-rhythm.webp'),
+  'lucky-pocket': require('./assets/gifts-premium/lucky-pocket.webp'),
+  'magic-green-crystal': require('./assets/gifts-premium/magic-green-crystal.webp'),
+  'rowing-ceremony': require('./assets/gifts-premium/rowing-ceremony.webp'),
+  'stage': require('./assets/gifts-premium/stage.webp'),
+  'swan': require('./assets/gifts-premium/swan.webp'),
 };

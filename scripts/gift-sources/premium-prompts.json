@@ -24,72 +24,18 @@
   "golden-boot",
   "golden-superior",
   "heart-hands",
-  "i-love-you"
+  "i-love-you",
+  "lolly-ice-pop",
+  "love-castle",
+  "love-cotton-candy",
+  "love-rhythm",
+  "lucky-pocket",
+  "magic-green-crystal",
+  "rowing-ceremony",
+  "stage",
+  "swan"
  ],
  "todo": [
-  {
-   "id": "lolly-ice-pop",
-   "name": "Lolly Ice Pop",
-   "category": "Classic",
-   "cost": 2000,
-   "subject": "the gift \"Lolly Ice Pop\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-castle",
-   "name": "Love Castle",
-   "category": "Classic",
-   "cost": 2000,
-   "subject": "a romantic pink and white fairy-tale castle covered in roses, a couple embracing in front of the gate"
-  },
-  {
-   "id": "love-cotton-candy",
-   "name": "Love Cotton Candy",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Love Cotton Candy\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "love-rhythm",
-   "name": "Love Rhythm",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Love Rhythm\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "lucky-pocket",
-   "name": "Lucky Pocket",
-   "category": "Classic",
-   "cost": 2000,
-   "subject": "the gift \"Lucky Pocket\" (classic gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "magic-green-crystal",
-   "name": "Magic Green Crystal",
-   "category": "Surprise Gift",
-   "cost": 2000,
-   "subject": "the gift \"Magic Green Crystal\" (surprise gift gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "rowing-ceremony",
-   "name": "Rowing Ceremony",
-   "category": "Relationship",
-   "cost": 2000,
-   "subject": "the gift \"Rowing Ceremony\" (relationship gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
-  {
-   "id": "stage",
-   "name": "Stage",
-   "category": "Classic",
-   "cost": 2000,
-   "subject": "a glamorous female pop singer in a sparkling gold dress singing on a small round concert stage with spotlights"
-  },
-  {
-   "id": "swan",
-   "name": "Swan",
-   "category": "Flying",
-   "cost": 2000,
-   "subject": "the gift \"Swan\" (flying gift) shown as a precious, beautifully crafted object, with a realistic person or couple interacting with it where it fits"
-  },
   {
    "id": "cloud-divine",
    "name": "Cloud Divine",

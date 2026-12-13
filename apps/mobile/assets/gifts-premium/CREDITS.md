@@ -29,3 +29,12 @@ Each image is cut to a transparent 384×384 WebP; the sky behind golden-sky-pala
 | golden-superior | Golden Superior (Activity), Canva AI |
 | heart-hands | Heart Hands (Relationship), Canva AI |
 | i-love-you | I Love You (Relationship), Canva AI |
+| lolly-ice-pop | Lolly Ice Pop (Classic), Canva AI |
+| love-castle | Love Castle (Classic), Canva AI |
+| love-cotton-candy | Love Cotton Candy (Relationship), Canva AI |
+| love-rhythm | Love Rhythm (Relationship), Canva AI |
+| lucky-pocket | Lucky Pocket (Classic), Canva AI |
+| magic-green-crystal | Magic Green Crystal (Surprise Gift), Canva AI |
+| rowing-ceremony | Rowing Ceremony (Relationship), Canva AI |
+| stage | Stage (Classic), Canva AI |
+| swan | Swan (Flying), Canva AI |
