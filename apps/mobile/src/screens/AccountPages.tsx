@@ -5,7 +5,7 @@ import WalletScreen from '../../WalletScreen';
 import GiftDrawer from '../../GiftDrawer';
 import { showGift } from '../gifts/giftBus';
 import GiftWallScreen from '../gifts/GiftWallScreen';
-import PremiumGifts from '../gifts/PremiumGifts';
+import EntryGifts from '../gifts/EntryGifts';
 import { Item } from '../types';
 import VipScreen from '../../VipScreen';
 import SettingsScreen from '../../SettingsScreen';
@@ -55,8 +55,8 @@ export function renderGiftWall(ctx: AppCtx) {
   return <GiftWallScreen key={id} api={api} userId={id} selfId={user.id} onBack={back} top={insets.top} bottom={insets.bottom} onRank={() => loadCatalog('leaderboard')} onSendGift={id === user.id ? undefined : () => { setRecipient(id); setGiftFromDm(false); navigate('gifts'); }} />;
 }
 
-export function renderPremiumGifts(ctx: AppCtx) {
-  const { api, back, insets, navigate, openWallet, page, setUser, user } = ctx;
-  if (!user || (page !== 'premium-gifts' && page !== 'entry-gifts')) return null;
-  return <PremiumGifts api={api} user={user} mode={page === 'entry-gifts' ? 'entry' : 'premium'} top={insets.top} bottom={insets.bottom} onBack={back} onSwitch={m => navigate(m === 'entry' ? 'entry-gifts' : 'premium-gifts')} onWallet={openWallet} onUser={setUser} />;
+export function renderEntryGifts(ctx: AppCtx) {
+  const { api, back, insets, openWallet, page, setUser, user } = ctx;
+  if (!user || page !== 'entry-gifts') return null;
+  return <EntryGifts api={api} user={user} top={insets.top} bottom={insets.bottom} onBack={back} onWallet={openWallet} onUser={setUser} />;
 }
