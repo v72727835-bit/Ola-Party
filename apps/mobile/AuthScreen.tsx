@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FontAwesome } from '@expo/vector-icons';
+import { API } from './src/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -79,7 +81,8 @@ function useCountdown() {
 
 export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { api: Api; onSession: (data: Item) => Promise<void> | void; demoNote?: string; initialInfo?: string }) {
   const insets = useSafeAreaInsets();
-  const [mode, setMode] = useState<Mode>('signin'); const [method, setMethod] = useState<Method>('email');
+  const [mode, setMode] = useState<Mode>('signin'); const [method, setMethod] = useState<Method>('phone');
+  const [providers, setProviders] = useState<Item>({}); const [newPassword, setNewPassword] = useState<{ password: string; data: Item } | null>(null);
   const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState('');
   const [phone, setPhone] = useState(''); const [code, setCode] = useState(''); const [codeSent, setCodeSent] = useState(false); const [devCode, setDevCode] = useState('');
   const [agree, setAgree] = useState(false); const [touched, setTouched] = useState(false);
@@ -88,6 +91,21 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
   const float = useRef(new Animated.Value(0)).current;
   useEffect(() => { const loop = Animated.loop(Animated.sequence([Animated.timing(float, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }), Animated.timing(float, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' })])); loop.start(); return () => loop.stop(); }, []);
 
+  // Google / Facebook: the browser comes back with ?oauth=<one-time code> (web) or partyapp://auth?oauth=... (phone).
+  useEffect(() => {
+    api('/auth/providers').then(setProviders).catch(() => {});
+    const handle = (url?: string | null) => { if (!url) return; const q = url.split('?')[1] || ''; const p = new URLSearchParams(q); const code = p.get('oauth'); const err = p.get('oauthError');
+      if (err) setError(err);
+      if (code) run('oauth', async () => { const data = await api('/auth/oauth/exchange', 'POST', { code }); if (Platform.OS === 'web') window.history.replaceState(null, '', window.location.pathname); await onSession(data); }); };
+    if (Platform.OS === 'web') { handle(window.location.href); return; }
+    Linking.getInitialURL().then(handle).catch(() => {}); const sub = Linking.addEventListener('url', e => handle(e.url)); return () => sub.remove();
+  }, []);
+  const social = (p: 'google' | 'facebook') => {
+    const name = p === 'google' ? 'Gmail' : 'Facebook';
+    if (!providers[p]) { setError(`${name} sign-in is being set up. Please use your mobile number for now.`); return; }
+    const redirect = Platform.OS === 'web' ? window.location.origin + window.location.pathname : 'partyapp://auth';
+    setInfo(`Opening ${name}...`); Linking.openURL(`${API}/auth/oauth/${p}/start?redirect=${encodeURIComponent(redirect)}`).catch(() => setError(`Could not open ${name}`));
+  };
   const go = (m: Mode) => { setMode(m); setError(''); setInfo(''); setTouched(false); setCode(''); setDevCode(''); setCodeSent(false); setConfirm(''); if (m !== 'reset') setPassword(''); };
   const run = async (key: string, fn: () => Promise<void>) => { if (busy) return; setBusy(key); setError(''); try { await fn(); } catch (e: any) { setError(e.message || 'Something went wrong'); } finally { setBusy(''); } };
 
@@ -98,6 +116,8 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
     password: (mode === 'signup' || mode === 'reset') && password.length < 8 ? 'Use at least 8 characters' : mode === 'signin' && method === 'email' && !password ? 'Password is required' : '',
     confirm: (mode === 'signup' || mode === 'reset') && method === 'email' && confirm !== password ? 'Passwords do not match' : '',
     phone: method === 'phone' && (mode === 'signin' || mode === 'signup') && !/^\+?[0-9]{8,15}$/.test(phoneFull) ? 'Enter a valid mobile number' : '',
+    phoneName: method === 'phone' && mode === 'signup' && name.trim().length < 2 ? 'Enter at least 2 characters' : '',
+    phonePassword: method === 'phone' && mode === 'signin' && !password ? 'Password is required' : '',
     code: (codeSent || mode === 'reset') && code.length !== 6 ? 'Enter the 6-digit code' : '',
     agree: mode === 'signup' && !agree ? 'Please accept the terms to continue' : '',
   };
@@ -105,6 +125,9 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
 
   const submitEmail = () => { setTouched(true); const need = mode === 'signup' ? ['name', 'email', 'password', 'confirm', 'agree'] : ['email', 'password']; if (need.some(k => errs[k as keyof typeof errs])) return;
     run('email', async () => { const data = await api(mode === 'signup' ? '/auth/register' : '/auth/login', 'POST', mode === 'signup' ? { name: name.trim(), email: email.trim(), password } : { email: email.trim(), password }); await onSession(data); }); };
+  // Phone number with a generated password (no SMS needed): sign up shows the password once, sign in uses it.
+  const phoneSubmit = () => { setTouched(true); const need = mode === 'signup' ? ['phone', 'phoneName', 'agree'] : ['phone', 'phonePassword']; if (need.some(k => errs[k as keyof typeof errs])) return;
+    run('phone', async () => { if (mode === 'signup') { const data = await api('/auth/phone/register', 'POST', { phone: phoneFull, name: name.trim() }); setNewPassword({ password: data.generatedPassword, data }); return; } await onSession(await api('/auth/phone/login', 'POST', { phone: phoneFull, password })); }); };
   const sendOtp = () => { setTouched(true); if (errs.phone || (mode === 'signup' && errs.agree)) return;
     run('otp', async () => { const r = await api('/auth/otp/request', 'POST', { phone: phoneFull }); setCodeSent(true); setCode(''); setTouched(false); setResendIn(30); setDevCode(r.devCode || ''); setInfo(`Code sent to ${phoneFull}`); }); };
   const verifyOtp = () => { setTouched(true); if (errs.code) return;
@@ -150,8 +173,14 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
           <Text style={st.subtitle}>{subtitle}</Text>
         </View>
 
+        {isAuth && <View style={{ gap: 10 }}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Log in with Facebook" disabled={!!busy} onPress={() => social('facebook')} style={({ pressed }) => [st.socialBtn, { backgroundColor: '#1877F2', borderColor: '#1877F2' }, pressed && { opacity: .9 }]}><FontAwesome name="facebook" size={18} color="white" /><Text style={[st.socialText, { color: 'white' }]}>Log in with Facebook</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Log in with Gmail" disabled={!!busy} onPress={() => social('google')} style={({ pressed }) => [st.socialBtn, pressed && { backgroundColor: '#F6F5FA' }]}><FontAwesome name="google" size={18} color="#EA4335" /><Text style={st.socialText}>Log in with Gmail</Text></Pressable>
+          <View style={st.or}><View style={st.orLine} /><Text style={st.orText}>or with your mobile number</Text><View style={st.orLine} /></View>
+        </View>}
+
         {isAuth && <View style={st.methods}>
-          {(['email', 'phone'] as const).map(m => <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: method === m }} onPress={() => { setMethod(m); setError(''); setInfo(''); setTouched(false); setCodeSent(false); setCode(''); }} style={[st.method, method === m && st.methodOn]}>
+          {(['phone', 'email'] as const).map(m => <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: method === m }} onPress={() => { setMethod(m); setError(''); setInfo(''); setTouched(false); setCodeSent(false); setCode(''); }} style={[st.method, method === m && st.methodOn]}>
             <Ionicons name={m === 'email' ? 'mail-outline' : 'phone-portrait-outline'} size={16} color={method === m ? c.brand : c.muted} />
             <Text style={[st.methodText, method === m && { color: c.brand }]}>{m === 'email' ? 'Email' : 'Phone'}</Text>
           </Pressable>)}
@@ -174,20 +203,21 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
           {mode === 'signin' && <Pressable accessibilityRole="link" onPress={() => go('forgot')} style={{ alignSelf: 'flex-end' }}><Text style={st.link}>Forgot password?</Text></Pressable>}
         </>}
 
-        {/* ---- Phone OTP ---- */}
-        {isAuth && method === 'phone' && <>
-          {mode === 'signup' && <Input icon="person-outline" label="Your name (optional)" value={name} onChange={setName} placeholder="What should people call you?" maxLength={40} />}
-          <Input icon="call-outline" label="Mobile number" value={phone} onChange={v => { setPhone(v); if (codeSent) { setCodeSent(false); setCode(''); setDevCode(''); setInfo(''); } }} placeholder="98765 43210" keyboard="phone-pad" autoComplete="tel"
+        {/* ---- Phone number + generated password ---- */}
+        {isAuth && method === 'phone' && !newPassword && <>
+          {mode === 'signup' && <Input icon="person-outline" label="Your name" value={name} onChange={setName} placeholder="What should people call you?" autoComplete="name" error={show('phoneName')} maxLength={40} />}
+          <Input icon="call-outline" label="Mobile number" value={phone} onChange={setPhone} placeholder="98765 43210" keyboard="phone-pad" autoComplete="tel"
             right={!phone.trim().startsWith('+') ? <Text style={st.prefix}>+91</Text> : undefined} error={show('phone')} />
-          {codeSent && <>
-            <CodeBoxes label="6-digit code" value={code} onChange={setCode} />
-            {!!show('code') && <View style={st.errRow}><Ionicons name="alert-circle" size={14} color={c.red} /><Text style={st.errText}>{errs.code}</Text></View>}
-            <View style={[st.rowBetween]}>
-              <Text style={st.hint}>Didn't get it?</Text>
-              {resendIn > 0 ? <Text style={st.hint}>Resend in 0:{String(resendIn).padStart(2, '0')}</Text> : <Pressable accessibilityRole="button" onPress={sendOtp}><Text style={st.link}>Resend code</Text></Pressable>}
-            </View>
-          </>}
+          {mode === 'signin' && <Input icon="lock-closed-outline" label="Password" value={password} onChange={setPassword} placeholder="The password we generated for you" secure autoComplete="current-password" error={show('phonePassword')} onSubmit={phoneSubmit} />}
+          {mode === 'signup' && <Text style={st.hint}>We’ll generate a secure password for you. Save it to sign in next time.</Text>}
         </>}
+        {newPassword && <View style={st.genBox}>
+          <Ionicons name="key" size={22} color={c.violet} />
+          <Text style={st.genTitle}>Your password</Text>
+          <Text selectable style={st.genPass}>{newPassword.password}</Text>
+          <Text style={st.hint}>Write it down or take a screenshot. Sign in with {phoneFull} and this password.</Text>
+          <PrimaryButton title="I saved it, continue" icon="arrow-forward" onPress={() => { const d = newPassword.data; setNewPassword(null); onSession(d); }} />
+        </View>}
 
         {/* ---- Forgot / reset ---- */}
         {mode === 'forgot' && <Input icon="mail-outline" label="Account email" value={email} onChange={setEmail} placeholder="you@example.com" keyboard="email-address" autoComplete="email" error={show('email')} onSubmit={requestReset} />}
@@ -211,7 +241,7 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
         {!!error && <View accessibilityRole="alert" style={st.alert}><Ionicons name="warning-outline" size={18} color={c.red} /><Text style={st.alertText}>{error}</Text></View>}
 
         {isAuth && method === 'email' && <PrimaryButton title={mode === 'signup' ? 'Create account' : 'Sign in'} icon="arrow-forward" busy={busy === 'email'} onPress={submitEmail} />}
-        {isAuth && method === 'phone' && (!codeSent ? <PrimaryButton title="Send code" icon="paper-plane-outline" busy={busy === 'otp'} onPress={sendOtp} /> : <PrimaryButton title={mode === 'signup' ? 'Verify & create account' : 'Verify & sign in'} icon="checkmark" busy={busy === 'verify'} onPress={verifyOtp} />)}
+        {isAuth && method === 'phone' && !newPassword && <PrimaryButton title={mode === 'signup' ? 'Create account & get password' : 'Sign in'} icon="arrow-forward" busy={busy === 'phone'} onPress={phoneSubmit} />}
         {mode === 'forgot' && <PrimaryButton title="Send reset code" icon="paper-plane-outline" busy={busy === 'forgot'} onPress={requestReset} />}
         {mode === 'reset' && <PrimaryButton title="Reset password & sign in" icon="checkmark" busy={busy === 'reset'} onPress={doReset} />}
 
@@ -232,6 +262,10 @@ export default function AuthScreen({ api, onSession, demoNote, initialInfo }: { 
 
 const shadow = Platform.select({ web: { boxShadow: '0 18px 40px rgba(40,20,90,.14)' } as any, default: { elevation: 6, shadowColor: '#2A1460', shadowOpacity: .14, shadowRadius: 20, shadowOffset: { width: 0, height: 10 } } });
 const st = StyleSheet.create({
+  socialBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, height: 50, borderRadius: 14, borderWidth: 1.5, borderColor: '#E6E3F0', backgroundColor: 'white' },
+  socialText: { fontSize: 15, fontWeight: '800', color: '#16112B' },
+  genBox: { alignItems: 'center', gap: 8, backgroundColor: '#F6F1FF', borderRadius: 16, padding: 16 },
+  genTitle: { fontSize: 14, fontWeight: '800', color: '#3A3550' }, genPass: { fontSize: 26, fontWeight: '900', letterSpacing: 2, color: '#16112B', fontVariant: ['tabular-nums'] },
   hero: { paddingHorizontal: 24, paddingBottom: 72, alignItems: 'center', overflow: 'hidden' },
   heroBack: { position: 'absolute', left: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF22', alignItems: 'center', justifyContent: 'center' },
   blob: { position: 'absolute', width: 240, height: 240, borderRadius: 140 },

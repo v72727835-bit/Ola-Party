@@ -55,7 +55,7 @@ export function registerExtras(ctx: Row) {
   });
   route('get', '/me/visitors', (_: any, u: Row) => {
     const seen = new Set<string>(); const out: Row[] = [];
-    for (const v of [...state.visits].reverse()) { if (v.userId !== u.id || seen.has(v.visitorId)) continue; const x = state.users.find((y: Row) => y.id === v.visitorId); if (!x || x.disabled || blocked(u, x)) continue; seen.add(v.visitorId); out.push({ user: publicUser(x), at: v.at }); if (out.length >= 50) break; }
+    for (const v of [...state.visits].reverse()) { if (v.userId !== u.id || seen.has(v.visitorId)) continue; const x = state.users.find((y: Row) => y.id === v.visitorId); if (!x || x.disabled || blocked(u, x)) continue; seen.add(v.visitorId); out.push({ user: publicUser(x), at: v.at, kind: v.kind || 'profile' }); if (out.length >= 50) break; }
     return out;
   });
   route('get', '/users/:id/honor', (req: any) => medalsFor(user(req.params.id), state));
@@ -63,7 +63,11 @@ export function registerExtras(ctx: Row) {
   // ---- photo upload ----
   route('post', '/me/photo', (req: any, u: Row) => {
     const { data } = z.object({ data: z.string().max(PHOTO_MAX).regex(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/) }).parse(req.body);
-    state.photos[u.id] = data; u.photo = `/api/photos/${u.id}?v=${Date.now()}`; save(); return publicUser(u);
+    state.photos[u.id] = data; u.photo = `/api/photos/${u.id}?v=${Date.now()}`;
+    // Friends get a message with the new photo and a Like button.
+    const friendIds = (u.following || []).filter((id: string) => (u.followers || []).includes(id));
+    for (const id of friendIds) { const f = state.users.find((x: Row) => x.id === id); if (!f || f.disabled || blocked(u, f)) continue; const m = { id: uid(), fromId: u.id, toId: f.id, kind: 'photo-update', photo: u.photo, text: 'I just updated my profile photo. Please give it a like!', createdAt: now() }; state.messages.push(m); io.to('user:' + f.id).to('user:' + u.id).emit('dm:message', m); }
+    save(); return publicUser(u);
   });
   route('delete', '/me/photo', (_: any, u: Row) => { delete state.photos[u.id]; u.photo = ''; save(); return publicUser(u); });
   app.get('/api/photos/:id', (req: any, res: any) => {

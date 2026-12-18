@@ -1,5 +1,5 @@
+import { openShare } from '../live/ShareSheet';
 import * as ImagePicker from 'expo-image-picker';
-import { Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Item } from '../types';
 import type { AppState } from './context';
@@ -21,7 +21,7 @@ export function deriveApp(app: AppState) {
   const isMod = !!room && (room.ownerId === user?.id || (room.admins || []).includes(user?.id));
   const friendIds = new Set<string>([...(user?.following || []), ...(user?.followers || [])]);
   const knownConvs = conversations.filter(cv => friendIds.has(cv.user.id)); const strangerConvs = conversations.filter(cv => !friendIds.has(cv.user.id));
-  const shareRoom = () => { if (room) Share.share({ message: `Join me in "${room.title}" on Party App. Room ID: ${room.code || room.id}` }).catch(() => {}); };
+  const shareRoom = () => { if (room) openShare({ kind: 'room', room }); };
   const banners = [
     { title: 'Antakshari Mahamuqabla', sub: 'Teams of 4. Winner gets the Crown badge.', cta: 'See events', colors: ['#FF2E74', '#8B3DFF'] as [string, string], go: () => loadCatalog('events') },
     { title: 'Daily rewards are live', sub: 'Check in, send a gift, earn free coins.', cta: 'Claim now', colors: ['#00B89C', '#3D7BFF'] as [string, string], go: () => loadCatalog('tasks') },
