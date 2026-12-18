@@ -1,4 +1,4 @@
-// Full-screen luxury entrance: the user's entry gift flies in and spins in 3D over golden light rays, with a gold
+// Full-screen luxury entrance: the user's entry gift flies in face-on (no 3D turning) over golden light rays, with a gold
 // name plaque, then fades away. Used in rooms (room:entrance with entryGift) and as a preview on the Entry Gift page.
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -51,9 +51,7 @@ function GiftEntryShow({ event, onDone }: { event: Row; onDone: () => void }) {
     return () => { loops.forEach(l => l.stop()); clearTimeout(guard); };
   }, []);
 
-  // spin 0→1: a full 3D turn while flying in; 1→2: a slow luxurious sway.
-  const rotateY = spin.interpolate({ inputRange: [0, 1, 1.25, 1.75, 2], outputRange: ['-540deg', '0deg', '22deg', '-22deg', '0deg'] });
-  const rotateX = spin.interpolate({ inputRange: [0, 1, 2], outputRange: ['35deg', '8deg', '8deg'] });
+  // The gift flies in and floats face-on. It is never turned, so it never looks paper-thin.
   const scale = fly.interpolate({ inputRange: [0, 1], outputRange: [.15, 1] });
   const translateY = fly.interpolate({ inputRange: [0, 1], outputRange: [height * .45, 0] });
   const float = pulse.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
@@ -69,7 +67,7 @@ function GiftEntryShow({ event, onDone }: { event: Row; onDone: () => void }) {
       </Animated.View>
       <Animated.View style={[st.ring, { width: size * 1.25, height: size * 1.25, borderRadius: size, transform: [{ scale: ring }] }]} />
       <Animated.View style={[st.ring, { width: size * 1.55, height: size * 1.55, borderRadius: size, opacity: .35, borderWidth: 1, transform: [{ scale: ring }] }]} />
-      <Animated.View style={{ transform: [{ translateY }, { translateY: float }, { perspective: 900 }, { rotateX }, { rotateY }, { scale }] }}>
+      <Animated.View style={{ transform: [{ translateY }, { translateY: float }, { scale }] }}>
         <GiftArtwork id={event.entryGift} size={size} prefer3d animated={false} />
       </Animated.View>
       </View>

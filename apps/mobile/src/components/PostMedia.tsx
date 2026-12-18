@@ -10,21 +10,28 @@ type M = { id?: string; kind?: string; url?: string; uri?: string; [k: string]: 
 
 function PostVideo({ uri, height }: { uri: string; height: number }) {
   const player = useVideoPlayer(uri, p => { p.loop = true; p.muted = false; });
-  return <VideoView player={player} style={{ width: '100%', height, borderRadius: 14, backgroundColor: '#000' }} contentFit="contain" nativeControls />;
+  return <VideoView player={player} style={{ width: '100%', height, backgroundColor: '#000' }} contentFit="contain" nativeControls />;
+}
+
+/** One photo on a post: shown whole at its own shape (tall photos up to 4:5), never cut to a fixed box. */
+function SinglePhoto({ uri, width }: { uri: string; width: number }) {
+  const [ratio, setRatio] = useState(0.8);
+  const h = width / Math.max(0.8, Math.min(ratio, 1.91));
+  return <Image source={{ uri }} onLoad={e => { const { width: w, height: hh } = e.source || {}; if (w && hh) setRatio(w / hh); }} style={{ width, height: h, backgroundColor: '#eee' }} contentFit={ratio < 0.8 ? 'cover' : 'contain'} transition={150} />;
 }
 
 export function PostMedia({ media, onDoubleTap }: { media: M[]; onDoubleTap?: () => void }) {
   const { width } = useWindowDimensions(); const [open, setOpen] = useState<string | null>(null);
   if (!media?.length) return null;
   const video = media.find(m => m.kind === 'video'); const photos = media.filter(m => m.kind === 'image');
-  const full = Math.min(width, 560) - 64; const cols = photos.length === 1 ? 1 : photos.length === 2 || photos.length === 4 ? 2 : 3; const cell = (full - (cols - 1) * 4) / cols;
+  const full = Math.min(width, 560) - 28; /* edge to edge inside the post card */ const cols = photos.length === 1 ? 1 : photos.length === 2 || photos.length === 4 ? 2 : 3; const cell = (full - (cols - 1) * 4) / cols;
   let last = 0;
   const tap = (uri: string) => { const t = Date.now(); if (t - last < 300 && onDoubleTap) { onDoubleTap(); last = 0; return; } last = t; setTimeout(() => { if (last === t) setOpen(uri); }, 300); };
-  return <View style={{ gap: 6, marginBottom: 10 }}>
-    {video && <PostVideo uri={mediaUrl(video.url || video.uri)} height={full * .62} />}
+  return <View style={{ gap: 4, marginBottom: 10, marginHorizontal: -14 }}>
+    {video && <PostVideo uri={mediaUrl(video.url || video.uri)} height={full * .75} />}
     {!!photos.length && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
       {photos.map((p, i) => { const uri = mediaUrl(p.url || p.uri); return <Pressable key={p.id || i} accessibilityRole="imagebutton" accessibilityLabel="Open photo" onPress={() => tap(uri)}>
-        <Image source={{ uri }} style={{ width: cell, height: cols === 1 ? full * .75 : cell, borderRadius: 12, backgroundColor: '#eee' }} contentFit="cover" transition={150} />
+        {cols === 1 ? <SinglePhoto uri={uri} width={full} /> : <Image source={{ uri }} style={{ width: cell, height: cell, backgroundColor: '#eee' }} contentFit="cover" transition={150} />}
       </Pressable>; })}
     </View>}
     <Modal visible={!!open} transparent animationType="fade" onRequestClose={() => setOpen(null)}>

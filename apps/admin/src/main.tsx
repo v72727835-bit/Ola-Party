@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {Activity, ArrowDownLeft, ArrowUpRight, Check, ChevronRight, Coins, Flag, Gift, Headphones, LayoutDashboard, LogOut, RefreshCw, Search, ShieldCheck, Users, X} from 'lucide-react';
+import {Activity, ArrowDownLeft, ArrowUpRight, BadgeCheck, Check, ChevronRight, Clock, Coins, Flag, Gift, Headphones, LayoutDashboard, LogOut, Megaphone, RefreshCw, Search, ShieldCheck, Sparkles, Users, X} from 'lucide-react';
 import './ui.css';
 import './style.css';
 import './gaming.css';
@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AccessDialog, LoadingRecords, NavHint, ProfileMenu } from './ConsoleUI';
 import { GiftSettings } from './GiftSettings';
+import { BroadcastPage, RoomGifts, SeatTime, VipIds } from './LiveAdmin';
 document.documentElement.classList.add('dark');
 const API=import.meta.env.VITE_API_URL||'http://localhost:4000/api';
 type User={id:string;name:string;avatar:string;country:string;role?:string;disabled?:boolean;demo?:boolean};
@@ -19,9 +20,9 @@ type Report={id:string;targetType:string;targetId:string;reason:string;reporterI
 type Transaction={id:string;type:string;fromId:string;recipientId?:string;amount:number;createdAt:string};
 type AuditEntry={id:string;at:string;adminName:string;action:string;targetType:string;targetId:string};
 type Stats={users:number;rooms:number;activeMembers:number;reports:number;gifts:number;coinsTransferred:number};
-type Page='Overview'|'Rooms'|'People'|'Reports'|'Transactions'|'Gifts'|'Audit';
+type Page='Overview'|'Rooms'|'People'|'Reports'|'Transactions'|'Gifts'|'Seat time'|'Room gifts'|'Broadcast'|'VIP IDs'|'Audit';
 type GiftItem={id:string;name:string;emoji:string;cost:number;category:string;minLevel:number;customizable:boolean;badge:string};
-const navigation=[{name:'Overview',icon:LayoutDashboard},{name:'Rooms',icon:Headphones},{name:'People',icon:Users},{name:'Reports',icon:Flag},{name:'Transactions',icon:Coins},{name:'Gifts',icon:Gift},{name:'Audit',icon:ShieldCheck}] as const;
+const navigation=[{name:'Overview',icon:LayoutDashboard},{name:'Rooms',icon:Headphones},{name:'People',icon:Users},{name:'Reports',icon:Flag},{name:'Transactions',icon:Coins},{name:'Gifts',icon:Gift},{name:'Seat time',icon:Clock},{name:'Room gifts',icon:Sparkles},{name:'Broadcast',icon:Megaphone},{name:'VIP IDs',icon:BadgeCheck},{name:'Audit',icon:ShieldCheck}] as const;
 function App(){
  const [token,setToken]=useState(sessionStorage.getItem('party.admin.token')||'');const [page,setPage]=useState<Page>('Overview');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [stats,setStats]=useState<Stats|null>(null);const [users,setUsers]=useState<User[]>([]);const [rooms,setRooms]=useState<Room[]>([]);const [reports,setReports]=useState<Report[]>([]);const [transactions,setTransactions]=useState<Transaction[]>([]);const [auditLog,setAuditLog]=useState<AuditEntry[]>([]);const [giftCatalog,setGiftCatalog]=useState<GiftItem[]>([]);const [query,setQuery]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false);const [loaded,setLoaded]=useState('');const [action,setAction]=useState('');const [accessUser,setAccessUser]=useState<User|null>(null);const [reportFilter,setReportFilter]=useState('all');
  async function api<T>(path:string,method='GET',body?:unknown,auth=token):Promise<T>{const response=await fetch(API+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:`Bearer ${auth}`}:{})},...(body?{body:JSON.stringify(body)}:{})});const payload=await response.json();if(!response.ok){if(response.status===401&&auth){sessionStorage.removeItem('party.admin.token');setToken('');}throw new Error(payload.error?.message||`Request failed (${response.status})`);}return payload.data;}
@@ -47,6 +48,10 @@ function App(){
  {page==='People'&&<div className="table-wrap"><table><thead><tr><th>Member</th><th>Country</th><th>Role</th><th>Status</th><th>Access</th></tr></thead><tbody>{users.filter(u=>match(u.name,u.id,u.country,u.role)).map(u=><tr key={u.id}><td><div className="person"><span className="person-avatar">{u.name.slice(0,2).toUpperCase()}</span><div><strong>{u.name} {u.demo&&<span className="badge">Demo</span>}</strong><small>{u.id}</small></div></div></td><td>{u.country||'—'}</td><td>{u.role||'member'}</td><td><span className={'status '+(u.disabled?'disabled':'')}>{u.disabled?'Disabled':'Active'}</span></td><td>{u.role==='admin'?<small>Protected</small>:<button className={u.disabled?'secondary':'danger'} disabled={!!action} onClick={()=>{setAccessUser(u);}}>{u.disabled?'Restore access':'Disable access'}</button>}</td></tr>)}</tbody></table>{!users.length&&empty('No users loaded')}</div>}
  {page==='Transactions'&&<div className="table-wrap"><table><thead><tr><th>Transaction</th><th>From</th><th>Recipient</th><th>Amount</th><th>Recorded</th></tr></thead><tbody>{transactions.filter(t=>match(t.type,t.id,name(t.fromId),t.recipientId?name(t.recipientId):'')).map(t=><tr key={t.id}><td><div className="person"><span className="transaction-icon"><ArrowDownLeft size={19}/></span><div><strong>{t.type.replaceAll('-',' ')}</strong><small>{t.id}</small></div></div></td><td>{name(t.fromId)}</td><td>{t.recipientId?name(t.recipientId):'—'}</td><td><strong>{t.amount.toLocaleString()}</strong> coins</td><td>{new Date(t.createdAt).toLocaleString()}</td></tr>)}</tbody></table>{!transactions.length&&empty('No transactions recorded')}</div>}
  {page==='Gifts'&&<GiftSettings api={api} upload={upload} query={query} />}
+ {page==='Seat time'&&<SeatTime api={api} rooms={rooms} query={query} />}
+ {page==='Room gifts'&&<RoomGifts api={api} query={query} />}
+ {page==='Broadcast'&&<BroadcastPage api={api} />}
+ {page==='VIP IDs'&&<VipIds api={api} />}
  {page==='Audit'&&<div className="table-wrap"><table><thead><tr><th>Action</th><th>Admin</th><th>Target</th><th>When</th></tr></thead><tbody>{auditLog.filter(a=>match(a.action,a.adminName,a.targetId)).map(a=><tr key={a.id}><td><strong>{a.action.replaceAll('.',' ')}</strong></td><td>{a.adminName}</td><td>{a.targetType} · <small>{a.targetId}</small></td><td>{new Date(a.at).toLocaleString()}</td></tr>)}</tbody></table>{!auditLog.length&&empty('No admin actions recorded yet')}</div>}
  <AccessDialog user={accessUser} busy={!!action} close={()=>setAccessUser(null)} confirm={()=>{if(accessUser)void mutate('/admin/users/'+accessUser.id,{disabled:!accessUser.disabled}).then(ok=>{if(ok)setAccessUser(null);});}}/><footer>Party App community console <span>Community first. Always.</span></footer></section></main></div>;
 }

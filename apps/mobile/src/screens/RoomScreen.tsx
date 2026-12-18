@@ -1,3 +1,4 @@
+import { GiftCount, IdBadge } from '../live/LiveParts';
 import React from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -39,7 +40,7 @@ export function renderRoom(ctx: AppCtx) {
         : <View style={[s.seatEmpty, sheet === 'gift' && { width: 44, height: 44, borderRadius: 22 }]}>{seat.locked ? <Ionicons name="lock-closed" size={20} color="#FFFFFFB3" /> : <MaterialCommunityIcons name="plus" size={24} color="#FFFFFFB3" />}</View>}
     </Pressable>
     <Text style={s.seatName} numberOfLines={1}>{p ? firstName(p.name) : `No.${seat.index + 1}`}</Text>
-    {sheet !== 'gift' && (p ? <View style={{ alignItems: 'center' }}><Level level={p.level || 1} /></View> : <View style={{ height: 18 }} />)}
+    {sheet !== 'gift' && (p ? <View style={{ alignItems: 'center', gap: 2 }}><Level level={p.level || 1} />{(p.giftsReceived || 0) > 0 && <GiftCount n={p.giftsReceived} dark />}</View> : <View style={{ height: 18 }} />)}
   </View>; };
   const isVideo = room?.mode === 'video';
   const tileW = Math.floor((Math.min(width, 520) - 36) / 3);
@@ -87,7 +88,7 @@ export function renderRoom(ctx: AppCtx) {
     </View>
     <ScrollView ref={chatRef} style={{ flex: 1 }} contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 10, gap: 8 }}>
       <View style={s.sysMsg}><Text style={s.sysMsgText}>Welcome to {room.title}. Respect everyone, no abuse or spam. Have fun!</Text></View>
-      {roomMessages.map(m => { const joinLine = m === firstAfterJoin ? <View key="joined" style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View> : null; const line = m.kind === 'ludo-open' ? <LudoAnnouncement key={m.id} m={m} room={room} onJoin={() => openLudo(room)} /> : (() => { const p = m.fromId === user?.id ? user : (m.author?.photo !== undefined ? m.author : who(m.fromId)); return <View key={m.id} style={s.chatLine}><Pressable onPress={() => { if (m.fromId !== user?.id) openProfile(m.fromId); }}><Photo uri={p?.photo} name={p?.name} size={30} /></Pressable><View style={s.chatPill}><View style={s.row}><Level level={p?.level || 1} /><Text style={[s.chatName, (p?.vip || m.fromId === user?.id) && { color: '#FFD36A' }]}>{m.fromId === user?.id ? 'You' : p?.name}</Text>{p?.equipped?.badge && <MaterialCommunityIcons name="star-circle" size={15} color="#FFD54A" />}{(room.admins || []).includes(m.fromId) && <Text style={s.adminInline}>Admin</Text>}</View>{packOnly(m.text) ? <BigEmoji list={packOnly(m.text)!} size={44} /> : <Text style={s.chatText}>{m.text}</Text>}</View></View>; })(); return <React.Fragment key={m.id}>{joinLine}{line}</React.Fragment>; })}
+      {roomMessages.map(m => { const joinLine = m === firstAfterJoin ? <View key="joined" style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View> : null; const line = m.kind === 'ludo-open' ? <LudoAnnouncement key={m.id} m={m} room={room} onJoin={() => openLudo(room)} /> : (() => { const p = m.fromId === user?.id ? user : (m.author?.photo !== undefined ? m.author : who(m.fromId)); return <View key={m.id} style={s.chatLine}><Pressable onPress={() => { if (m.fromId !== user?.id) openProfile(m.fromId); }}><Photo uri={p?.photo} name={p?.name} size={30} /></Pressable><View style={s.chatPill}><View style={s.row}><Level level={p?.level || 1} /><Text style={[s.chatName, (p?.vip || m.fromId === user?.id) && { color: '#FFD36A' }]}>{m.fromId === user?.id ? 'You' : p?.name}</Text>{p?.equipped?.badge && <MaterialCommunityIcons name="star-circle" size={15} color="#FFD54A" />}<IdBadge badge={p?.idBadge} small />{(room.admins || []).includes(m.fromId) && <Text style={s.adminInline}>Admin</Text>}</View>{packOnly(m.text) ? <BigEmoji list={packOnly(m.text)!} size={44} /> : <Text style={s.chatText}>{m.text}</Text>}</View></View>; })(); return <React.Fragment key={m.id}>{joinLine}{line}</React.Fragment>; })}
       {!firstAfterJoin && <View style={s.sysMsg}><Text style={s.sysMsgText}>{user?.name} joined the room</Text></View>}
     </ScrollView>
     <View style={[s.roomBottom, { paddingBottom: Math.max(insets.bottom, 10) + 4 }]}>

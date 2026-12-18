@@ -19,3 +19,12 @@
 .gift-link { background: none; border: 0; padding: 0; font-size: 12px; text-decoration: underline; cursor: pointer; color: inherit; width: fit-content; }
 .gift-error { color: #f3a3a8; }
 .gift-saved { color: #9fd9b0; }
+
+/* Live Party admin pages: seat time, room gifts, broadcast, VIP IDs */
+.live-filters{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:14px}
+.live-filters label{display:flex;gap:8px;align-items:center;font-weight:600}
+.live-filters select{background:var(--panel,#1c1830);color:inherit;border:1px solid #ffffff22;border-radius:10px;padding:7px 10px}
+.live-filters small{opacity:.7;max-width:520px}
+.live-breaks{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9}
+.live-textarea{width:100%;background:transparent;color:inherit;border:1px solid #ffffff22;border-radius:10px;padding:10px;font:inherit;resize:vertical}
+.live-badge{display:inline-block;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
