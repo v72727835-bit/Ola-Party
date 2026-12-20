@@ -3,6 +3,8 @@
 import { z } from 'zod';
 type Row = Record<string, any>;
 
+/** Point 46: up to 6 admins per room. Admins can play music, manage seats and lock the room, but cannot delete it or change admins. */
+export const MAX_ROOM_ADMINS = 6;
 export const ROOM_THEMES = ['teal', 'galaxy', 'sunset', 'ocean', 'forest', 'royal', 'midnight'] as const;
 const PHOTO_MAX = 600_000; // bytes of base64 text
 
@@ -32,6 +34,7 @@ export function registerExtras(ctx: Row) {
     const r = room(req.params.id); owner(r, u);
     const { userId, admin } = z.object({ userId: z.string(), admin: z.boolean() }).parse(req.body);
     if (userId === r.ownerId) fail(400, 'INVALID_ADMIN', 'The host is already in charge'); if (!r.members.includes(userId)) fail(409, 'NOT_IN_ROOM', 'Person is not in this room');
+    if (admin && !(r.admins || []).includes(userId) && (r.admins || []).length >= MAX_ROOM_ADMINS) fail(409, 'ADMIN_LIMIT', `A room can have up to ${MAX_ROOM_ADMINS} admins`);
     r.admins = (r.admins || []).filter((x: string) => x !== userId); if (admin) { r.admins.push(userId); notify(userId, 'admin', u.id, `${u.name} made you an admin of ${r.title}`); }
     save(); emitRoom(r); return cleanRoom(r);
   });

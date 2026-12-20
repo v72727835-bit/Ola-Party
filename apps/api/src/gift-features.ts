@@ -91,7 +91,9 @@ export function registerGiftFeatures(ctx: Row) {
     const r = room(req.params.id); mod(r, u);
     const index = z.coerce.number().int().min(0).max(r.seats.length - 1).parse(req.params.index);
     const { userId } = z.object({ userId: z.string() }).parse(req.body); const target = user(userId); member(r, target);
-    if (r.seats[index].locked || r.seats[index].userId) fail(409, 'SEAT_UNAVAILABLE', 'Choose a free unlocked seat');
+    // Point 39: the host or an admin can invite someone even to a locked seat; the invite opens that seat for that person only.
+    if (r.seats[index].userId) fail(409, 'SEAT_UNAVAILABLE', 'Someone is already on this seat');
+    if (index === 0 && target.id !== r.ownerId && !(r.admins || []).includes(target.id)) fail(403, 'HOST_SEAT', 'The first seat is for the host and room admins');
     const invite = { roomId: r.id, index, from: publicUser(u), expiresAt: new Date(Date.now() + 60000).toISOString() };
     (r.seatInvites ??= {})[userId] = invite;
     notify(userId, 'seat-invite', u.id, `${u.name} invited you to seat ${index + 1} in ${r.title}`);

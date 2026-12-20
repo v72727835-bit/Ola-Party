@@ -28,3 +28,25 @@
 .live-breaks{display:flex;flex-direction:column;gap:4px;font-size:13px;opacity:.9}
 .live-textarea{width:100%;background:transparent;color:inherit;border:1px solid #ffffff22;border-radius:10px;padding:10px;font:inherit;resize:vertical}
 .live-badge{display:inline-block;border-radius:10px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+
+/* Customer Care inbox and Security page */
+.care-grid{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:16px;align-items:start}
+.care-list{display:flex;flex-direction:column;gap:8px;max-height:70vh;overflow:auto}
+.care-thread{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:inherit;cursor:pointer}
+.care-thread.selected{border-color:#ff2e74;background:rgba(255,46,116,.08)}
+.care-thread{align-items:stretch}.care-thread *{text-align:left}
+.care-msg.staff p,.care-msg.staff small{color:#fff}
+.care-thread small{opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.care-when{font-size:11px;opacity:.55!important}
+.care-chat{display:flex;flex-direction:column;gap:12px;padding:16px;min-height:420px}
+.care-head{display:flex;flex-direction:column;gap:2px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.care-head small{opacity:.7}
+.care-msgs{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding-right:4px}
+.care-msg{max-width:78%;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.care-msg.staff{align-self:flex-end;background:linear-gradient(135deg,#ff2e74,#8b3dff);color:#fff}
+.care-msg p{margin:0 0 4px;white-space:pre-wrap}
+.care-msg small{opacity:.7;font-size:11px}
+.care-compose{display:flex;flex-direction:column;gap:8px}
+.care-qr{background:#fff;border-radius:12px;padding:10px;width:max-content}
+.care-steps{margin:0 0 8px 18px;line-height:1.7}
+@media (max-width:860px){.care-grid{grid-template-columns:1fr}}

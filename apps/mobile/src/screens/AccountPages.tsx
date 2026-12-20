@@ -9,6 +9,7 @@ import EntryGifts from '../gifts/EntryGifts';
 import { Item } from '../types';
 import VipScreen from '../../VipScreen';
 import SettingsScreen from '../../SettingsScreen';
+import { clearSessionData } from '../session';
 import type { AppCtx } from '../state/context';
 
 export function renderWallet(ctx: AppCtx) {
@@ -41,10 +42,12 @@ export function renderSettings(ctx: AppCtx) {
     api, connected, loadCatalog, openEdit, openWallet, page, refresh, setDm, setMessages, setNotice, setPage,
     setPassword, setRetry, setRoom, setTab, setToken, setUser, socket, stopAudio, user
   } = ctx;
-  const signOutLocal = async (msg = '') => { await AsyncStorage.removeItem('melo-session'); socket.current?.disconnect(); setToken(''); setUser(null); setRoom(null); setDm(null); setMessages([]); setPage(''); setTab('Party'); setPassword(''); setNotice(msg); };
+  const signOutLocal = async (msg = '') => { await clearSessionData(); socket.current?.disconnect(); setToken(''); setUser(null); setRoom(null); setDm(null); setMessages([]); setPage(''); setTab('Party'); setPassword(''); setNotice(msg); };
   if (!(page === 'settings')) return null;
   return <SettingsScreen api={api} user={user} connected={connected} onRetry={() => { setRetry(x => x + 1); refresh(); }} onEditProfile={openEdit} onWallet={openWallet} onVip={() => loadCatalog('vip')} onStyleShop={() => loadCatalog('decorations')}
-    onLogout={async () => { await api('/auth/logout', 'POST', {}).catch(() => {}); await stopAudio().catch(() => {}); await signOutLocal(); }} onDeleted={async () => { await stopAudio().catch(() => {}); await signOutLocal('Your account was deleted.'); }} onNotice={setNotice} />;
+    onLogout={async () => { await api('/auth/logout', 'POST', {}).catch(() => {}); await stopAudio().catch(() => {}); await signOutLocal(); }} onDeleted={async () => { await stopAudio().catch(() => {}); await signOutLocal('Your account was deleted.'); }} onNotice={setNotice}
+    onLogoutAll={async () => { await api('/auth/logout-all', 'POST', {}).catch(() => {}); await stopAudio().catch(() => {}); await signOutLocal('You were signed out on all devices.'); }}
+    onSupport={() => ctx.openSupport()} onTerms={() => ctx.navigate('terms')} onPrivacy={() => ctx.navigate('privacy')} />;
 }
 
 /** Gift Wall page for the person in wallUser (yourself when empty). */

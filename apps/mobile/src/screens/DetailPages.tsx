@@ -10,6 +10,7 @@ import { renderLudoSetup, renderLudoProps, renderLeaveGameDialog } from './LudoC
 import { renderLudoMatch } from './LudoMatch';
 import { renderEditProfile, renderUserProfile, renderDecorations } from './ProfilePages';
 import { renderLivePages } from '../live/LivePages';
+import { renderCarePages } from './CarePages';
 
 // Picks the full-screen page for the current `page` value (same order as before the split).
 export function renderDetail(ctx: AppCtx) {
@@ -50,6 +51,7 @@ export function renderDetail(ctx: AppCtx) {
   if (page === 'visitors') detail = renderVisitors(ctx);
   if (page === 'strangers') detail = renderStrangers(ctx);
   if (['contacts', 'id-shop', 'photo-likes', 'team-inbox'].includes(page)) detail = renderLivePages(ctx);
+  if (['support', 'terms', 'privacy'].includes(page)) detail = renderCarePages(ctx);
   // The leave-game dialog sits on top of whichever game is open.
   if (page === 'game') detail = <>{detail}{renderLeaveGameDialog(ctx)}</>;
   return detail;
