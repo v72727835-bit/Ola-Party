@@ -62,7 +62,7 @@ export function seatReport(sessions: Row[], at = Date.now()) {
 }
 
 export function registerLiveParty(ctx: Row) {
-  const { app, route, state, save, uid, now, fail, user, room, publicUser, cleanRoom, notify, io, blocked, admin, audit, login, hashPassword, passwordMatches, emitRoom } = ctx;
+  const { app, route, state, save, uid, now, fail, user, room, publicUser, cleanRoom, notify, io, blocked, admin, audit, login, hashPassword, checkPassword, emitRoom } = ctx;
   state.photoLikes ??= []; state.broadcasts ??= []; state.seatSessions ??= []; state.idBadgeSettings ??= {}; state.oauth ??= [];
 
   // Gift counters: backfill once from the ledger so old gifts count too.
@@ -126,6 +126,8 @@ export function registerLiveParty(ctx: Row) {
       if (!allowed.has(id)) fail(403, 'INVITE_NOT_ALLOWED', 'You can invite only your friends and people you follow');
       const t = user(id); if (t.disabled || blocked(u, t)) continue;
       dm(u, t, { kind: 'room-invite', roomId: r.id, roomTitle: r.title, roomCover: r.cover || '', roomCode: r.code, roomMode: r.mode || 'party', text: `Join the channel to chat! ${u.name} invited you to "${r.title}".` });
+      // Point 40: people the host or an admin invites can enter even while the room is locked (for 24 hours).
+      if (r.ownerId === u.id || (r.admins || []).includes(u.id)) (r.invited ??= {})[t.id] = Date.now() + 86400000;
       sent.push(t.id);
     }
     save(); return { sent };
@@ -212,7 +214,7 @@ export function registerLiveParty(ctx: Row) {
   route('post', '/auth/phone/login', (req: any) => {
     const b = z.object({ phone: phoneSchema, password: z.string().min(1).max(128) }).parse(req.body);
     const u = state.users.find((x: Row) => x.phone === b.phone);
-    if (!u || u.disabled || !u.password || !passwordMatches(b.password, u.password)) fail(401, 'INVALID_CREDENTIALS', 'Mobile number or password is incorrect');
+    if (!checkPassword(u, b.password, 'phone:' + b.phone)) fail(401, 'INVALID_CREDENTIALS', 'Mobile number or password is incorrect');
     return login(u);
   }, false);
 

@@ -91,3 +91,61 @@ export function VipIds({ api }: { api: Api }) {
     </tbody></table></div>
   </div>;
 }
+
+type SupportThread = { user: { id: string; name: string; email?: string; phone?: string; shortId?: string }; last: { text: string; at: string; from: string }; count: number; unread: number };
+type SupportMsg = { id: string; from: 'user' | 'staff'; staffName?: string; text: string; at: string };
+
+/** Point 43: Customer Care inbox. Users write from Me → Chat with Customer Care; replies reach them with a notification. */
+export function CustomerCare({ api, query }: { api: Api; query: string }) {
+  const [threads, setThreads] = useState<SupportThread[] | null>(null); const [open, setOpen] = useState(''); const [msgs, setMsgs] = useState<SupportMsg[]>([]);
+  const [text, setText] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const loadThreads = () => api<SupportThread[]>('/admin/support').then(setThreads).catch(e => { setThreads([]); setError((e as Error).message); });
+  const loadThread = (id: string) => api<SupportMsg[]>('/admin/support/' + id).then(setMsgs).catch(e => setError((e as Error).message));
+  useEffect(() => { void loadThreads(); const t = setInterval(() => { void loadThreads(); if (open) void loadThread(open); }, 15000); return () => clearInterval(t); }, [open]);
+  useEffect(() => { if (open) { void loadThread(open); setThreads(list => list?.map(x => x.user.id === open ? { ...x, unread: 0 } : x) || list); } }, [open]);
+  const reply = async () => { if (!text.trim() || !open) return; setBusy(true); setError(''); try { await api('/admin/support/' + open, 'POST', { text }); setText(''); await loadThread(open); await loadThreads(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } };
+  const q = query.trim().toLowerCase(); const shown = (threads || []).filter(t => !q || `${t.user.name} ${t.user.email || ''} ${t.user.phone || ''} ${t.user.shortId || ''} ${t.last?.text || ''}`.toLowerCase().includes(q));
+  const current = threads?.find(t => t.user.id === open);
+  return <div className="care">
+    <Err text={error} />
+    <div className="care-grid">
+      <div className="care-list">{shown.map(t => <button key={t.user.id} className={'care-thread' + (t.user.id === open ? ' selected' : '')} onClick={() => setOpen(t.user.id)}>
+        <div className="between"><strong>{t.user.name}</strong>{t.unread > 0 && <span className="nav-count">{t.unread}</span>}</div>
+        <small>{t.last?.from === 'staff' ? 'You: ' : ''}{t.last?.text}</small><small className="care-when">{t.last ? when(t.last.at) : ''}</small>
+      </button>)}{threads === null ? <p className="gift-muted">Loading…</p> : !shown.length && <p className="gift-muted">No customer messages yet.</p>}</div>
+      <Card className="care-chat">{!current ? <p className="gift-muted">Choose a conversation on the left.</p> : <>
+        <div className="care-head"><strong>{current.user.name}</strong><small>{[current.user.shortId && 'ID ' + current.user.shortId, current.user.phone, current.user.email && !current.user.email.endsWith('.invalid') ? current.user.email : ''].filter(Boolean).join(' · ')}</small></div>
+        <div className="care-msgs">{msgs.map(m => <div key={m.id} className={'care-msg ' + m.from}><p>{m.text}</p><small>{m.from === 'staff' ? (m.staffName || 'Customer Care') + ' · ' : ''}{when(m.at)}</small></div>)}</div>
+        <div className="care-compose"><textarea className="live-textarea" rows={3} maxLength={2000} value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void reply(); }} placeholder="Write a reply… (Ctrl+Enter to send)" /><Button className="primary" disabled={busy || !text.trim()} onClick={() => void reply()}>{busy ? 'Sending…' : 'Send reply'}</Button></div>
+      </>}</Card>
+    </div>
+  </div>;
+}
+
+/** Bingoor-style authenticator step for administrators. */
+export function SecurityPage({ api }: { api: Api }) {
+  const [state, setState] = useState<{ enabled: boolean; encrypted: boolean } | null>(null); const [setup, setSetup] = useState<{ secret: string; otpauthUrl: string; qrSvg: string } | null>(null);
+  const [code, setCode] = useState(''); const [password, setPassword] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [saved, setSaved] = useState('');
+  const load = () => api<{ enabled: boolean; encrypted: boolean }>('/admin/2fa').then(setState).catch(e => setError((e as Error).message));
+  useEffect(() => { void load(); }, []);
+  const run = async (fn: () => Promise<void>) => { setBusy(true); setError(''); setSaved(''); try { await fn(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } };
+  return <div className="gift-settings">
+    <Err text={error} />{saved && <div className="gift-saved">{saved}</div>}
+    <Card className="gift-card"><h3>Authenticator app sign-in</h3>
+      <p className="gift-muted">When this is on, signing in to this console needs your password and a 6-digit code from Google Authenticator, Microsoft Authenticator or Authy. Admin pages refuse sessions that did not give a code. After 10 wrong passwords an account locks for 15 minutes.</p>
+      {state === null ? <p className="gift-muted">Loading…</p> : state.enabled ? <>
+        <p><span className="status">On</span> Your account asks for a code at every sign-in.</p>
+        <label className="gift-field"><span>Password</span><Input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} /></label>
+        <label className="gift-field"><span>Current 6-digit code</span><Input inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /></label>
+        <Button className="danger" disabled={busy || code.length !== 6 || !password} onClick={() => void run(async () => { await api('/admin/2fa/disable', 'POST', { code, password }); setCode(''); setPassword(''); setSaved('Authenticator sign-in is off.'); await load(); })}>Turn off</Button>
+      </> : !setup ? <Button className="primary" disabled={busy} onClick={() => void run(async () => setSetup(await api('/admin/2fa/setup', 'POST', {})))}>Set up authenticator</Button> : <>
+        <ol className="care-steps"><li>Open your authenticator app and scan this code, or type the key.</li><li>Enter the 6-digit code it shows.</li></ol>
+        <div className="care-qr" dangerouslySetInnerHTML={{ __html: setup.qrSvg }} />
+        <p className="gift-muted">Key: <code>{setup.secret.match(/.{1,4}/g)?.join(' ')}</code></p>
+        <label className="gift-field"><span>6-digit code</span><Input inputMode="numeric" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} /></label>
+        <Button className="primary" disabled={busy || code.length !== 6} onClick={() => void run(async () => { await api('/admin/2fa/enable', 'POST', { code }); setCode(''); setSetup(null); setSaved('Authenticator sign-in is on.'); await load(); })}>Turn on</Button>
+      </>}
+      {state && !state.encrypted && <p className="gift-muted">Tip: set ENCRYPTION_SECRET (16+ characters) on the API server so authenticator keys are stored with a key of your own.</p>}
+    </Card>
+  </div>;
+}

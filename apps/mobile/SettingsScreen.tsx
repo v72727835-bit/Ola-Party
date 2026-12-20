@@ -28,9 +28,9 @@ function PwInput({ label, value, onChange }: { label: string; value: string; onC
     <Pressable accessibilityRole="button" accessibilityLabel={show ? 'Hide password' : 'Show password'} onPress={() => setShow(!show)} hitSlop={10}><Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={19} color={c.muted} /></Pressable></View></View>;
 }
 
-export default function SettingsScreen({ api, user, connected, onRetry, onEditProfile, onWallet, onVip, onStyleShop, onBlocked, onLogout, onDeleted, onNotice }: {
+export default function SettingsScreen({ api, user, connected, onRetry, onEditProfile, onWallet, onVip, onStyleShop, onBlocked, onLogout, onLogoutAll, onDeleted, onNotice, onTerms, onPrivacy, onSupport }: {
   api: Api; user: Item | null; connected: boolean; onRetry: () => void; onEditProfile: () => void; onWallet: () => void; onVip: () => void; onStyleShop: () => void; onBlocked?: () => void;
-  onLogout: () => Promise<void>; onDeleted: () => Promise<void>; onNotice: (t: string) => void;
+  onLogout: () => Promise<void>; onLogoutAll?: () => Promise<void>; onDeleted: () => Promise<void>; onNotice: (t: string) => void; onTerms?: () => void; onPrivacy?: () => void; onSupport?: () => void;
 }) {
   const [prefs, setPrefs] = useState<Item | null>(null); const [saving, setSaving] = useState(''); const [error, setError] = useState('');
   const [pwOpen, setPwOpen] = useState(false); const [cur, setCur] = useState(''); const [next, setNext] = useState(''); const [again, setAgain] = useState(''); const [pwBusy, setPwBusy] = useState(false); const [pwErr, setPwErr] = useState('');
@@ -81,7 +81,8 @@ export default function SettingsScreen({ api, user, connected, onRetry, onEditPr
     </Section>
 
     <Section title="Security">
-      {guest || phoneUser ? <Row icon="key-outline" tint={c.muted} title="Password" sub={guest ? 'Guest accounts sign in without a password' : 'You sign in with a one-time code sent to your phone'} last />
+      {onLogoutAll && <Row icon="phone-portrait-outline" tint={c.red} title="Sign out of all devices" sub="Use this if you lost a phone or shared your password" onPress={() => { onLogoutAll().catch(() => {}); }} last={!!guest} />}
+      {guest ? null
         : <>
           <Row icon="key-outline" tint={c.violet} title="Change password" sub="Signs out your other devices" onPress={() => { setPwOpen(!pwOpen); setPwErr(''); }} right={<Ionicons name={pwOpen ? 'chevron-up' : 'chevron-down'} size={18} color={c.faint} />} last={!pwOpen} />
           {pwOpen && <View style={st.expand}>
@@ -109,7 +110,10 @@ export default function SettingsScreen({ api, user, connected, onRetry, onEditPr
     <Section title="App">
       <Row icon={connected ? 'cloud-done-outline' : 'cloud-offline-outline'} tint={connected ? c.teal : c.red} title="Live connection" sub={connected ? 'Connected — chat and gifts update instantly' : 'Offline — tap retry to reconnect'} right={<Pressable accessibilityRole="button" onPress={onRetry} hitSlop={8}><Text style={st.link}>Retry</Text></Pressable>} />
       <Row icon="shield-checkmark-outline" tint={c.violet} title="Safety tip" sub="Never share passwords or personal details. Block or report anyone who bothers you from their profile." />
-      <Row icon="information-circle-outline" tint={c.muted} title="Version" sub="Party App 0.3.0" last />
+      {onSupport && <Row icon="headset-outline" tint={c.brand} title="Chat with Customer Care" sub="We usually reply within a few hours" onPress={onSupport} />}
+      {onTerms && <Row icon="document-text-outline" tint={c.blue} title="Terms & Conditions" onPress={onTerms} />}
+      {onPrivacy && <Row icon="lock-closed-outline" tint={c.teal} title="Privacy Policy" onPress={onPrivacy} />}
+      <Row icon="information-circle-outline" tint={c.muted} title="Version" sub="Party App 0.4.0" last />
     </Section>
 
     <Pressable accessibilityRole="button" disabled={outBusy} onPress={async () => { setOutBusy(true); try { await onLogout(); } finally { setOutBusy(false); } }} style={({ pressed }) => [st.logout, pressed && { backgroundColor: '#FFDCE9' }]}>

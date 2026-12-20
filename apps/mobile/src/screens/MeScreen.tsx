@@ -15,7 +15,7 @@ import { setContactsTab } from '../live/LivePages';
 export function renderMe(ctx: AppCtx) {
   const {
     aboutRows, following, honorGrid, insets, loadCatalog, meTab, navigate, setWallUser, openEdit, openWallet, posts, setMeTab,
-    user
+    user, supportUnread, openSupport
   } = ctx;
   const friends = following.filter(id => user?.followers?.includes(id)).length;
   const myPosts = posts.filter(p => p.author?.id === user?.id);
@@ -33,6 +33,16 @@ export function renderMe(ctx: AppCtx) {
         <Pressable accessibilityRole="button" accessibilityLabel="VIP ID" style={[s.walletTile, { marginTop: 10 }]} onPress={e => { e.stopPropagation?.(); navigate('id-shop'); }}><MaterialCommunityIcons name="card-account-details-star" size={22} color={c.brand} /><View style={{ flex: 1 }}><Text style={s.menuText}>VIP ID</Text><Text style={s.tiny}>Coloured ID next to your level</Text></View>{user?.idBadge ? <IdBadge badge={user.idBadge} small /> : <Ionicons name="chevron-forward" size={16} color={c.faint} />}</Pressable>
         <View style={[s.row, { gap: 8, marginTop: 10 }]}><Pressable accessibilityRole="button" accessibilityLabel="Gift Wall" style={[s.walletTile, { flexDirection: 'column', gap: 4, paddingHorizontal: 6 }]} onPress={e => { e.stopPropagation?.(); setWallUser(''); navigate('gift-wall'); }}><MaterialCommunityIcons name="gift" size={22} color={c.gold} /><Text style={[s.menuText, { fontSize: 14 }]} numberOfLines={1}>Gift Wall</Text><Text style={s.tiny} numberOfLines={1}>Gifts lit up</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Entry Gift" style={[s.walletTile, { flexDirection: 'column', gap: 4, paddingHorizontal: 6 }]} onPress={e => { e.stopPropagation?.(); navigate('entry-gifts'); }}><MaterialCommunityIcons name="door-open" size={22} color={c.brand} /><Text style={[s.menuText, { fontSize: 14 }]} numberOfLines={1}>Entry Gift</Text><Text style={s.tiny} numberOfLines={1}>3D room entry</Text></Pressable></View>
       </Pressable>
+      {/* Points 43 and 45: help and legal pages from the profile menu. */}
+      <View style={{ marginTop: 14, backgroundColor: 'white', borderRadius: 18, borderWidth: 1, borderColor: '#F0ECF8', overflow: 'hidden' }}>
+        {([['support', 'headset', c.brand, 'Chat with Customer Care', supportUnread > 0 ? `${supportUnread} new ${supportUnread === 1 ? 'reply' : 'replies'}` : 'Questions about coins, rooms or your account'], ['terms', 'file-document-outline', '#3D7BFF', 'Terms & Conditions', 'Rules for using Party App'], ['privacy', 'shield-lock-outline', '#00B89C', 'Privacy Policy', 'How we use and protect your data']] as const).map(([key, icon, tint, title, sub], i) =>
+          <Pressable key={key} accessibilityRole="button" accessibilityLabel={title} onPress={() => key === 'support' ? openSupport() : navigate(key)} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13, borderTopWidth: i ? 1 : 0, borderTopColor: '#F3F0F9' }, pressed && { backgroundColor: '#FAF8FF' }]}>
+            <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tint + '1A', alignItems: 'center', justifyContent: 'center' }}><MaterialCommunityIcons name={icon} size={20} color={tint} /></View>
+            <View style={{ flex: 1, gap: 2 }}><Text style={s.menuText}>{title}</Text><Text style={[s.tiny, key === 'support' && supportUnread > 0 && { color: c.brand, fontWeight: '800' }]} numberOfLines={1}>{sub}</Text></View>
+            {key === 'support' && supportUnread > 0 && <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: c.red, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Text style={s.navBadgeText}>{supportUnread}</Text></View>}
+            <Ionicons name="chevron-forward" size={16} color={c.faint} />
+          </Pressable>)}
+      </View>
       <View style={{ marginTop: 18, marginBottom: 6 }}><Tabs items={['About me', 'Honor', 'Posts']} value={meTab} onChange={setMeTab} /></View>
       {meTab === 'About me' ? <View style={{ gap: 14, paddingVertical: 8 }}><Text style={s.body}>{user?.bio || 'Introduce yourself in a few words.'}</Text>{aboutRows(user)}<Button title="Edit details" soft onPress={openEdit} /><Button title="Daily rewards" soft onPress={() => loadCatalog('tasks')} /></View>
         : meTab === 'Honor' ? honorGrid
